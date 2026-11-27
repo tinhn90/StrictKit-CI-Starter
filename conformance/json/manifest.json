@@ -1,0 +1,506 @@
+{
+  "suite": "strictkit-json",
+  "source": "project-owned",
+  "standard": "rfc8259",
+  "validator": "json",
+  "description": "Project-owned RFC 8259 fixtures: valid, invalid, edge-case, and adversarial. errors/warnings list the exact issue codes expected, in order; omitted means none.",
+  "cases": [
+    {
+      "id": "object",
+      "file": "fixtures/valid/object.json",
+      "section": "4",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "array-mixed",
+      "file": "fixtures/valid/array-mixed.json",
+      "section": "5",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "top-level-string",
+      "file": "fixtures/valid/top-level-string.json",
+      "section": "2",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "top-level-number",
+      "file": "fixtures/valid/top-level-number.json",
+      "section": "6",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "escapes",
+      "file": "fixtures/valid/escapes.json",
+      "section": "7",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "unicode-raw",
+      "file": "fixtures/valid/unicode-raw.json",
+      "section": "8.1",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "whitespace",
+      "file": "fixtures/valid/whitespace.json",
+      "section": "2",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "empty",
+      "file": "fixtures/invalid/empty.json",
+      "section": "2",
+      "expect": {
+        "valid": false,
+        "errors": ["json.unexpected-end"]
+      }
+    },
+    {
+      "id": "trailing-comma-array",
+      "file": "fixtures/invalid/trailing-comma-array.json",
+      "section": "5",
+      "expect": {
+        "valid": false,
+        "errors": ["json.unexpected-character"]
+      }
+    },
+    {
+      "id": "trailing-comma-object",
+      "file": "fixtures/invalid/trailing-comma-object.json",
+      "section": "4",
+      "expect": {
+        "valid": false,
+        "errors": ["json.unexpected-character"]
+      }
+    },
+    {
+      "id": "single-quotes",
+      "file": "fixtures/invalid/single-quotes.json",
+      "section": "4",
+      "expect": {
+        "valid": false,
+        "errors": ["json.unexpected-character"]
+      }
+    },
+    {
+      "id": "unquoted-key",
+      "file": "fixtures/invalid/unquoted-key.json",
+      "section": "4",
+      "expect": {
+        "valid": false,
+        "errors": ["json.unexpected-character"]
+      }
+    },
+    {
+      "id": "leading-zero",
+      "file": "fixtures/invalid/leading-zero.json",
+      "section": "6",
+      "expect": {
+        "valid": false,
+        "errors": ["json.invalid-number"]
+      }
+    },
+    {
+      "id": "leading-plus",
+      "file": "fixtures/invalid/leading-plus.json",
+      "section": "6",
+      "expect": {
+        "valid": false,
+        "errors": ["json.unexpected-character"]
+      }
+    },
+    {
+      "id": "trailing-dot",
+      "file": "fixtures/invalid/trailing-dot.json",
+      "section": "6",
+      "expect": {
+        "valid": false,
+        "errors": ["json.invalid-number"]
+      }
+    },
+    {
+      "id": "leading-dot",
+      "file": "fixtures/invalid/leading-dot.json",
+      "section": "6",
+      "expect": {
+        "valid": false,
+        "errors": ["json.unexpected-character"]
+      }
+    },
+    {
+      "id": "exponent-no-digits",
+      "file": "fixtures/invalid/exponent-no-digits.json",
+      "section": "6",
+      "expect": {
+        "valid": false,
+        "errors": ["json.invalid-number"]
+      }
+    },
+    {
+      "id": "nan",
+      "file": "fixtures/invalid/nan.json",
+      "section": "3",
+      "expect": {
+        "valid": false,
+        "errors": ["json.unexpected-character"]
+      }
+    },
+    {
+      "id": "infinity",
+      "file": "fixtures/invalid/infinity.json",
+      "section": "3",
+      "expect": {
+        "valid": false,
+        "errors": ["json.unexpected-character"]
+      }
+    },
+    {
+      "id": "hex-number",
+      "file": "fixtures/invalid/hex-number.json",
+      "section": "6",
+      "expect": {
+        "valid": false,
+        "errors": ["json.unexpected-character"]
+      }
+    },
+    {
+      "id": "uppercase-literal",
+      "file": "fixtures/invalid/uppercase-literal.json",
+      "section": "3",
+      "expect": {
+        "valid": false,
+        "errors": ["json.unexpected-character"]
+      }
+    },
+    {
+      "id": "truncated-literal",
+      "file": "fixtures/invalid/truncated-literal.json",
+      "section": "3",
+      "expect": {
+        "valid": false,
+        "errors": ["json.invalid-literal"]
+      }
+    },
+    {
+      "id": "unterminated-string",
+      "file": "fixtures/invalid/unterminated-string.json",
+      "section": "7",
+      "expect": {
+        "valid": false,
+        "errors": ["json.unterminated-string"]
+      }
+    },
+    {
+      "id": "unescaped-tab",
+      "file": "fixtures/invalid/unescaped-tab.json",
+      "section": "7",
+      "expect": {
+        "valid": false,
+        "errors": ["json.control-character"]
+      }
+    },
+    {
+      "id": "invalid-escape",
+      "file": "fixtures/invalid/invalid-escape.json",
+      "section": "7",
+      "expect": {
+        "valid": false,
+        "errors": ["json.invalid-escape"]
+      }
+    },
+    {
+      "id": "short-unicode-escape",
+      "file": "fixtures/invalid/short-unicode-escape.json",
+      "section": "7",
+      "expect": {
+        "valid": false,
+        "errors": ["json.invalid-escape"]
+      }
+    },
+    {
+      "id": "comment",
+      "file": "fixtures/invalid/comment.json",
+      "section": "2",
+      "expect": {
+        "valid": false,
+        "errors": ["json.trailing-content"]
+      }
+    },
+    {
+      "id": "two-values",
+      "file": "fixtures/invalid/two-values.json",
+      "section": "2",
+      "expect": {
+        "valid": false,
+        "errors": ["json.trailing-content"]
+      }
+    },
+    {
+      "id": "unclosed-array",
+      "file": "fixtures/invalid/unclosed-array.json",
+      "section": "5",
+      "expect": {
+        "valid": false,
+        "errors": ["json.unexpected-end"]
+      }
+    },
+    {
+      "id": "unclosed-object",
+      "file": "fixtures/invalid/unclosed-object.json",
+      "section": "4",
+      "expect": {
+        "valid": false,
+        "errors": ["json.unexpected-end"]
+      }
+    },
+    {
+      "id": "missing-colon",
+      "file": "fixtures/invalid/missing-colon.json",
+      "section": "4",
+      "expect": {
+        "valid": false,
+        "errors": ["json.unexpected-character"]
+      }
+    },
+    {
+      "id": "non-json-whitespace",
+      "file": "fixtures/invalid/non-json-whitespace.json",
+      "section": "2",
+      "expect": {
+        "valid": false,
+        "errors": ["json.unexpected-character"]
+      }
+    },
+    {
+      "id": "duplicate-key",
+      "file": "fixtures/invalid/duplicate-key.json",
+      "section": "4",
+      "expect": {
+        "valid": false,
+        "errors": ["json.duplicate-key"]
+      }
+    },
+    {
+      "id": "duplicate-key-non-strict",
+      "file": "fixtures/invalid/duplicate-key.json",
+      "section": "4",
+      "expect": {
+        "valid": true,
+        "warnings": ["json.duplicate-key"]
+      },
+      "options": {
+        "strict": false
+      }
+    },
+    {
+      "id": "lone-surrogate-escape",
+      "file": "fixtures/invalid/lone-surrogate-escape.json",
+      "section": "8.2",
+      "expect": {
+        "valid": false,
+        "errors": ["json.lone-surrogate"]
+      }
+    },
+    {
+      "id": "lone-surrogate-escape-non-strict",
+      "file": "fixtures/invalid/lone-surrogate-escape.json",
+      "section": "8.2",
+      "expect": {
+        "valid": true,
+        "warnings": ["json.lone-surrogate"]
+      },
+      "options": {
+        "strict": false
+      }
+    },
+    {
+      "id": "bom",
+      "file": "fixtures/invalid/bom.json",
+      "section": "8.1",
+      "expect": {
+        "valid": false,
+        "errors": ["json.bom"]
+      }
+    },
+    {
+      "id": "bom-non-strict",
+      "file": "fixtures/invalid/bom.json",
+      "section": "8.1",
+      "expect": {
+        "valid": true,
+        "warnings": ["json.bom"]
+      },
+      "options": {
+        "strict": false
+      }
+    },
+    {
+      "id": "invalid-utf8",
+      "file": "fixtures/invalid/invalid-utf8.json",
+      "section": "8.1",
+      "expect": {
+        "valid": false,
+        "errors": ["json.invalid-encoding"]
+      }
+    },
+    {
+      "id": "overlong-utf8",
+      "file": "fixtures/invalid/overlong-utf8.json",
+      "section": "8.1",
+      "expect": {
+        "valid": false,
+        "errors": ["json.invalid-encoding"]
+      }
+    },
+    {
+      "id": "utf8-encoded-surrogate",
+      "file": "fixtures/invalid/utf8-encoded-surrogate.json",
+      "section": "8.1",
+      "expect": {
+        "valid": false,
+        "errors": ["json.invalid-encoding"]
+      }
+    },
+    {
+      "id": "utf16le-bom",
+      "file": "fixtures/invalid/utf16le-bom.json",
+      "section": "8.1",
+      "expect": {
+        "valid": false,
+        "errors": ["json.invalid-encoding"]
+      }
+    },
+    {
+      "id": "big-integer",
+      "file": "fixtures/edge/big-integer.json",
+      "section": "6",
+      "expect": {
+        "valid": true,
+        "warnings": ["json.unsafe-integer"]
+      }
+    },
+    {
+      "id": "overflow-number",
+      "file": "fixtures/edge/overflow-number.json",
+      "section": "6",
+      "expect": {
+        "valid": true,
+        "warnings": ["json.number-overflow"]
+      }
+    },
+    {
+      "id": "underflow-number",
+      "file": "fixtures/edge/underflow-number.json",
+      "section": "6",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "negative-zero",
+      "file": "fixtures/edge/negative-zero.json",
+      "section": "6",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "empty-key",
+      "file": "fixtures/edge/empty-key.json",
+      "section": "4",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "escaped-nul",
+      "file": "fixtures/edge/escaped-nul.json",
+      "section": "7",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "escaped-equal-keys",
+      "file": "fixtures/edge/escaped-equal-keys.json",
+      "section": "4",
+      "expect": {
+        "valid": false,
+        "errors": ["json.duplicate-key"]
+      }
+    },
+    {
+      "id": "proto-key",
+      "file": "fixtures/adversarial/proto-key.json",
+      "section": "4",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "deep-nesting-600",
+      "file": "fixtures/adversarial/deep-nesting-600.json",
+      "section": "9",
+      "expect": {
+        "valid": false,
+        "errors": ["json.max-depth-exceeded"]
+      }
+    },
+    {
+      "id": "deep-nesting-600-within-limit",
+      "file": "fixtures/adversarial/deep-nesting-600.json",
+      "section": "9",
+      "expect": {
+        "valid": true
+      },
+      "options": {
+        "maxDepth": 600
+      }
+    },
+    {
+      "id": "deep-nesting-unclosed",
+      "file": "fixtures/adversarial/deep-nesting-unclosed.json",
+      "section": "9",
+      "expect": {
+        "valid": false,
+        "errors": ["json.max-depth-exceeded"]
+      }
+    },
+    {
+      "id": "raw-nul",
+      "file": "fixtures/adversarial/raw-nul.json",
+      "section": "7",
+      "expect": {
+        "valid": false,
+        "errors": ["json.control-character"]
+      }
+    },
+    {
+      "id": "input-too-large",
+      "file": "fixtures/valid/object.json",
+      "section": "9",
+      "expect": {
+        "valid": false,
+        "errors": ["core.input-too-large"]
+      },
+      "options": {
+        "maxInputSize": 16
+      }
+    }
+  ]
+}

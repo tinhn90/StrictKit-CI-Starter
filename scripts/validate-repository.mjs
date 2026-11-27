@@ -52,9 +52,7 @@ if (fs.existsSync("conformance") && fs.statSync("conformance").isDirectory()) {
     if (!entry.isDirectory()) continue;
     const dir = path.join("conformance", entry.name);
     if (!isNonEmptyDir(dir)) {
-      fail(
-        `${dir} exists but is empty. Add fixtures or remove the directory.`
-      );
+      fail(`${dir} exists but is empty. Add fixtures or remove the directory.`);
     }
   }
 }
@@ -70,14 +68,14 @@ if (fs.existsSync("package.json")) {
       !String(rootManifest.packageManager).startsWith("pnpm@")
     ) {
       fail(
-        'Root package.json must set "packageManager" to a pinned pnpm version (for example, pnpm@10.0.0).'
+        'Root package.json must set "packageManager" to a pinned pnpm version (for example, pnpm@10.0.0).',
       );
     }
     const scripts = rootManifest.scripts ?? {};
     const missingScripts = requiredRootScripts.filter((name) => !scripts[name]);
     if (missingScripts.length) {
       fail(
-        `Root package.json is missing required scripts: ${missingScripts.join(", ")}`
+        `Root package.json is missing required scripts: ${missingScripts.join(", ")}`,
       );
     }
   } catch (error) {
@@ -91,7 +89,7 @@ if (fs.existsSync("packages") && fs.statSync("packages").isDirectory()) {
     const manifestPath = path.join("packages", entry.name, "package.json");
     if (!fs.existsSync(manifestPath)) {
       console.warn(
-        `Skipping ${path.join("packages", entry.name)}: no package.json yet.`
+        `Skipping ${path.join("packages", entry.name)}: no package.json yet.`,
       );
       continue;
     }

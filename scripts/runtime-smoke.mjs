@@ -15,7 +15,9 @@ function exit(code) {
 }
 
 function runtimeExportNames(mod) {
-  return Object.keys(mod).filter((name) => name !== "default" || mod[name] != null);
+  return Object.keys(mod).filter(
+    (name) => name !== "default" || mod[name] != null,
+  );
 }
 
 const runtime = getRuntimeArg();

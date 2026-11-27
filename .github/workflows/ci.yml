@@ -74,7 +74,7 @@ jobs:
         run: bun scripts/runtime-smoke.mjs "${{ matrix.runtime }}"
       - name: Runtime smoke test (deno)
         if: matrix.runtime == 'deno'
-        run: deno run --allow-read --allow-env --allow-sys --node-modules-dir=auto scripts/runtime-smoke.mjs "${{ matrix.runtime }}"
+        run: deno run --allow-read --allow-env --allow-sys --node-modules-dir=manual scripts/runtime-smoke.mjs "${{ matrix.runtime }}"
 
   browser-compatibility:
     name: Browser compatibility
