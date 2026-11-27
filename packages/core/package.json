@@ -2,12 +2,18 @@
   "name": "@strictkit/core",
   "version": "0.1.0",
   "description": "StrictKit core: validator contract, registries, diagnostics, and resource limits.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tinhn90/StrictKit-CI-Starter.git",
+    "directory": "packages/core"
+  },
   "type": "module",
   "sideEffects": false,
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
     }
   },
   "files": [
@@ -21,6 +27,6 @@
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
     "test": "vitest run",
-    "clean": "rm -rf dist .turbo"
+    "clean": "node -e \"for (const p of ['dist', '.turbo']) require('node:fs').rmSync(p, { recursive: true, force: true })\""
   }
 }

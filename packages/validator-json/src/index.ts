@@ -32,11 +32,11 @@ export const jsonImplementationCoverage: ImplementationCoverage = {
     "3 Values (true, false, null; lowercase only)",
     "4 Objects (duplicate names: error in strict mode, warning otherwise)",
     "5 Arrays",
-    "6 Numbers (exact grammar; warnings for values outside IEEE 754 double range or safe-integer range)",
+    "6 Numbers (exact grammar; overflow beyond IEEE 754 double range: error in strict mode, warning otherwise; underflow to zero and unsafe integers: warnings)",
     "7 Strings (escapes, unescaped control characters rejected)",
     "8.1 Character Encoding (Uint8Array input must be UTF-8; BOM: error in strict mode, warning otherwise)",
     "8.2 Unicode Characters (unpaired surrogate escapes: error in strict mode, warning otherwise)",
-    "9 Parsers (configurable maxDepth and maxInputSize limits)",
+    "9 Parsers (configurable maxDepth, maxInputSize, and maxIssues limits)",
   ],
   unsupportedSections: [
     "8.3 String Comparison (no comparison API)",
@@ -46,10 +46,11 @@ export const jsonImplementationCoverage: ImplementationCoverage = {
   ],
   limitations: [
     "Parsed data uses JavaScript numbers (IEEE 754 double); precision loss is reported as a warning, not prevented.",
-    "Numbers that underflow to zero are not reported.",
     "In non-strict mode, duplicate names keep the last value in parsed data.",
     "Locations are 1-based line and column and 0-based offset, counted in UTF-16 code units of the decoded text.",
-    "Parsing is synchronous: AbortSignal is checked before parsing and at checkpoints; timeoutMs is enforced at checkpoints.",
+    "Parsing is synchronous: only an already-aborted AbortSignal and timeoutMs (checked cooperatively) are honored. To cancel huge inputs, validate in a Worker and terminate it.",
+    "Parsed objects are ordinary objects (Object.prototype), matching JSON.parse; members such as __proto__ are defined as own data properties, so no prototype is changed.",
+    "Parsing stops at the first syntax error, or after maxIssues issues (then core.too-many-issues is added).",
     "Coverage is not measured; level is declared as partial.",
   ],
 };
@@ -82,6 +83,7 @@ export const jsonValidator: Validator<JsonValue> = createValidator<JsonValue>({
     return parseJson(text, {
       strict: context.options.strict,
       maxDepth: context.options.maxDepth,
+      maxIssues: context.options.maxIssues,
       checkpoint: context.checkpoint,
     });
   },

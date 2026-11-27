@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   DEFAULT_MAX_DEPTH,
   DEFAULT_MAX_INPUT_SIZE,
+  DEFAULT_MAX_ISSUES,
   createValidator,
   resolveOptions,
   type ResolvedValidationOptions,
@@ -86,6 +87,7 @@ describe("createValidator", () => {
       maxDepth: DEFAULT_MAX_DEPTH,
       includeWarnings: true,
       includeLocations: true,
+      maxIssues: DEFAULT_MAX_ISSUES,
     });
     expect(seen?.timeoutMs).toBeUndefined();
   });
@@ -169,5 +171,81 @@ describe("resolveOptions", () => {
       maxDepth: 3,
       timeoutMs: 0,
     });
+  });
+});
+
+describe("createValidator: inputs, issue caps, and cancellation limits", () => {
+  const coverage = {
+    level: "partial" as const,
+    coverage: null,
+    supportedSections: [],
+    unsupportedSections: [],
+    limitations: [],
+  };
+  /** Emits `count` issues of the given severity, ignoring maxIssues (to exercise the backstop). */
+  const noisy = (count: number, severity: ValidationIssue["severity"]) =>
+    createValidator<never>({
+      id: "noisy",
+      name: "Noisy",
+      standard,
+      coverage,
+      check: () => ({
+        issues: Array.from({ length: count }, () => ({
+          code: "noisy.issue",
+          severity,
+          message: "n",
+        })),
+      }),
+    });
+
+  it("accepts any ArrayBufferView and reads exactly its bytes", async () => {
+    let seen: Uint8Array | string | undefined;
+    const validator = createValidator<never>({
+      id: "bytes",
+      name: "Bytes",
+      standard,
+      coverage,
+      check: (input) => ((seen = input), { issues: [] }),
+    });
+    const buffer = new Uint8Array([9, 1, 2, 3, 9]).buffer;
+    const result = await validator.validate(new DataView(buffer, 1, 3));
+    expect(result.metadata.inputSize).toBe(3);
+    expect(seen).toBeInstanceOf(Uint8Array);
+    expect([...(seen as Uint8Array)]).toEqual([1, 2, 3]);
+  });
+
+  it("caps issues at maxIssues plus one core.too-many-issues error", async () => {
+    const result = await noisy(1000, "warning").validate("x", { maxIssues: 5 });
+    expect(result.valid).toBe(false);
+    expect(result.warnings).toHaveLength(5);
+    expect(result.errors.map((issue) => issue.code)).toEqual([
+      "core.too-many-issues",
+    ]);
+    const defaults = await noisy(1000, "error").validate("x");
+    expect(defaults.errors).toHaveLength(DEFAULT_MAX_ISSUES + 1);
+    expect(defaults.errors.at(-1)?.code).toBe("core.too-many-issues");
+  });
+
+  it("puts info issues in warnings; includeWarnings:false drops all non-errors", async () => {
+    expect((await noisy(2, "info").validate("x")).warnings).toHaveLength(2);
+    expect(
+      (await noisy(2, "info").validate("x", { includeWarnings: false }))
+        .warnings,
+    ).toEqual([]);
+  });
+
+  it("cannot observe an abort requested by another task during a synchronous check", async () => {
+    // Documented limitation: only a pre-aborted signal and timeoutMs are honored.
+    const controller = new AbortController();
+    setTimeout(() => controller.abort(), 0);
+    const validator = mock((_options, checkpoint) => {
+      const end = performance.now() + 20;
+      while (performance.now() < end) checkpoint();
+    });
+    const result = await validator.validate("ok", {
+      signal: controller.signal,
+    });
+    expect(result.valid).toBe(true);
+    expect(controller.signal.aborted).toBe(false);
   });
 });

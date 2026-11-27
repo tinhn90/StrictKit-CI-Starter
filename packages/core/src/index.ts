@@ -13,8 +13,10 @@ export {
   CORE_ISSUE_CODES,
   DEFAULT_MAX_DEPTH,
   DEFAULT_MAX_INPUT_SIZE,
+  DEFAULT_MAX_ISSUES,
   createValidator,
   resolveOptions,
+  tooManyIssues,
 } from "./validator.js";
 export type {
   CheckOutcome,

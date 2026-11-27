@@ -10,13 +10,24 @@ import type {
 
 export const DEFAULT_MAX_INPUT_SIZE = 10 * 1024 * 1024;
 export const DEFAULT_MAX_DEPTH = 512;
+export const DEFAULT_MAX_ISSUES = 100;
 
 /** Stable issue codes emitted by Core itself. */
 export const CORE_ISSUE_CODES = {
   inputTooLarge: "core.input-too-large",
   aborted: "core.aborted",
   timeout: "core.timeout",
+  tooManyIssues: "core.too-many-issues",
 } as const;
+
+/** The issue a validator adds when it stops after `maxIssues` issues. */
+export function tooManyIssues(maxIssues: number): ValidationIssue {
+  return {
+    code: CORE_ISSUE_CODES.tooManyIssues,
+    severity: "error",
+    message: `Validation stopped after maxIssues (${maxIssues}) issues`,
+  };
+}
 
 export interface ResolvedValidationOptions {
   readonly strict: boolean;
@@ -26,6 +37,7 @@ export interface ResolvedValidationOptions {
   readonly signal: AbortSignal | undefined;
   readonly includeWarnings: boolean;
   readonly includeLocations: boolean;
+  readonly maxIssues: number;
 }
 
 /** Applies strict-by-default values. Throws on malformed option values. */
@@ -47,6 +59,7 @@ export function resolveOptions(
     signal: options.signal,
     includeWarnings: bool(options.includeWarnings, "includeWarnings", true),
     includeLocations: bool(options.includeLocations, "includeLocations", true),
+    maxIssues: count(options.maxIssues, "maxIssues", DEFAULT_MAX_ISSUES),
   };
 }
 
@@ -69,8 +82,9 @@ export interface ValidationContext {
   readonly options: ResolvedValidationOptions;
   /**
    * Call periodically during long work. Throws an internal interruption when
-   * the signal is aborted or the timeout has elapsed; the engine turns it into
-   * a `core.aborted` / `core.timeout` error.
+   * the timeout has elapsed or the signal is aborted; the engine turns it into
+   * a `core.timeout` / `core.aborted` error. Checks run synchronously, so an
+   * abort requested by another task is not seen until the check returns.
    */
   checkpoint(): void;
 }
@@ -85,7 +99,14 @@ export interface ValidatorDefinition<T> {
   name: string;
   standard: StandardReference;
   coverage: ImplementationCoverage;
-  check(input: ValidationInput, context: ValidationContext): CheckOutcome<T>;
+  /**
+   * Must stop and add `tooManyIssues(options.maxIssues)` once it has
+   * collected `options.maxIssues` issues; the engine truncates as a backstop.
+   */
+  check(
+    input: string | Uint8Array,
+    context: ValidationContext,
+  ): CheckOutcome<T>;
 }
 
 class Interrupted {
@@ -107,12 +128,21 @@ export function createValidator<T>(
     input: ValidationInput,
     options?: ValidationOptions,
   ): Promise<ValidationResult<T>> {
-    if (typeof input !== "string" && !(input instanceof Uint8Array)) {
-      throw new TypeError("input must be a string or Uint8Array");
+    let normalized: string | Uint8Array;
+    if (typeof input === "string" || input instanceof Uint8Array) {
+      normalized = input;
+    } else if (ArrayBuffer.isView(input)) {
+      normalized = new Uint8Array(
+        input.buffer,
+        input.byteOffset,
+        input.byteLength,
+      );
+    } else {
+      throw new TypeError("input must be a string or an ArrayBufferView");
     }
     const resolved = resolveOptions(options);
     const started = performance.now();
-    const inputSize = byteLength(input, resolved.maxInputSize);
+    const inputSize = byteLength(normalized, resolved.maxInputSize);
     const deadline =
       resolved.timeoutMs === undefined
         ? undefined
@@ -149,16 +179,24 @@ export function createValidator<T>(
     } else {
       try {
         checkpoint();
-        outcome = definition.check(input, { options: resolved, checkpoint });
+        outcome = definition.check(normalized, {
+          options: resolved,
+          checkpoint,
+        });
       } catch (error) {
         if (!(error instanceof Interrupted)) throw error;
         outcome = { issues: [error.issue] };
       }
     }
 
-    const issues = resolved.includeLocations
-      ? outcome.issues
-      : outcome.issues.map(withoutLocation);
+    let issues = outcome.issues;
+    if (issues.length > resolved.maxIssues + 1) {
+      issues = [
+        ...issues.slice(0, resolved.maxIssues),
+        tooManyIssues(resolved.maxIssues),
+      ];
+    }
+    if (!resolved.includeLocations) issues = issues.map(withoutLocation);
     const errors = issues.filter((issue) => issue.severity === "error");
     const warnings = resolved.includeWarnings
       ? issues.filter((issue) => issue.severity !== "error")
@@ -192,7 +230,7 @@ function withoutLocation(issue: ValidationIssue): ValidationIssue {
  * Size in bytes: byte length for Uint8Array, UTF-8 encoded length for strings.
  * Stops counting once `limit` is exceeded.
  */
-function byteLength(input: ValidationInput, limit: number): number {
+function byteLength(input: string | Uint8Array, limit: number): number {
   if (typeof input !== "string") return input.byteLength;
   let bytes = 0;
   for (let i = 0; i < input.length && bytes <= limit; i++) {

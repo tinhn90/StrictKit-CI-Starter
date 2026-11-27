@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
@@ -115,5 +116,99 @@ describe("jsonValidator", () => {
       }),
       { numRuns: 300 },
     );
+  });
+
+  it("treats a BOM in string input like a BOM in bytes", async () => {
+    const result = await jsonValidator.validate("\ufeff{}");
+    expect(codes(result.errors)).toEqual(["json.bom"]);
+  });
+
+  it("measures maxInputSize in UTF-8 bytes for string input", async () => {
+    expect(
+      (await jsonValidator.validate('"é"', { maxInputSize: 4 })).valid,
+    ).toBe(true);
+    const over = await jsonValidator.validate('"é"', { maxInputSize: 3 });
+    expect(codes(over.errors)).toEqual(["core.input-too-large"]);
+  });
+
+  it("keeps constructor and prototype members as plain own data", async () => {
+    const result = await jsonValidator.validate(
+      '{"constructor": {"prototype": 1}, "prototype": 2}',
+    );
+    const data = result.data as Record<string, unknown>;
+    expect(Object.keys(data)).toEqual(["constructor", "prototype"]);
+    expect(data.constructor).toEqual({ prototype: 1 });
+    expect(Object.getPrototypeOf(data)).toBe(Object.prototype);
+  });
+
+  it("treats number overflow as an error only in strict mode and reports underflow", async () => {
+    expect(codes((await jsonValidator.validate("1e400")).errors)).toEqual([
+      "json.number-overflow",
+    ]);
+    const lenient = await jsonValidator.validate("-1e400", { strict: false });
+    expect(lenient.valid).toBe(true);
+    expect(codes(lenient.warnings)).toEqual(["json.number-overflow"]);
+    const underflow = await jsonValidator.validate("[1e-400, 0e-400]");
+    expect(underflow.valid).toBe(true);
+    expect(codes(underflow.warnings)).toEqual(["json.number-underflow"]);
+  });
+
+  describe("issue flooding (bounded time and memory)", () => {
+    const run = async (text: string) => {
+      const heapBefore = process.memoryUsage().heapUsed;
+      const started = performance.now();
+      const result = await jsonValidator.validate(text);
+      return {
+        result,
+        ms: performance.now() - started,
+        heapDeltaMb: (process.memoryUsage().heapUsed - heapBefore) / 2 ** 20,
+      };
+    };
+
+    it("deep x many: stops at maxIssues", async () => {
+      // ~1.8 MB; previously exhausted a 4 GB heap.
+      const text =
+        "[".repeat(500) +
+        '"\\uD800",'.repeat(200_000) +
+        '"x"' +
+        "]".repeat(500);
+      const { result, ms, heapDeltaMb } = await run(text);
+      expect(result.valid).toBe(false);
+      expect(result.errors).toHaveLength(101);
+      expect(result.errors.at(-1)?.code).toBe("core.too-many-issues");
+      expect(result.errors[0]?.path).toBe("/0".repeat(500));
+      expect(ms).toBeLessThan(2000);
+      expect(heapDeltaMb).toBeLessThan(64);
+    });
+
+    it("flat x many: stops at maxIssues", async () => {
+      const text = "{" + '"a": 1, '.repeat(200_000) + '"a": 1}';
+      const { result, ms, heapDeltaMb } = await run(text);
+      expect(
+        codes(result.errors).filter((code) => code === "json.duplicate-key"),
+      ).toHaveLength(100);
+      expect(result.errors.at(-1)?.code).toBe("core.too-many-issues");
+      expect(ms).toBeLessThan(2000);
+      expect(heapDeltaMb).toBeLessThan(64);
+    });
+  });
+
+  it("resolves for require() as well as import (exports default condition)", async () => {
+    const require = createRequire(import.meta.url);
+    expect(require.resolve("@strictkit/core")).toMatch(
+      /core[\\/]dist[\\/]index\.js$/,
+    );
+    expect(require.resolve("@strictkit/validator-json")).toMatch(
+      /validator-json[\\/]dist[\\/]index\.js$/,
+    );
+    // require(esm) is unflagged on Node >= 22.12; Node 20 only checks resolution.
+    if (
+      (process.features as unknown as Record<string, unknown>)
+        .require_module === true
+    ) {
+      expect(
+        typeof require("@strictkit/validator-json").jsonValidator.validate,
+      ).toBe("function");
+    }
   });
 });

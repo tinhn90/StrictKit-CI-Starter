@@ -1,4 +1,4 @@
-import type { ValidationIssue } from "@strictkit/core";
+import { tooManyIssues, type ValidationIssue } from "@strictkit/core";
 
 export type JsonValue =
   null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue };
@@ -19,6 +19,7 @@ export const JSON_ISSUE_CODES = {
   trailingContent: "json.trailing-content",
   maxDepthExceeded: "json.max-depth-exceeded",
   numberOverflow: "json.number-overflow",
+  numberUnderflow: "json.number-underflow",
   unsafeInteger: "json.unsafe-integer",
 } as const;
 
@@ -29,13 +30,16 @@ export const STANDARD_ID = "rfc8259";
 export interface ParseSettings {
   strict: boolean;
   maxDepth: number;
+  maxIssues: number;
   checkpoint(): void;
 }
 
+/** `pointer` is the container's own JSON Pointer, computed once on entry. */
 type Frame =
-  | { kind: "array"; value: JsonValue[] }
+  | { kind: "array"; pointer: string; value: JsonValue[] }
   | {
       kind: "object";
+      pointer: string;
       value: { [key: string]: JsonValue };
       key: string;
       keys: Set<string>;
@@ -110,7 +114,7 @@ class Parser {
           this.#pos++;
           value = [];
         } else {
-          stack.push({ kind: "array", value: [] });
+          stack.push({ kind: "array", pointer: this.#pointer(), value: [] });
           continue;
         }
       } else if (c === 0x7b /* { */) {
@@ -122,6 +126,7 @@ class Parser {
         } else {
           const frame: Frame = {
             kind: "object",
+            pointer: this.#pointer(),
             value: {},
             key: "",
             keys: new Set(),
@@ -299,12 +304,21 @@ class Parser {
       }
       this.#digits();
     }
-    const value = Number(text.slice(start, this.#pos));
+    const literal = text.slice(start, this.#pos);
+    const value = Number(literal);
     if (!Number.isFinite(value)) {
       this.#report(
         JSON_ISSUE_CODES.numberOverflow,
         "6",
         "Number is outside the IEEE 754 double range",
+        this.#settings.strict ? "error" : "warning",
+        start,
+      );
+    } else if (value === 0 && /[1-9]/.test(literal.split(/[eE]/)[0] ?? "")) {
+      this.#report(
+        JSON_ISSUE_CODES.numberUnderflow,
+        "6",
+        "Non-zero number underflows to zero in IEEE 754 double",
         "warning",
         start,
       );
@@ -504,6 +518,9 @@ class Parser {
     severity: ValidationIssue["severity"],
     at = this.#pos,
   ): void {
+    if (this.#issues.length >= this.#settings.maxIssues) {
+      throw new Fatal(tooManyIssues(this.#settings.maxIssues));
+    }
     this.#issues.push(this.#issue(code, section, message, severity, at));
   }
 
@@ -526,16 +543,17 @@ class Parser {
     return issue;
   }
 
-  /** JSON Pointer (RFC 6901) of the value currently being parsed. */
+  /** JSON Pointer (RFC 6901) of the value being parsed; undefined at top level. */
   #path(): string | undefined {
-    if (this.#stack.length === 0) return undefined;
-    let pointer = "";
-    for (const frame of this.#stack) {
-      const token =
-        frame.kind === "array" ? String(frame.value.length) : frame.key;
-      pointer += "/" + token.replaceAll("~", "~0").replaceAll("/", "~1");
-    }
-    return pointer;
+    return this.#stack.length === 0 ? undefined : this.#pointer();
+  }
+
+  /** O(1) per call: extends the innermost frame's precomputed pointer by one token. */
+  #pointer(): string {
+    const top = this.#stack.at(-1);
+    if (top === undefined) return "";
+    const token = top.kind === "array" ? String(top.value.length) : top.key;
+    return `${top.pointer}/${token.replaceAll("~", "~0").replaceAll("/", "~1")}`;
   }
 
   /** 1-based line and column (UTF-16 code units); 0-based offset. */

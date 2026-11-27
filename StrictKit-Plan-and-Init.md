@@ -1,6 +1,6 @@
 # StrictKit --- Project Plan & Initialization
 
-**Document version:** 1.1\
+**Document version:** 1.2\
 **Status:** Ready to initialize\
 **Architecture:** TypeScript monorepo · pnpm · Turborepo\
 **Targets:** Node.js, Browser, Deno, Bun\
@@ -44,7 +44,10 @@ fully conforms to an entire specification.
 
   Parser strategy                     Third-party parsers behind
                                       adapters, gated by conformance
-                                      tests
+                                      tests; a project-owned parser
+                                      when no third-party parser can
+                                      report what strict validation
+                                      needs (see JSON note below)
 
   Package strategy                    Independently installable
                                       packages + aggregate package
@@ -62,6 +65,14 @@ fully conforms to an entire specification.
                                       matures
   -----------------------------------------------------------------------
 
+**Parser exception (JSON, decided in milestone 1):** the JSON validator
+uses a small project-owned parser instead of `JSON.parse` or a
+third-party parser. `JSON.parse` cannot detect duplicate member names
+or unpaired surrogate escapes, and reports no positions, so it cannot
+produce the strict diagnostics this plan requires. The parser is gated
+by project-owned fixtures and the vendored JSONTestSuite
+(`conformance/json/vendor`).
+
 **Runtime support policy:** advertise a runtime only after its CI job
 passes for the specific package. Do not assume every validator is
 browser-compatible merely because Core is browser-compatible. CI
@@ -75,7 +86,7 @@ tests Node.js 20 and 22, matching `engines.node` `>=20`.
 -   Standard metadata registry
 -   Unified validation result and diagnostics
 -   Input-size and depth limits
--   AbortSignal support
+-   AbortSignal support (see cancellation note in section 5)
 -   Explicit validator registration
 -   No network access or filesystem access in Core
 
@@ -154,7 +165,8 @@ export interface Validator<T = unknown> {
   ): Promise<ValidationResult<T>>;
 }
 
-export type ValidationInput = string | Uint8Array;
+// Any ArrayBufferView is accepted and read as raw bytes.
+export type ValidationInput = string | Uint8Array | ArrayBufferView;
 ```
 
 ### Standard reference
@@ -187,6 +199,7 @@ export interface ValidationOptions {
   signal?: AbortSignal;
   includeWarnings?: boolean;
   includeLocations?: boolean;
+  maxIssues?: number;               // defaults to 100
 }
 
 export interface ValidationIssue {
@@ -223,6 +236,16 @@ export interface ValidationResult<T = unknown> {
 }
 ```
 
+**Cancellation (milestone 1):** validators run synchronously. Only an
+`AbortSignal` that is already aborted when `validate` is called, and
+`timeoutMs` (checked cooperatively during parsing), are honored. An
+abort requested by another task while a synchronous parse runs is not
+observed. To cancel validation of very large inputs, run it in a
+Worker and terminate the Worker.
+
+**Issue cap:** at most `maxIssues` issues are collected; then one
+`core.too-many-issues` error is added and validation stops.
+
 `conformance.level` describes the implementation's declared coverage; it
 does not describe whether the current input is valid. Coverage
 percentages must not be invented or inferred from a small fixture set.
@@ -239,8 +262,9 @@ percentages must not be invented or inferred from a small fixture set.
                           engine, diagnostics,    tests
                           limits                  
 
-  2\. JSON                RFC 8259 parser adapter Valid/invalid fixture
-                          and fixtures            suite passes
+  2\. JSON                RFC 8259 parser         Valid/invalid fixture
+                          (project-owned, see     suite and
+                          section 2) and fixtures JSONTestSuite pass
 
   3\. Schema              JSON Schema 2020-12     Draft-specific test
                                                   suite passes
@@ -272,7 +296,8 @@ The release gates in section 11 apply at Phase 7.
 
 -   Identifies the exact specification and version.
 -   Documents supported and unsupported sections.
--   Uses a parser adapter where appropriate.
+-   Uses a parser adapter where appropriate, or documents why a
+    project-owned parser is needed (as for JSON in section 2).
 -   Has valid, invalid, edge-case, and adversarial fixtures.
 -   Maps diagnostics to stable error codes.
 -   Includes specification section references where evidence supports

@@ -3,7 +3,7 @@
   "source": "project-owned",
   "standard": "rfc8259",
   "validator": "json",
-  "description": "Project-owned RFC 8259 fixtures: valid, invalid, edge-case, and adversarial. errors/warnings list the exact issue codes expected, in order; omitted means none.",
+  "description": "Project-owned RFC 8259 fixtures: valid, invalid, edge-case, and adversarial. errors/warnings list the exact issue codes expected, in order; omitted means none. errorCounts (instead of errors) gives the expected count per code.",
   "cases": [
     {
       "id": "object",
@@ -399,13 +399,43 @@
       "file": "fixtures/edge/overflow-number.json",
       "section": "6",
       "expect": {
+        "valid": false,
+        "errors": ["json.number-overflow"]
+      }
+    },
+    {
+      "id": "overflow-number-non-strict",
+      "file": "fixtures/edge/overflow-number.json",
+      "section": "6",
+      "expect": {
         "valid": true,
         "warnings": ["json.number-overflow"]
+      },
+      "options": {
+        "strict": false
       }
     },
     {
       "id": "underflow-number",
       "file": "fixtures/edge/underflow-number.json",
+      "section": "6",
+      "expect": {
+        "valid": true,
+        "warnings": ["json.number-underflow"]
+      }
+    },
+    {
+      "id": "underflow-negative",
+      "file": "fixtures/edge/underflow-negative.json",
+      "section": "6",
+      "expect": {
+        "valid": true,
+        "warnings": ["json.number-underflow"]
+      }
+    },
+    {
+      "id": "zero-exponent",
+      "file": "fixtures/edge/zero-exponent.json",
       "section": "6",
       "expect": {
         "valid": true
@@ -473,6 +503,18 @@
       }
     },
     {
+      "id": "deep-nesting-600-one-over-limit",
+      "file": "fixtures/adversarial/deep-nesting-600.json",
+      "section": "9",
+      "expect": {
+        "valid": false,
+        "errors": ["json.max-depth-exceeded"]
+      },
+      "options": {
+        "maxDepth": 599
+      }
+    },
+    {
       "id": "deep-nesting-unclosed",
       "file": "fixtures/adversarial/deep-nesting-unclosed.json",
       "section": "9",
@@ -500,6 +542,251 @@
       },
       "options": {
         "maxInputSize": 16
+      }
+    },
+    {
+      "id": "surrogates-reversed",
+      "file": "fixtures/invalid/surrogates-reversed.json",
+      "section": "8.2",
+      "expect": {
+        "valid": false,
+        "errors": ["json.lone-surrogate", "json.lone-surrogate"]
+      }
+    },
+    {
+      "id": "surrogates-high-high",
+      "file": "fixtures/invalid/surrogates-high-high.json",
+      "section": "8.2",
+      "expect": {
+        "valid": false,
+        "errors": ["json.lone-surrogate", "json.lone-surrogate"]
+      }
+    },
+    {
+      "id": "surrogate-high-then-ascii",
+      "file": "fixtures/invalid/surrogate-high-then-ascii.json",
+      "section": "8.2",
+      "expect": {
+        "valid": false,
+        "errors": ["json.lone-surrogate"]
+      }
+    },
+    {
+      "id": "lone-surrogate-key",
+      "file": "fixtures/invalid/lone-surrogate-key.json",
+      "section": "8.2",
+      "expect": {
+        "valid": false,
+        "errors": ["json.lone-surrogate"]
+      }
+    },
+    {
+      "id": "uppercase-unicode-escape",
+      "file": "fixtures/valid/uppercase-unicode-escape.json",
+      "section": "7",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "escaped-nul-key",
+      "file": "fixtures/edge/escaped-nul-key.json",
+      "section": "7",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "raw-del",
+      "file": "fixtures/edge/raw-del.json",
+      "section": "7",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "raw-line-separator",
+      "file": "fixtures/edge/raw-line-separator.json",
+      "section": "7",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "lone-minus",
+      "file": "fixtures/invalid/lone-minus.json",
+      "section": "6",
+      "expect": {
+        "valid": false,
+        "errors": ["json.invalid-number"]
+      }
+    },
+    {
+      "id": "exponent-sign-no-digits",
+      "file": "fixtures/invalid/exponent-sign-no-digits.json",
+      "section": "6",
+      "expect": {
+        "valid": false,
+        "errors": ["json.invalid-number"]
+      }
+    },
+    {
+      "id": "dot-before-exponent",
+      "file": "fixtures/invalid/dot-before-exponent.json",
+      "section": "6",
+      "expect": {
+        "valid": false,
+        "errors": ["json.invalid-number"]
+      }
+    },
+    {
+      "id": "double-comma-array",
+      "file": "fixtures/invalid/double-comma-array.json",
+      "section": "5",
+      "expect": {
+        "valid": false,
+        "errors": ["json.unexpected-character"]
+      }
+    },
+    {
+      "id": "comma-only-array",
+      "file": "fixtures/invalid/comma-only-array.json",
+      "section": "5",
+      "expect": {
+        "valid": false,
+        "errors": ["json.unexpected-character"]
+      }
+    },
+    {
+      "id": "comma-only-object",
+      "file": "fixtures/invalid/comma-only-object.json",
+      "section": "4",
+      "expect": {
+        "valid": false,
+        "errors": ["json.unexpected-character"]
+      }
+    },
+    {
+      "id": "key-without-value",
+      "file": "fixtures/invalid/key-without-value.json",
+      "section": "4",
+      "expect": {
+        "valid": false,
+        "errors": ["json.unexpected-character"]
+      }
+    },
+    {
+      "id": "number-key",
+      "file": "fixtures/invalid/number-key.json",
+      "section": "4",
+      "expect": {
+        "valid": false,
+        "errors": ["json.unexpected-character"]
+      }
+    },
+    {
+      "id": "extra-close",
+      "file": "fixtures/invalid/extra-close.json",
+      "section": "2",
+      "expect": {
+        "valid": false,
+        "errors": ["json.trailing-content"]
+      }
+    },
+    {
+      "id": "prototype-keys",
+      "file": "fixtures/adversarial/prototype-keys.json",
+      "section": "4",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "depth-10-at-limit",
+      "file": "fixtures/adversarial/depth-10.json",
+      "section": "9",
+      "expect": {
+        "valid": true
+      },
+      "options": {
+        "maxDepth": 10
+      }
+    },
+    {
+      "id": "depth-10-over-limit",
+      "file": "fixtures/adversarial/depth-10.json",
+      "section": "9",
+      "expect": {
+        "valid": false,
+        "errors": ["json.max-depth-exceeded"]
+      },
+      "options": {
+        "maxDepth": 9
+      }
+    },
+    {
+      "id": "multibyte-at-size-limit",
+      "file": "fixtures/valid/multibyte-4-bytes.json",
+      "section": "9",
+      "expect": {
+        "valid": true
+      },
+      "options": {
+        "maxInputSize": 4
+      }
+    },
+    {
+      "id": "multibyte-over-size-limit",
+      "file": "fixtures/valid/multibyte-4-bytes.json",
+      "section": "9",
+      "expect": {
+        "valid": false,
+        "errors": ["core.input-too-large"]
+      },
+      "options": {
+        "maxInputSize": 3
+      }
+    },
+    {
+      "id": "many-issues-deep",
+      "file": "fixtures/adversarial/many-issues-deep.json",
+      "section": "9",
+      "expect": {
+        "valid": false,
+        "errorCounts": {
+          "json.lone-surrogate": 100,
+          "core.too-many-issues": 1
+        }
+      }
+    },
+    {
+      "id": "many-issues-flat",
+      "file": "fixtures/adversarial/many-issues-flat.json",
+      "section": "9",
+      "expect": {
+        "valid": false,
+        "errorCounts": {
+          "json.duplicate-key": 100,
+          "core.too-many-issues": 1
+        }
+      }
+    },
+    {
+      "id": "many-issues-flat-custom-limit",
+      "file": "fixtures/adversarial/many-issues-flat.json",
+      "section": "9",
+      "expect": {
+        "valid": false,
+        "errors": ["core.too-many-issues"],
+        "warnings": [
+          "json.duplicate-key",
+          "json.duplicate-key",
+          "json.duplicate-key"
+        ]
+      },
+      "options": {
+        "strict": false,
+        "maxIssues": 3
       }
     }
   ]

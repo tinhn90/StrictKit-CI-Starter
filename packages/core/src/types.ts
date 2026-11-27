@@ -1,6 +1,10 @@
 /** Public contract from the StrictKit plan, section 5. */
 
-export type ValidationInput = string | Uint8Array;
+/**
+ * Text or bytes. Any ArrayBufferView (Uint8Array, DataView, Buffer, ...) is
+ * accepted and read as raw bytes.
+ */
+export type ValidationInput = string | Uint8Array | ArrayBufferView;
 
 export interface StandardReference {
   id: string;
@@ -18,8 +22,14 @@ export interface ValidationOptions {
   maxDepth?: number;
   timeoutMs?: number;
   signal?: AbortSignal;
+  /** When false, all non-error issues (warning and info) are omitted. */
   includeWarnings?: boolean;
   includeLocations?: boolean;
+  /**
+   * Maximum number of issues collected. When exceeded, one
+   * `core.too-many-issues` error is added and validation stops.
+   */
+  maxIssues?: number;
 }
 
 export interface ValidationIssue {
