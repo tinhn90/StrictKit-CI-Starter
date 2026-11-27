@@ -1,0 +1,59 @@
+# StrictKit CI starter
+
+Copy `.github/workflows/ci.yml`, `scripts/`, and `.gitignore` into the
+StrictKit repository. Follow `StrictKit-Plan-and-Init.md` for workspace
+initialization.
+
+This repository is a starter, not the monorepo. Until the files are
+copied into a workspace with `pnpm-workspace.yaml` and the required
+packages, the workflow in this repository is expected to fail.
+
+## Required root files and scripts
+
+The root `package.json` must be private, set `packageManager` to a
+pinned pnpm version (for example `pnpm@10.0.0`), and define `build`,
+`test`, `test:conformance`, `typecheck`, and `lint`. CI installs pnpm
+from `packageManager` and installs dependencies with
+`--frozen-lockfile`, so `pnpm-lock.yaml` must be committed.
+
+The repository job also runs `pnpm exec prettier --check .`, so
+Prettier must be available at the repository root (the plan's root
+`package.json` includes a `format:check` script).
+
+Each package must implement the scripts it participates in.
+
+## Runtime compatibility
+
+`scripts/runtime-smoke.mjs` imports the built public exports of
+`@strictkit/core` and `@strictkit/validator-json` and asserts that each
+module loads and exposes runtime exports. The Node, Bun, and Deno jobs
+invoke that script with the corresponding runtime (`node`, `bun`, or
+`deno run`). If the packages or exports are missing, the job fails. Do
+not replace the script with a placeholder that exits successfully.
+
+## Browser compatibility
+
+The browser job does not run during bootstrap. To enable it:
+
+1. Add `build:browser` and `test:browser` Turbo tasks.
+2. Add a real browser runner such as Vitest Browser or Playwright.
+3. Set the repository variable `STRICTKIT_BROWSER_CI` to `true`.
+
+Do not treat browser compatibility as verified until that job is
+enabled and passing.
+
+## Repository validation
+
+`scripts/validate-repository.mjs` expects the milestone 1 layout:
+`packages/core`, `packages/validator-json`, `standards/registry`, and a
+non-empty `conformance/json`. It also checks the required root scripts
+and `pnpm-lock.yaml`. Additional directories under `packages/` without
+a `package.json` are skipped with a warning. An existing `conformance/*`
+directory must contain fixtures.
+
+## Notes
+
+- CI runs the repository job on Node 20 and Node 22, matching
+  `engines.node` `>=20`.
+- GitHub Actions in `ci.yml` are pinned to commit SHAs. When bumping,
+  update the SHA and the tag comment together.
