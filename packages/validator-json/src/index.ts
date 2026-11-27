@@ -50,7 +50,7 @@ export const jsonImplementationCoverage: ImplementationCoverage = {
     "Locations are 1-based line and column and 0-based offset, counted in UTF-16 code units of the decoded text.",
     "Parsing is synchronous: only an already-aborted AbortSignal and timeoutMs (checked cooperatively) are honored. To cancel huge inputs, validate in a Worker and terminate it.",
     "Parsed objects are ordinary objects (Object.prototype), matching JSON.parse; members such as __proto__ are defined as own data properties, so no prototype is changed.",
-    "Parsing stops at the first syntax error, or after maxIssues issues (then core.too-many-issues is added).",
+    "Parsing stops at the first syntax error. After maxIssues issues, core.too-many-issues is added as a warning and further issues are not collected, but parsing continues so validity and data still reflect the input.",
     "Coverage is not measured; level is declared as partial.",
   ],
 };

@@ -244,7 +244,10 @@ observed. To cancel validation of very large inputs, run it in a
 Worker and terminate the Worker.
 
 **Issue cap:** at most `maxIssues` issues are collected; then one
-`core.too-many-issues` error is added and validation stops.
+`core.too-many-issues` warning is added, further issues are not
+collected, and validation continues. `result.valid` is true if and only
+if the input has no error-severity issues, including errors found after
+the cap. The cap itself does not make a valid input invalid.
 
 `conformance.level` describes the implementation's declared coverage; it
 does not describe whether the current input is valid. Coverage

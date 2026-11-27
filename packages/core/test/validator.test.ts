@@ -214,16 +214,58 @@ describe("createValidator: inputs, issue caps, and cancellation limits", () => {
     expect([...(seen as Uint8Array)]).toEqual([1, 2, 3]);
   });
 
-  it("caps issues at maxIssues plus one core.too-many-issues error", async () => {
+  it("caps issues at maxIssues plus one core.too-many-issues warning", async () => {
     const result = await noisy(1000, "warning").validate("x", { maxIssues: 5 });
-    expect(result.valid).toBe(false);
-    expect(result.warnings).toHaveLength(5);
-    expect(result.errors.map((issue) => issue.code)).toEqual([
+    expect(result.valid).toBe(true);
+    expect(result.warnings.map((issue) => issue.code)).toEqual([
+      "noisy.issue",
+      "noisy.issue",
+      "noisy.issue",
+      "noisy.issue",
+      "noisy.issue",
       "core.too-many-issues",
     ]);
+    expect(result.errors).toEqual([]);
     const defaults = await noisy(1000, "error").validate("x");
-    expect(defaults.errors).toHaveLength(DEFAULT_MAX_ISSUES + 1);
-    expect(defaults.errors.at(-1)?.code).toBe("core.too-many-issues");
+    expect(defaults.valid).toBe(false);
+    expect(defaults.errors).toHaveLength(DEFAULT_MAX_ISSUES);
+    expect(defaults.warnings.map((issue) => issue.code)).toEqual([
+      "core.too-many-issues",
+    ]);
+  });
+
+  it("keeps an error visible when the cap would otherwise drop it", async () => {
+    const validator = createValidator<never>({
+      id: "mixed",
+      name: "Mixed",
+      standard,
+      coverage,
+      check: () => ({
+        issues: [
+          ...Array.from({ length: 5 }, () => ({
+            code: "mixed.warn",
+            severity: "warning" as const,
+            message: "w",
+          })),
+          {
+            code: "mixed.bad",
+            severity: "error",
+            message: "e",
+          },
+        ],
+      }),
+    });
+    const result = await validator.validate("x", { maxIssues: 5 });
+    expect(result.valid).toBe(false);
+    expect(result.warnings.map((issue) => issue.code)).toEqual([
+      "mixed.warn",
+      "mixed.warn",
+      "mixed.warn",
+      "mixed.warn",
+      "mixed.warn",
+      "core.too-many-issues",
+    ]);
+    expect(result.errors.map((issue) => issue.code)).toEqual(["mixed.bad"]);
   });
 
   it("puts info issues in warnings; includeWarnings:false drops all non-errors", async () => {

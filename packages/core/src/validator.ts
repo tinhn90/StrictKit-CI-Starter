@@ -20,12 +20,12 @@ export const CORE_ISSUE_CODES = {
   tooManyIssues: "core.too-many-issues",
 } as const;
 
-/** The issue a validator adds when it stops after `maxIssues` issues. */
+/** The warning a validator adds when it stops collecting after `maxIssues` issues. */
 export function tooManyIssues(maxIssues: number): ValidationIssue {
   return {
     code: CORE_ISSUE_CODES.tooManyIssues,
-    severity: "error",
-    message: `Validation stopped after maxIssues (${maxIssues}) issues`,
+    severity: "warning",
+    message: `Issue collection stopped after maxIssues (${maxIssues}) issues`,
   };
 }
 
@@ -100,8 +100,10 @@ export interface ValidatorDefinition<T> {
   standard: StandardReference;
   coverage: ImplementationCoverage;
   /**
-   * Must stop and add `tooManyIssues(options.maxIssues)` once it has
-   * collected `options.maxIssues` issues; the engine truncates as a backstop.
+   * Must stop collecting after `options.maxIssues` issues and add
+   * `tooManyIssues(options.maxIssues)` (a warning), then continue so
+   * validity and data still reflect the input. An error found after
+   * the cap must remain visible. The engine truncates as a backstop.
    */
   check(
     input: string | Uint8Array,
@@ -189,13 +191,7 @@ export function createValidator<T>(
       }
     }
 
-    let issues = outcome.issues;
-    if (issues.length > resolved.maxIssues + 1) {
-      issues = [
-        ...issues.slice(0, resolved.maxIssues),
-        tooManyIssues(resolved.maxIssues),
-      ];
-    }
+    let issues = applyIssueCap(outcome.issues, resolved.maxIssues);
     if (!resolved.includeLocations) issues = issues.map(withoutLocation);
     const errors = issues.filter((issue) => issue.severity === "error");
     const warnings = resolved.includeWarnings
@@ -217,6 +213,29 @@ export function createValidator<T>(
   }
 
   return { id, name, standard, validate };
+}
+
+/**
+ * Keeps at most `maxIssues` collected issues, plus one truncation
+ * warning, and one error if any error would otherwise be dropped.
+ */
+function applyIssueCap(
+  issues: ValidationIssue[],
+  maxIssues: number,
+): ValidationIssue[] {
+  if (issues.length <= maxIssues) return issues;
+  const capped = issues.slice(0, maxIssues);
+  if (!capped.some((issue) => issue.code === CORE_ISSUE_CODES.tooManyIssues)) {
+    capped.push(tooManyIssues(maxIssues));
+  }
+  if (
+    issues.some((issue) => issue.severity === "error") &&
+    !capped.some((issue) => issue.severity === "error")
+  ) {
+    const error = issues.find((issue) => issue.severity === "error");
+    if (error !== undefined) capped.push(error);
+  }
+  return capped;
 }
 
 function withoutLocation(issue: ValidationIssue): ValidationIssue {

@@ -4,7 +4,7 @@
  * Text or bytes. Any ArrayBufferView (Uint8Array, DataView, Buffer, ...) is
  * accepted and read as raw bytes.
  */
-export type ValidationInput = string | Uint8Array | ArrayBufferView;
+export type ValidationInput = string | ArrayBufferView;
 
 export interface StandardReference {
   id: string;
@@ -27,7 +27,10 @@ export interface ValidationOptions {
   includeLocations?: boolean;
   /**
    * Maximum number of issues collected. When exceeded, one
-   * `core.too-many-issues` error is added and validation stops.
+   * `core.too-many-issues` warning is added, further issues are
+   * not collected, and validation continues so `valid` and `data`
+   * still reflect the input. An error found after the cap still
+   * makes the result invalid.
    */
   maxIssues?: number;
 }

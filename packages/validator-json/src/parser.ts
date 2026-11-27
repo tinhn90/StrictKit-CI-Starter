@@ -55,7 +55,9 @@ const CHECKPOINT_INTERVAL = 1024;
  * Strict RFC 8259 parser over already-decoded text. Iterative, so nesting is
  * bounded by `maxDepth` rather than the call stack. Stops at the first syntax
  * error; non-fatal findings (duplicate keys, lone surrogates, number range)
- * are collected and parsing continues.
+ * are collected and parsing continues. After `maxIssues` issues, a
+ * `core.too-many-issues` warning is added and further issues are not
+ * collected, but parsing continues so validity and data stay correct.
  */
 export function parseJson(
   text: string,
@@ -71,6 +73,7 @@ class Parser {
   readonly #stack: Frame[] = [];
   #pos = 0;
   #steps = 0;
+  #capped = false;
   #lineStarts: number[] | undefined;
 
   constructor(text: string, settings: ParseSettings) {
@@ -518,10 +521,32 @@ class Parser {
     severity: ValidationIssue["severity"],
     at = this.#pos,
   ): void {
+    if (this.#capped) {
+      if (severity === "error") {
+        this.#keepErrorVisible(
+          this.#issue(code, section, message, severity, at),
+        );
+      }
+      return;
+    }
     if (this.#issues.length >= this.#settings.maxIssues) {
-      throw new Fatal(tooManyIssues(this.#settings.maxIssues));
+      this.#issues.push(tooManyIssues(this.#settings.maxIssues));
+      this.#capped = true;
+      if (severity === "error") {
+        this.#keepErrorVisible(
+          this.#issue(code, section, message, severity, at),
+        );
+      }
+      return;
     }
     this.#issues.push(this.#issue(code, section, message, severity, at));
+  }
+
+  /** After the cap, keep one error visible so validity stays correct. */
+  #keepErrorVisible(issue: ValidationIssue): void {
+    if (!this.#issues.some((existing) => existing.severity === "error")) {
+      this.#issues.push(issue);
+    }
   }
 
   #issue(

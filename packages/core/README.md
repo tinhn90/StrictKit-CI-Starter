@@ -24,8 +24,8 @@ const result = await validators.require("json").validate(input);
   over the same bytes; anything else throws `TypeError`), enforces
   `maxInputSize` before checking, handles `signal` and `timeoutMs`,
   measures duration and input size, and assembles the result.
-- `tooManyIssues(maxIssues)`: the issue a `check` adds when it stops at
-  the issue cap. The engine also truncates as a backstop.
+- `tooManyIssues(maxIssues)`: the warning a `check` adds when it stops
+  collecting at the issue cap. The engine also truncates as a backstop.
 - `resolveOptions(options)`: strict-by-default option resolution.
   Malformed option values throw (`TypeError` / `RangeError`).
 
@@ -47,13 +47,17 @@ const result = await validators.require("json").validate(input);
   `info` issues go to `warnings` and never affect validity.
   `includeWarnings: false` drops all of them (warning and info).
 - At most `maxIssues` issues are kept; then one `core.too-many-issues`
-  error is added and validation stops (so the input is invalid).
+  warning is added and further issues are not collected. Validation
+  continues, so a cap of warnings does not make a valid input invalid.
+  An error found after the cap still makes the result invalid and stays
+  visible.
 - `data` is present only when `valid` is `true`.
 - `conformance` echoes the validator's declared implementation coverage.
   It says nothing about the current input. `coverage` is `null` unless
   measured.
-- Core issue codes: `core.input-too-large`, `core.aborted`,
-  `core.timeout`, `core.too-many-issues`. These are returned as errors, not thrown.
+- Core issue codes: `core.input-too-large`, `core.aborted`, and
+  `core.timeout` are returned as errors, not thrown.
+  `core.too-many-issues` is returned as a warning.
 
 ## Limitations
 

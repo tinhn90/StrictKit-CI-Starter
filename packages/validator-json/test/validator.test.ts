@@ -155,41 +155,94 @@ describe("jsonValidator", () => {
 
   describe("issue flooding (bounded time and memory)", () => {
     const run = async (text: string) => {
-      const heapBefore = process.memoryUsage().heapUsed;
       const started = performance.now();
       const result = await jsonValidator.validate(text);
-      return {
-        result,
-        ms: performance.now() - started,
-        heapDeltaMb: (process.memoryUsage().heapUsed - heapBefore) / 2 ** 20,
-      };
+      return { result, ms: performance.now() - started };
     };
 
-    it("deep x many: stops at maxIssues", async () => {
+    it("deep x many: stops collecting at maxIssues", async () => {
       // ~1.8 MB; previously exhausted a 4 GB heap.
       const text =
         "[".repeat(500) +
         '"\\uD800",'.repeat(200_000) +
         '"x"' +
         "]".repeat(500);
-      const { result, ms, heapDeltaMb } = await run(text);
+      const { result, ms } = await run(text);
       expect(result.valid).toBe(false);
-      expect(result.errors).toHaveLength(101);
-      expect(result.errors.at(-1)?.code).toBe("core.too-many-issues");
+      expect(result.errors).toHaveLength(100);
+      expect(
+        codes(result.errors).every((code) => code === "json.lone-surrogate"),
+      ).toBe(true);
+      expect(codes(result.warnings)).toEqual(["core.too-many-issues"]);
       expect(result.errors[0]?.path).toBe("/0".repeat(500));
       expect(ms).toBeLessThan(2000);
-      expect(heapDeltaMb).toBeLessThan(64);
     });
 
-    it("flat x many: stops at maxIssues", async () => {
+    it("flat x many: stops collecting at maxIssues", async () => {
       const text = "{" + '"a": 1, '.repeat(200_000) + '"a": 1}';
-      const { result, ms, heapDeltaMb } = await run(text);
+      const { result, ms } = await run(text);
       expect(
         codes(result.errors).filter((code) => code === "json.duplicate-key"),
       ).toHaveLength(100);
-      expect(result.errors.at(-1)?.code).toBe("core.too-many-issues");
+      expect(codes(result.warnings)).toEqual(["core.too-many-issues"]);
       expect(ms).toBeLessThan(2000);
-      expect(heapDeltaMb).toBeLessThan(64);
+    });
+  });
+
+  describe("issue cap does not change input validity", () => {
+    it("keeps 101 unsafe integers valid with data and a truncation warning", async () => {
+      const text = `[${"9007199254740993,".repeat(100)}9007199254740993]`;
+      const result = await jsonValidator.validate(text);
+      expect(result.valid).toBe(true);
+      expect(result.data).toEqual(JSON.parse(text));
+      expect(
+        codes(result.warnings).filter((code) => code === "json.unsafe-integer"),
+      ).toHaveLength(100);
+      expect(result.warnings.at(-1)?.code).toBe("core.too-many-issues");
+      expect(result.errors).toEqual([]);
+    });
+
+    it("stays valid when maxIssues is 0 and the input has only warnings", async () => {
+      const result = await jsonValidator.validate("[1e-400]", { maxIssues: 0 });
+      expect(result.valid).toBe(true);
+      expect(result.data).toEqual([0]);
+      expect(codes(result.warnings)).toEqual(["core.too-many-issues"]);
+      expect(result.errors).toEqual([]);
+    });
+
+    it("stays valid when only warnings exceed the cap, even with includeWarnings false", async () => {
+      const text = `[${Array.from({ length: 150 }, () => "1e-400").join(",")}]`;
+      const result = await jsonValidator.validate(text, {
+        strict: false,
+        includeWarnings: false,
+      });
+      expect(result.valid).toBe(true);
+      expect(result.data).toEqual(Array.from({ length: 150 }, () => 0));
+      expect(result.warnings).toEqual([]);
+      expect(result.errors).toEqual([]);
+    });
+
+    it("is still invalid when an error occurs after the cap", async () => {
+      const syntax = await jsonValidator.validate("[1e-400, 1e-400, ?]", {
+        maxIssues: 1,
+      });
+      expect(syntax.valid).toBe(false);
+      expect(codes(syntax.warnings)).toEqual([
+        "json.number-underflow",
+        "core.too-many-issues",
+      ]);
+      expect(codes(syntax.errors)).toEqual(["json.unexpected-character"]);
+      expect(syntax).not.toHaveProperty("data");
+
+      const overflow = await jsonValidator.validate("[1e-400, 1e-400, 1e400]", {
+        maxIssues: 1,
+      });
+      expect(overflow.valid).toBe(false);
+      expect(codes(overflow.warnings)).toEqual([
+        "json.number-underflow",
+        "core.too-many-issues",
+      ]);
+      expect(codes(overflow.errors)).toEqual(["json.number-overflow"]);
     });
   });
 

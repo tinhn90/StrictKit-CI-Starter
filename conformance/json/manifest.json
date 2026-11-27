@@ -754,9 +754,9 @@
       "expect": {
         "valid": false,
         "errorCounts": {
-          "json.lone-surrogate": 100,
-          "core.too-many-issues": 1
-        }
+          "json.lone-surrogate": 100
+        },
+        "warnings": ["core.too-many-issues"]
       }
     },
     {
@@ -766,9 +766,9 @@
       "expect": {
         "valid": false,
         "errorCounts": {
-          "json.duplicate-key": 100,
-          "core.too-many-issues": 1
-        }
+          "json.duplicate-key": 100
+        },
+        "warnings": ["core.too-many-issues"]
       }
     },
     {
@@ -776,12 +776,13 @@
       "file": "fixtures/adversarial/many-issues-flat.json",
       "section": "9",
       "expect": {
-        "valid": false,
-        "errors": ["core.too-many-issues"],
+        "valid": true,
+        "errors": [],
         "warnings": [
           "json.duplicate-key",
           "json.duplicate-key",
-          "json.duplicate-key"
+          "json.duplicate-key",
+          "core.too-many-issues"
         ]
       },
       "options": {

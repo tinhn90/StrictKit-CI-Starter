@@ -43,10 +43,15 @@ Always errors: `json.invalid-encoding`, `json.unexpected-end`,
 `json.unexpected-character`, `json.invalid-literal`,
 `json.invalid-number`, `json.unterminated-string`,
 `json.control-character`, `json.invalid-escape`,
-`json.trailing-content`, `json.max-depth-exceeded`, and the Core codes.
+`json.trailing-content`, `json.max-depth-exceeded`, and the Core codes
+`core.input-too-large`, `core.aborted`, and `core.timeout`.
+`core.too-many-issues` is a warning.
 
-Parsing stops at the first syntax error, or once `maxIssues` (default 100) issues are collected, in which case one `core.too-many-issues`
-error is added. Issues carry a JSON Pointer
+Parsing stops at the first syntax error. Once `maxIssues` (default 100)
+issues are collected, one `core.too-many-issues` warning is added and
+further issues are not collected, but parsing continues so `valid` and
+`data` still reflect the input. An error found after the cap still makes
+the result invalid. Issues carry a JSON Pointer
 `path`, a `location` (1-based line/column, 0-based offset, in UTF-16 code
 units of the decoded text), and an RFC 8259 section reference.
 
