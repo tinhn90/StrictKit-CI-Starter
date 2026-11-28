@@ -1,0 +1,9 @@
+node_modules
+dist
+.turbo
+coverage
+pnpm-lock.yaml
+conformance/**/fixtures
+# Pandoc-style tables; Prettier would destroy them.
+StrictKit-Plan-and-Init.md
+conformance/json/vendor/JSONTestSuite/test_parsing

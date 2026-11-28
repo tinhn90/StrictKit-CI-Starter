@@ -1,12 +1,21 @@
-# StrictKit CI starter
+# StrictKit
 
-Copy `.github/workflows/ci.yml`, `scripts/`, and `.gitignore` into the
-StrictKit repository. Follow `StrictKit-Plan-and-Init.md` for workspace
-initialization.
+Milestone 1 of the StrictKit monorepo (see `StrictKit-Plan-and-Init.md`):
 
-This repository is a starter, not the monorepo. Until the files are
-copied into a workspace with `pnpm-workspace.yaml` and the required
-packages, the workflow in this repository is expected to fail.
+- [`@strictkit/core`](packages/core): validator contract, registries,
+  diagnostics, and resource limits.
+- [`@strictkit/validator-json`](packages/validator-json): strict RFC 8259
+  validator.
+- `standards/registry`: versioned standard references.
+- `conformance/json`: project-owned JSON fixtures and manifest.
+
+```sh
+pnpm install
+pnpm build && pnpm test && pnpm test:conformance
+```
+
+The sections below describe the CI setup this workspace was initialized
+from.
 
 ## Required root files and scripts
 
@@ -28,7 +37,8 @@ Each package must implement the scripts it participates in.
 `@strictkit/core` and `@strictkit/validator-json` and asserts that each
 module loads and exposes runtime exports. The Node, Bun, and Deno jobs
 invoke that script with the corresponding runtime (`node`, `bun`, or
-`deno run`). If the packages or exports are missing, the job fails. Do
+`deno run --node-modules-dir=manual`, which uses the pnpm-installed
+`node_modules`). If the packages or exports are missing, the job fails. Do
 not replace the script with a placeholder that exits successfully.
 
 ## Browser compatibility

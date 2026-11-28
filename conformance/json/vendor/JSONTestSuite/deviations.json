@@ -1,0 +1,12 @@
+{
+  "y_object_duplicated_key.json": {
+    "reason": "Strict mode rejects duplicate member names (RFC 8259 §4 SHOULD). Accepted with strict: false.",
+    "strict": { "valid": false, "errors": ["json.duplicate-key"] },
+    "nonStrict": { "valid": true, "warnings": ["json.duplicate-key"] }
+  },
+  "y_object_duplicated_key_and_value.json": {
+    "reason": "Strict mode rejects duplicate member names (RFC 8259 §4 SHOULD). Accepted with strict: false.",
+    "strict": { "valid": false, "errors": ["json.duplicate-key"] },
+    "nonStrict": { "valid": true, "warnings": ["json.duplicate-key"] }
+  }
+}
