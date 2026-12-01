@@ -638,3 +638,8 @@ duplicate key on purpose (16.1). Two suite cases the parser accepts
 (`9MMA` directive without a document, `SF5V` repeated `%YAML`) are
 caught by the adapter's directive check, and the empty node the parser
 creates for a lone `...` marker is not reported as a document.
+
+Review round 1 (PR #5): equal collection keys are rejected as
+`yaml.duplicate-key` (structural comparison); `maxDepth` follows
+aliases; alias errors carry a location; distinct keys that collide in
+`data` warn `yaml.key-collision`; turbo watches `conformance/yaml/**`.

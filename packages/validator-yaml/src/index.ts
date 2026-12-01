@@ -14,6 +14,8 @@ import {
   isSeq,
   parseAllDocuments,
   Parser,
+  visit,
+  type Document,
   type YAMLError,
 } from "yaml";
 
@@ -32,6 +34,7 @@ export const YAML_ISSUE_CODES = {
   tagResolveFailed: "yaml.tag-resolve-failed",
   badDirective: "yaml.bad-directive",
   badAlias: "yaml.bad-alias",
+  keyCollision: "yaml.key-collision",
 } as const;
 
 /** Mirrors standards/registry/yaml-1.2.2.json (kept in sync by a test). */
@@ -63,7 +66,9 @@ export const yamlImplementationCoverage: ImplementationCoverage = {
   ],
   limitations: [
     "Parsing is delegated to the yaml package 2.9.1 (core schema, unique keys, no YAML 1.1 tag resolution).",
-    "data is the array of document values; non-string mapping keys are stringified.",
+    'data is the array of document values; non-string mapping keys are stringified. Distinct scalar keys that stringify alike (1 and "1") warn yaml.key-collision and the last value wins; collisions between a collection key and a string key are not detected.',
+    "Collection keys are compared structurally (sequences in order, mappings unordered, tags included); an alias key equals only another alias to the same anchor.",
+    "maxDepth counts nesting reached through aliases; a self-referencing alias is not followed again. Alias errors point to the missing alias, or for the expansion cap to the first alias in the document.",
     "Alias expansion is capped (yaml maxAliasCount 100) to stop exponential expansion.",
     "strict has no effect. Parser codes are reused in kebab case; see yaml-test-suite deviations for the known differences.",
     "Locations are 1-based line and column and 0-based offset in UTF-16 code units of the decoded text.",
@@ -80,6 +85,7 @@ const SECTIONS: Record<string, string> = {
   "yaml.tag-resolve-failed": "10.3",
   "yaml.max-depth-exceeded": "6",
   "yaml.alias-limit-exceeded": "7.1",
+  "yaml.key-collision": "3.2.1.3",
 };
 
 function make(
@@ -172,23 +178,111 @@ function decode(input: string | Uint8Array): string | undefined {
   }
 }
 
-/** Deepest collection nesting in a parsed document node, counted iteratively. */
-function depthOf(root: unknown, limit: number): number {
-  let deepest = 0;
-  const stack: [unknown, number][] = [[root, 0]];
-  while (stack.length) {
-    const [node, depth] = stack.pop() as [unknown, number];
-    if (node === null || node === undefined || isAlias(node)) continue;
-    if (isPair(node)) {
-      stack.push([node.key, depth], [node.value, depth]);
-    } else if (isMap(node) || isSeq(node)) {
-      const inner = depth + 1;
-      if (inner > deepest) deepest = inner;
-      if (deepest > limit) return deepest;
-      for (const item of node.items) stack.push([item, inner]);
+/**
+ * True when collection nesting exceeds `limit`, following aliases into
+ * their anchored nodes (a self-referencing alias is not followed again).
+ * Recursion is bounded by `limit`; visits are memoized per node and depth.
+ */
+function exceedsDepth(doc: Document.Parsed, limit: number): boolean {
+  const seen = new Map<object, number>();
+  const path = new Set<object>();
+  const walk = (node: unknown, depth: number): boolean => {
+    if (node === null || node === undefined) return false;
+    if (isAlias(node)) {
+      const target = node.resolve(doc);
+      return target !== undefined && !path.has(target) && walk(target, depth);
     }
+    if (isPair(node)) return walk(node.key, depth) || walk(node.value, depth);
+    if (!isMap(node) && !isSeq(node)) return false;
+    const inner = depth + 1;
+    if (inner > limit) return true;
+    const previous = seen.get(node);
+    if (previous !== undefined && previous >= inner) return false;
+    seen.set(node, inner);
+    path.add(node);
+    try {
+      return node.items.some((item: unknown) => walk(item, inner));
+    } finally {
+      path.delete(node);
+    }
+  };
+  return walk(doc.contents, 0);
+}
+
+/**
+ * Canonical form of a non-scalar key for §3.2.1.3 node comparison:
+ * sequences in order, mappings as unordered sets of pairs, tags included.
+ */
+function canonicalKey(node: unknown): string {
+  if (isScalar(node)) {
+    const value = node.value;
+    return JSON.stringify([
+      typeof value,
+      value instanceof Date ? value.toISOString() : String(value),
+    ]);
   }
-  return deepest;
+  if (isAlias(node)) return `*${node.source}`;
+  if (isSeq(node))
+    return `${node.tag ?? ""}[${node.items.map(canonicalKey).join(",")}]`;
+  if (isMap(node))
+    return `${node.tag ?? ""}{${node.items
+      .map((pair) => `${canonicalKey(pair.key)}:${canonicalKey(pair.value)}`)
+      .sort()
+      .join(",")}}`;
+  return "null";
+}
+
+/** Key equality: scalars by value (the parser's default), collections structurally. */
+function sameKey(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (isScalar(a) || isScalar(b))
+    return isScalar(a) && isScalar(b) && a.value === b.value;
+  return canonicalKey(a) === canonicalKey(b);
+}
+
+/** Offset of the first alias in the document whose anchor is missing, else of the first alias. */
+function aliasOffset(
+  doc: Document.Parsed,
+  missingOnly: boolean,
+): number | undefined {
+  let found: number | undefined;
+  visit(doc, {
+    Alias(_, node) {
+      if (missingOnly && node.resolve(doc) !== undefined) return undefined;
+      found = node.range?.[0];
+      return visit.BREAK;
+    },
+  });
+  return found;
+}
+
+/** Warnings for distinct scalar keys that become the same property name in data. */
+function keyCollisions(doc: Document.Parsed, text: string): ValidationIssue[] {
+  const issues: ValidationIssue[] = [];
+  visit(doc, {
+    Map(_, map) {
+      const names = new Set<string>();
+      for (const pair of map.items) {
+        if (!isScalar(pair.key)) continue;
+        const value = pair.key.value;
+        if (typeof value === "object" && value !== null) continue;
+        const name = value === null ? "" : String(value);
+        if (names.has(name)) {
+          const offset = pair.key.range?.[0];
+          issues.push(
+            make(
+              YAML_ISSUE_CODES.keyCollision,
+              "warning",
+              `Distinct keys become the same property "${name}" in data; the last value wins`,
+              offset === undefined ? undefined : locate(text, offset),
+            ),
+          );
+        }
+        names.add(name);
+      }
+    },
+  });
+  return issues;
 }
 
 /** True for the empty node the parser creates for a lone "..." marker. */
@@ -236,7 +330,7 @@ export const yamlValidator: Validator<unknown[]> = createValidator<unknown[]>({
       documents = parseAllDocuments(text, {
         version: "1.2",
         schema: "core",
-        uniqueKeys: true,
+        uniqueKeys: sameKey,
         resolveKnownTags: false,
         merge: false,
         strict: true,
@@ -267,7 +361,14 @@ export const yamlValidator: Validator<unknown[]> = createValidator<unknown[]>({
         add(fromParser(text, error, "error"));
       for (const warning of document.warnings)
         add(fromParser(text, warning, "warning"));
-      if (depthOf(document.contents, maxDepth) > maxDepth) add(depthIssue);
+      let tooDeep: boolean;
+      try {
+        tooDeep = exceedsDepth(document, maxDepth);
+      } catch (error) {
+        if (!(error instanceof RangeError)) throw error;
+        tooDeep = true;
+      }
+      if (tooDeep) add(depthIssue);
     }
     const directiveIssue = checkDirectives(text);
     if (directiveIssue) add(directiveIssue);
@@ -279,9 +380,11 @@ export const yamlValidator: Validator<unknown[]> = createValidator<unknown[]>({
       if (isBareEnd(document.contents, document.directives.docStart)) continue;
       try {
         data.push(document.toJS({ maxAliasCount: 100 }));
+        for (const warning of keyCollisions(document, text)) add(warning);
       } catch (error) {
         if (!(error instanceof ReferenceError)) throw error;
         const excessive = /excessive/i.test(error.message);
+        const offset = aliasOffset(document, !excessive);
         add(
           make(
             excessive
@@ -291,6 +394,7 @@ export const yamlValidator: Validator<unknown[]> = createValidator<unknown[]>({
             excessive
               ? "Alias expansion exceeds the limit (possible billion-laughs input)"
               : error.message,
+            offset === undefined ? undefined : locate(text, offset),
           ),
         );
         return { issues };

@@ -33,7 +33,10 @@ Added by this package: `yaml.invalid-encoding`, `yaml.bad-directive`
 (repeated `%YAML`, or directives without a document),
 `yaml.bad-alias` (alias to an unknown anchor),
 `yaml.alias-limit-exceeded` (billion-laughs guard),
-`yaml.max-depth-exceeded`, plus the Core codes. `strict` has no effect.
+`yaml.max-depth-exceeded` (counted through aliases), the warning
+`yaml.key-collision` (distinct keys such as `1` and `"1"` that become
+the same property in `data`; the last value wins), plus the Core codes.
+`strict` has no effect.
 
 ## Implementation
 
@@ -41,8 +44,9 @@ Parsing is delegated to the [`yaml`](https://eemeli.org/yaml/) package
 2.9.1 (ISC, no dependencies) with the 1.2 core schema, unique keys, no
 YAML 1.1 tag resolution, and no merge keys. The adapter adds the
 directive checks above, drops the empty node the parser creates for a
-lone `...` marker, bounds nesting with `maxDepth`, and caps alias
-expansion.
+lone `...` marker, compares collection keys structurally (§3.2.1.3:
+sequences in order, mappings unordered), bounds nesting with `maxDepth`
+including nesting reached through aliases, and caps alias expansion.
 
 ## Evidence
 
