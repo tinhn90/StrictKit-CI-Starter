@@ -276,6 +276,24 @@
       "expect": {
         "valid": true
       }
+    },
+    {
+      "id": "invalid/duplicate-collection-key",
+      "file": "fixtures/invalid/duplicate-collection-key.yaml",
+      "section": "3.2.1.3",
+      "expect": {
+        "valid": false,
+        "errors": ["yaml.duplicate-key"]
+      }
+    },
+    {
+      "id": "edge/key-collision",
+      "file": "fixtures/edge/key-collision.yaml",
+      "section": "3.2.1.3",
+      "expect": {
+        "valid": true,
+        "warnings": ["yaml.key-collision"]
+      }
     }
   ]
 }
