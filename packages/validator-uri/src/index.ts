@@ -61,12 +61,43 @@ function decode(input: string | Uint8Array): string | ValidationIssue {
   try {
     return decoder.decode(input);
   } catch {
+    const offset = decoder.decode(
+      input.subarray(0, validUtf8Prefix(input)),
+    ).length;
     return {
       code: URI_ISSUE_CODES.invalidEncoding,
       severity: "error",
       message: "Input bytes are not valid UTF-8",
+      location: { line: 1, column: offset + 1, offset },
+      standardReference: { id: "rfc3986", section: "2.5" },
     };
   }
+}
+
+/** Length in bytes of the longest prefix of whole, valid UTF-8 sequences. */
+function validUtf8Prefix(bytes: Uint8Array): number {
+  let i = 0;
+  while (i < bytes.length) {
+    const b = bytes[i] as number;
+    const length =
+      b < 0x80
+        ? 1
+        : b >= 0xc2 && b <= 0xdf
+          ? 2
+          : b >= 0xe0 && b <= 0xef
+            ? 3
+            : b >= 0xf0 && b <= 0xf4
+              ? 4
+              : 0;
+    if (length === 0 || i + length > bytes.length) return i;
+    try {
+      decoder.decode(bytes.subarray(i, i + length));
+    } catch {
+      return i;
+    }
+    i += length;
+  }
+  return i;
 }
 
 function build(
