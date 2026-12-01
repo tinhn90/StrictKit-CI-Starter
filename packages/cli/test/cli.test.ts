@@ -1,8 +1,12 @@
 import { spawnSync } from "node:child_process";
+import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { runCli } from "../src/cli.js";
+import { formatIssues } from "../src/format.js";
+import { expandPattern } from "../src/glob.js";
 
 const repoRoot = fileURLToPath(new URL("../../..", import.meta.url));
 const fixture = (...parts: string[]) =>
@@ -279,5 +283,138 @@ describe("strictkit bin", () => {
     );
     expect(result.error).toBeUndefined();
     expect(result.status).toBe(0);
+  });
+});
+
+describe("github format escaping", () => {
+  it("escapes %, CR, and LF in message data so a newline cannot inject a command", () => {
+    const output = formatIssues(
+      "github",
+      "ok.json",
+      false,
+      [
+        {
+          code: "json.example",
+          message: "first\n::error file=injected.json::pwned\r100% done",
+          severity: "error",
+        },
+      ],
+      [],
+    );
+    expect(output).toBe(
+      "::error file=ok.json::json.example first%0A::error file=injected.json::pwned%0D100%25 done\n",
+    );
+    expect([...output].filter((ch) => ch === "\n")).toHaveLength(1);
+    expect(output).not.toMatch(/(^|\n)::error file=injected\.json::/m);
+  });
+
+  it("escapes %, comma, and colon in the file property", () => {
+    const output = formatIssues(
+      "github",
+      "dir/100%done,x:y.json",
+      false,
+      [
+        {
+          code: "core.input-too-large",
+          message: "Input exceeds maxInputSize (16 bytes)",
+          severity: "error",
+        },
+      ],
+      [],
+    );
+    expect(output).toBe(
+      "::error file=dir/100%25done%2Cx%3Ay.json::core.input-too-large Input exceeds maxInputSize (16 bytes)\n",
+    );
+  });
+
+  it("escapes a real % in the file name when validating via the CLI", async () => {
+    const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "strictkit-escape-"));
+    try {
+      await fs.writeFile(path.join(tmp, "100%done.json"), "[01]");
+      const result = await invoke(
+        ["validate", "--format", "github", "100%done.json"],
+        tmp,
+      );
+      expect(result.code).toBe(1);
+      const output = result.stdout + result.stderr;
+      expect(output).toMatch(
+        /::error file=100%25done\.json,line=1,col=2::json\.invalid-number /,
+      );
+      expect(output).not.toMatch(/file=100%done\.json/);
+    } finally {
+      await fs.rm(tmp, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("absolute globs", () => {
+  it("matches an absolute glob against files and exits 0", async () => {
+    const absGlob = path.join(repoRoot, fixture("valid", "*.json"));
+    expect(path.isAbsolute(absGlob)).toBe(true);
+    const result = await invoke(["validate", absGlob]);
+    expect(result.code).toBe(0);
+    expect(result.stderr).not.toMatch(/No files matched/);
+  });
+
+  it("expands an absolute glob to the files under that directory", async () => {
+    const absGlob = path.join(repoRoot, fixture("valid", "*.json"));
+    const expanded = await expandPattern(repoRoot, absGlob);
+    expect(expanded.error).toBeUndefined();
+    expect(
+      expanded.files.some((file) => file.endsWith("valid/object.json")),
+    ).toBe(true);
+    expect(expanded.files.length).toBeGreaterThan(1);
+  });
+});
+
+describe("symlinks and dotfiles", () => {
+  let tmp = "";
+
+  beforeEach(async () => {
+    tmp = await fs.mkdtemp(path.join(os.tmpdir(), "strictkit-glob-"));
+    await fs.writeFile(path.join(tmp, "ok.json"), "{}");
+    await fs.writeFile(path.join(tmp, ".hidden.json"), "{}");
+    await fs.symlink(path.join(tmp, "ok.json"), path.join(tmp, "link.json"));
+    await fs.mkdir(path.join(tmp, "sub"));
+    await fs.writeFile(path.join(tmp, "sub", "nested.json"), "{}");
+    await fs.symlink(tmp, path.join(tmp, "sub", "loop"));
+  });
+
+  afterEach(async () => {
+    await fs.rm(tmp, { recursive: true, force: true });
+  });
+
+  it("includes a symlink to a regular file in glob results", async () => {
+    const expanded = await expandPattern(tmp, "*.json");
+    expect(expanded.error).toBeUndefined();
+    expect(expanded.files).toContain("link.json");
+    expect(expanded.files).toContain("ok.json");
+    const result = await invoke(["validate", "*.json"], tmp);
+    expect(result.code).toBe(0);
+  });
+
+  it("does not follow directory symlinks into a loop", async () => {
+    const started = Date.now();
+    const expanded = await expandPattern(tmp, "**/*.json");
+    expect(Date.now() - started).toBeLessThan(2000);
+    expect(expanded.error).toBeUndefined();
+    expect(expanded.files).toContain("sub/nested.json");
+    expect(
+      expanded.files.every((file) => !file.split("/").includes("loop")),
+    ).toBe(true);
+  });
+
+  it("does not match a dotfile with *.json", async () => {
+    const expanded = await expandPattern(tmp, "*.json");
+    expect(expanded.files).not.toContain(".hidden.json");
+    expect(expanded.files).toContain("ok.json");
+  });
+
+  it("matches a dotfile when the pattern segment starts with a dot", async () => {
+    const expanded = await expandPattern(tmp, ".*.json");
+    expect(expanded.error).toBeUndefined();
+    expect(expanded.files).toEqual([".hidden.json"]);
+    const literal = await expandPattern(tmp, ".hidden.json");
+    expect(literal.files).toEqual([".hidden.json"]);
   });
 });
