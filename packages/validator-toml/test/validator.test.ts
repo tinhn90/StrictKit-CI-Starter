@@ -139,7 +139,7 @@ describe("review round 1 (PR #4)", () => {
     ['["k\\x41"]\n', 1, 4],
     ['[["k\\e"]]\n', 1, 5],
     ['[a."b\\x41".c]\n', 1, 6],
-    ['x = 1\n[ a . "\\e" ]\n', 2, 9],
+    ['x = 1\n[ a . "\\e" ]\n', 2, 8],
   ])(
     "M1: rejects 1.1 escapes in quoted header keys %j",
     async (text, line, column) => {

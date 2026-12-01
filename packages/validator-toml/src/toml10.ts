@@ -6,7 +6,7 @@
  */
 
 export interface LexicalFinding {
-  kind: "unsupported-syntax" | "invalid-date";
+  kind: "unsupported-syntax" | "invalid-date" | "int64-overflow";
   message: string;
   offset: number;
   section: string;
@@ -72,7 +72,9 @@ export function findToml11Syntax(text: string): LexicalFinding | undefined {
       continue;
     }
     if (ch === "[" && stack.length === 1 && !inValue() && atLineStart) {
-      i = skipHeader(text, i);
+      const result = skipHeader(text, i);
+      if (typeof result !== "number") return result;
+      i = result;
       continue;
     }
     if (ch === "[") {
@@ -130,8 +132,16 @@ export function findToml11Syntax(text: string): LexicalFinding | undefined {
       else break;
     }
     if (i === start) i++;
-    else if (inValue() && /\d/.test(text[start] as string)) {
-      const finding = checkDateTime(text.slice(start, i), start);
+    else if (inValue() && /[\d+-]/.test(text[start] as string)) {
+      const token = text.slice(start, i);
+      if (int64Overflow(token) !== undefined)
+        return {
+          kind: "int64-overflow",
+          message: "Integer is outside the 64-bit signed range",
+          offset: start,
+          section: "Integer",
+        };
+      const finding = checkDateTime(token, start);
       if (finding) return finding;
     }
   }
@@ -161,7 +171,11 @@ function checkDateTime(
     return unsupported(
       "Times without seconds require TOML 1.1",
       offset,
-      date ? "Offset Date-Time" : "Local Time",
+      !date
+        ? "Local Time"
+        : /(?:[Zz]|[+-]\d{2}:\d{2})$/.test(token)
+          ? "Offset Date-Time"
+          : "Local Date-Time",
     );
   }
   return undefined;
@@ -212,14 +226,18 @@ function skipString(text: string, start: number): number | LexicalFinding {
   return i;
 }
 
-/** Skips a [table] or [[array]] header, including quoted keys. */
-function skipHeader(text: string, start: number): number {
+/**
+ * Skips a [table] or [[array]] header, including quoted keys; returns a
+ * finding for a 1.1-only escape inside a quoted key.
+ */
+function skipHeader(text: string, start: number): number | LexicalFinding {
   let i = start;
   while (i < text.length && text[i] !== "\n") {
     const ch = text[i] as string;
     if (ch === '"' || ch === "'") {
       const end = skipString(text, i);
-      i = typeof end === "number" ? end : i + 1;
+      if (typeof end !== "number") return end;
+      i = end;
       continue;
     }
     if (ch === "#") break;
@@ -234,4 +252,19 @@ function unsupported(
   section: string,
 ): LexicalFinding {
   return { kind: "unsupported-syntax", message, offset, section };
+}
+
+const INT64_MIN = -(2n ** 63n);
+const INT64_MAX = 2n ** 63n - 1n;
+const INTEGER =
+  /^(?:[+-]?(?:0|[1-9](?:_?\d)*)|0x[0-9A-Fa-f](?:_?[0-9A-Fa-f])*|0o[0-7](?:_?[0-7])*|0b[01](?:_?[01])*)$/;
+
+/** Value of an integer literal token outside int64, else undefined. */
+export function int64Overflow(token: string): bigint | undefined {
+  if (!INTEGER.test(token)) return undefined;
+  const digits = token.replace(/_/g, "");
+  const negative = digits.startsWith("-");
+  const magnitude = BigInt(digits.replace(/^[+-]/, ""));
+  const value = negative ? -magnitude : magnitude;
+  return value < INT64_MIN || value > INT64_MAX ? value : undefined;
 }

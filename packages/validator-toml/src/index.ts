@@ -94,6 +94,17 @@ function locate(text: string, offset: number): ValidationIssue["location"] {
   return { line, column: offset - lineStart + 1, offset };
 }
 
+/** Offset of a 1-based line and column (smol-toml splits lines on \r?\n). */
+function offsetOf(text: string, line: number, column: number): number {
+  let start = 0;
+  for (let n = 1; n < line; n++) {
+    const next = text.indexOf("\n", start);
+    if (next === -1) break;
+    start = next + 1;
+  }
+  return start + column - 1;
+}
+
 const INT64_MIN = -(2n ** 63n);
 const INT64_MAX = 2n ** 63n - 1n;
 
@@ -160,30 +171,41 @@ export const tomlValidator: Validator<TomlTable> = createValidator<TomlTable>({
               ? `Nesting exceeds maxDepth (${context.options.maxDepth})`
               : message.replace(/^Invalid TOML document: /, ""),
             nested ? "Array" : "Spec",
-            { line: error.line, column: error.column },
+            {
+              line: error.line,
+              column: error.column,
+              offset: offsetOf(text, error.line, error.column),
+            },
           ),
         ],
       };
     }
     context.checkpoint();
     const overflow = findInt64Overflow(data, "");
-    if (overflow !== undefined) {
+    const finding = findToml11Syntax(text);
+    if (
+      overflow !== undefined &&
+      finding?.kind !== "unsupported-syntax" &&
+      finding?.kind !== "invalid-date"
+    ) {
       const result = issue(
         TOML_ISSUE_CODES.syntaxError,
         "Integer is outside the 64-bit signed range",
         "Integer",
+        finding ? locate(text, finding.offset) : undefined,
       );
       result.path = overflow;
       return { issues: [result] };
     }
-    const finding = findToml11Syntax(text);
     if (finding) {
       return {
         issues: [
           issue(
             finding.kind === "invalid-date"
               ? TOML_ISSUE_CODES.invalidDate
-              : TOML_ISSUE_CODES.unsupportedSyntax,
+              : finding.kind === "int64-overflow"
+                ? TOML_ISSUE_CODES.syntaxError
+                : TOML_ISSUE_CODES.unsupportedSyntax,
             finding.message,
             finding.section,
             locate(text, finding.offset),

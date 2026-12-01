@@ -40,7 +40,8 @@ Parsing is delegated to [`smol-toml`](https://github.com/squirrelchat/smol-toml)
 small project-owned lexical pass runs on accepted text and rejects what
 1.1.0 added and 1.0.0 forbids, plus calendar-invalid dates. Integers
 outside the safe-integer range are `bigint` in `data`, and any integer
-outside the 64-bit signed range is an error.
+outside the 64-bit signed range is an error with both `path` (JSON
+Pointer) and `location`. Every error has line, column, and offset.
 
 Limitations: integral floats such as `1.0` become the number `1` in
 `data`; date-times keep millisecond precision in `data`; tables are
