@@ -6,8 +6,11 @@ binary and, in this milestone, validates files as RFC 8259 JSON using
 
 ```sh
 pnpm exec strictkit validate [--max-depth N] [--max-input-size SIZE] \
-  [--strict|--no-strict] [--format text|github] <globs...>
+  [--strict|--no-strict] [--format text|github] "<globs...>"
 ```
+
+Quote globs so the shell does not expand them before the CLI does
+(for example `"conformance/json/fixtures/valid/*.json"`).
 
 Exit 0 when every file is valid, 1 when any file is invalid, and 2 on
 usage or IO errors. Warnings (for example `json.unsafe-integer`) do not

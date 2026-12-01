@@ -30,10 +30,27 @@ export function formatIssues(
   return lines.map((line) => `${line}\n`).join("");
 }
 
+/**
+ * Escape workflow-command data (`%`, CR, LF). `%` must be replaced first so
+ * later `%0A` / `%0D` sequences are not double-escaped.
+ */
+export function escapeGitHubData(value: string): string {
+  return value
+    .replaceAll("%", "%25")
+    .replaceAll("\r", "%0D")
+    .replaceAll("\n", "%0A");
+}
+
+/** Escape a workflow-command property value (`file=`), including `,` and `:`. */
+export function escapeGitHubProperty(value: string): string {
+  return escapeGitHubData(value).replaceAll(",", "%2C").replaceAll(":", "%3A");
+}
+
 function annotation(file: string, issue: FormatIssue): string {
   const kind = issue.severity === "error" ? "error" : "warning";
   const loc = locationParams(issue);
-  return `::${kind} file=${file}${loc}::${issue.code} ${issue.message}\n`;
+  const data = escapeGitHubData(`${issue.code} ${issue.message}`);
+  return `::${kind} file=${escapeGitHubProperty(file)}${loc}::${data}\n`;
 }
 
 function locationParams(issue: FormatIssue): string {

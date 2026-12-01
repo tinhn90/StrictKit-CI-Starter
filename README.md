@@ -14,7 +14,7 @@ Milestone 1 of the StrictKit monorepo (see `StrictKit-Plan-and-Init.md`):
 ```sh
 pnpm install
 pnpm build && pnpm test && pnpm test:conformance
-pnpm exec strictkit validate --format github conformance/json/fixtures/valid/*.json
+pnpm exec strictkit validate --format github "conformance/json/fixtures/valid/*.json"
 ```
 
 The sections below describe the CI setup this workspace was initialized

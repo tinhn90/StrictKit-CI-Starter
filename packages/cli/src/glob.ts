@@ -12,7 +12,8 @@ export function toPosix(filePath: string): string {
 
 /**
  * Expand a file path, directory, or glob relative to `cwd`.
- * Returns matched paths in posix form, relative to `cwd`, sorted uniquely.
+ * Returns matched paths in posix form, relative to `cwd` when possible,
+ * sorted uniquely.
  */
 export async function expandPattern(
   cwd: string,
@@ -54,34 +55,58 @@ export async function expandPattern(
 
 function relativePosix(cwd: string, abs: string): string {
   const rel = toPosix(path.relative(cwd, abs));
-  return rel === "" ? path.posix.basename(toPosix(abs)) : rel;
+  if (rel === "") return path.posix.basename(toPosix(abs));
+  // Keep paths outside cwd (or with a drive-relative `..`) as absolute posix.
+  if (rel.startsWith("../") || rel === "..") return toPosix(abs);
+  return rel;
 }
 
 async function matchGlob(cwd: string, pattern: string): Promise<string[]> {
+  const absolute = path.isAbsolute(pattern);
   const regex = globToRegExp(pattern);
   const prefix = literalPrefix(pattern);
   const start = prefix ? path.resolve(cwd, prefix) : cwd;
+  const includeDot = allowsDotEntries(pattern);
   const files: string[] = [];
-  for await (const abs of walkFiles(start)) {
-    const rel = relativePosix(cwd, abs);
-    if (regex.test(rel)) files.push(rel);
+  for await (const abs of walkFiles(start, includeDot)) {
+    const candidate = absolute ? toPosix(abs) : relativePosix(cwd, abs);
+    if (regex.test(candidate)) files.push(relativePosix(cwd, abs));
   }
   files.sort();
   return files;
 }
 
-/** Longest leading path of segments with no glob characters. */
+/** True when any path segment in the pattern starts with `.` (e.g. `.*.json`). */
+function allowsDotEntries(pattern: string): boolean {
+  return toPosix(pattern)
+    .split("/")
+    .some((part) => part.startsWith("."));
+}
+
+/**
+ * Longest leading path of segments with no glob characters.
+ * Keeps a leading `/` so absolute patterns resolve from the filesystem root.
+ */
 function literalPrefix(pattern: string): string {
   const parts = toPosix(pattern).split("/");
   const literal: string[] = [];
-  for (const part of parts) {
-    if (part === "" || /[*?]/.test(part)) break;
-    literal.push(part);
+  for (const [index, part] of parts.entries()) {
+    if (/[*?]/.test(part ?? "")) break;
+    if (part === "" && index > 0) break;
+    literal.push(part ?? "");
   }
   return literal.join("/");
 }
 
-async function* walkFiles(dir: string): AsyncGenerator<string> {
+/**
+ * Walk files under `dir`. File symlinks are included (via stat). Directory
+ * symlinks are not followed, so a link back to a parent cannot loop.
+ * Names starting with `.` are skipped unless the pattern asked for them.
+ */
+async function* walkFiles(
+  dir: string,
+  includeDot: boolean,
+): AsyncGenerator<string> {
   let entries;
   try {
     entries = await fs.readdir(dir, { withFileTypes: true });
@@ -89,8 +114,19 @@ async function* walkFiles(dir: string): AsyncGenerator<string> {
     return;
   }
   for (const entry of entries) {
+    if (!includeDot && entry.name.startsWith(".")) continue;
     const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) yield* walkFiles(full);
+    if (entry.isSymbolicLink()) {
+      let target;
+      try {
+        target = await fs.stat(full);
+      } catch {
+        continue;
+      }
+      if (target.isFile()) yield full;
+      continue;
+    }
+    if (entry.isDirectory()) yield* walkFiles(full, includeDot);
     else if (entry.isFile()) yield full;
   }
 }
@@ -99,22 +135,43 @@ async function* walkFiles(dir: string): AsyncGenerator<string> {
 export function globToRegExp(pattern: string): RegExp {
   const source = toPosix(pattern);
   let out = "^";
+  let atSegmentStart = true;
   for (let i = 0; i < source.length;) {
     if (source.startsWith("**/", i)) {
-      out += "(?:.*/)?";
+      // `**` does not cross a dotted segment unless the caller walks it.
+      out += "(?:(?:(?!\\.)[^/]+)/)*";
       i += 3;
+      atSegmentStart = true;
       continue;
     }
     if (source.startsWith("**", i) && i + 2 === source.length) {
       out += ".*";
       i += 2;
+      atSegmentStart = false;
       continue;
     }
     const char = source[i] ?? "";
-    if (char === "*") out += "[^/]*";
-    else if (char === "?") out += "[^/]";
-    else if (/[\\^$+?.()|[\]{}]/.test(char)) out += `\\${char}`;
+    if (char === "*") {
+      out += atSegmentStart ? "(?:(?!\\.)[^/]*)" : "[^/]*";
+      atSegmentStart = false;
+      i += 1;
+      continue;
+    }
+    if (char === "?") {
+      out += atSegmentStart ? "(?:(?!\\.)[^/])" : "[^/]";
+      atSegmentStart = false;
+      i += 1;
+      continue;
+    }
+    if (char === "/") {
+      out += "/";
+      atSegmentStart = true;
+      i += 1;
+      continue;
+    }
+    if (/[\\^$+?.()|[\]{}]/.test(char)) out += `\\${char}`;
     else out += char;
+    atSegmentStart = false;
     i += 1;
   }
   return new RegExp(`${out}$`);
