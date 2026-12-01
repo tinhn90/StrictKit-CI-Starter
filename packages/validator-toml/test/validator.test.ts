@@ -133,3 +133,63 @@ describe("lexical pass does not misfire", () => {
     expect(({} as Record<string, unknown>).x).toBeUndefined();
   });
 });
+
+describe("review round 1 (PR #4)", () => {
+  it.each([
+    ['["k\\x41"]\n', 1, 4],
+    ['[["k\\e"]]\n', 1, 5],
+    ['[a."b\\x41".c]\n', 1, 6],
+    ['x = 1\n[ a . "\\e" ]\n', 2, 9],
+  ])(
+    "M1: rejects 1.1 escapes in quoted header keys %j",
+    async (text, line, column) => {
+      const result = await tomlValidator.validate(text);
+      expect(codes(result.errors)).toEqual(["toml.unsupported-syntax"]);
+      expect(result.errors[0]).toMatchObject({
+        location: { line, column },
+        standardReference: { id: "toml-1.0.0", section: "String" },
+      });
+    },
+  );
+
+  it("M1: still accepts TOML 1.0 escapes and literal keys in headers", async () => {
+    const result = await tomlValidator.validate(
+      "[\"a\\u0041\\t\"]\n[['x\\e']]\n",
+    );
+    expect(codes(result.errors)).toEqual([]);
+  });
+
+  it("L1: tags a local date-time without seconds with Local Date-Time", async () => {
+    const result = await tomlValidator.validate("d = 2020-01-01T07:32\n");
+    expect(codes(result.errors)).toEqual(["toml.unsupported-syntax"]);
+    expect(result.errors[0]?.standardReference?.section).toBe(
+      "Local Date-Time",
+    );
+    const offset = await tomlValidator.validate("d = 2020-01-01T07:32Z\n");
+    expect(offset.errors[0]?.standardReference?.section).toBe(
+      "Offset Date-Time",
+    );
+  });
+
+  it("L2: parser errors carry an offset", async () => {
+    const result = await tomlValidator.validate("a = 1\r\na = 2\n");
+    expect(result.errors[0]?.location).toEqual({
+      line: 2,
+      column: 1,
+      offset: 7,
+    });
+  });
+
+  it("L2: int64 overflow carries a path and a location", async () => {
+    const result = await tomlValidator.validate(
+      "a = 1\n[t]\nb = [1, -9_223_372_036_854_775_809]\n",
+    );
+    expect(codes(result.errors)).toEqual(["toml.syntax-error"]);
+    expect(result.errors[0]).toMatchObject({
+      path: "/t/b/1",
+      location: { line: 3, column: 9, offset: 18 },
+    });
+    const hex = await tomlValidator.validate("h = 0x8000_0000_0000_0000\n");
+    expect(hex.errors[0]?.location).toMatchObject({ line: 1, column: 5 });
+  });
+});
