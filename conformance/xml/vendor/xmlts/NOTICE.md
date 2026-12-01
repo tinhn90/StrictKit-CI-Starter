@@ -2,7 +2,7 @@
 
 Source: W3C XML Conformance Test Suite, release xmlts20130923
 (<https://www.w3.org/XML/Test/>), downloaded once and vendored here.
-Only the files of the 1259 tests listed in `tests.json` are kept, with
+Only the files of the 1642 tests listed in `tests.json` are kept, with
 their original paths under `xmlconf/`.
 
 The suite is a compilation of contributions, each under its original
