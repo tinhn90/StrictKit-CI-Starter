@@ -655,3 +655,94 @@ Conformance evidence (`pnpm test:conformance`):
   in RFC 3986 (§1.1.2, §3, §5.4.1, §5.4.2), transcribed from the RFC
   text. No separate official URI test suite exists; deviations are
   recorded in the same file (none expected).
+
+## 18. Validator: JSON Schema (Draft 2020-12)
+
+**Branch note:** stacked on the URI branch (section 14) because `$id`
+and `$ref` resolution uses `resolveReference` (RFC 3986 §5.2) from
+`@strictkit/validator-uri`. Section 17 (XML) ships on its own branch.
+
+**Standard:** JSON Schema Draft 2020-12, Core
+(draft-bhutton-json-schema-01) and Validation
+(draft-bhutton-json-schema-validation-01). Registry entry
+`json-schema-2020-12`.
+
+**Package:** `@strictkit/validator-json-schema`, depending only on
+Core, `@strictkit/validator-json` (strict RFC 8259 parsing of schemas
+and instances, so duplicate keys are caught before evaluation), and
+`@strictkit/validator-uri`. A project-owned evaluator (section 2
+exception): the candidate third-party validators were measured against
+the official suite first. `@cfworker/json-schema` 4.1.7 has no
+`$dynamicRef` support and failed 57 of 1218 required 2020-12 tests;
+`ajv` 8.20 generates code with `new Function` (blocked under strict
+Content Security Policy) and failed more. Hyperjump is asynchronous,
+which the synchronous Core `check` contract does not allow.
+
+### 18.1 Scope
+
+In scope:
+
+- `jsonSchemaValidator` (id `json-schema`): the input is a schema
+  document; it must be strict JSON and valid against the 2020-12
+  meta-schema (bundled; never fetched).
+- `createInstanceValidator(schema, options)`: returns a validator (id
+  `json-schema-instance`) for instances of `schema`. Throws `TypeError`
+  when the schema is invalid or a reference cannot be resolved.
+  `options.schemas` registers extra resources by URI; nothing is
+  fetched (section 8).
+- Core vocabulary: `$id`, `$anchor`, `$dynamicAnchor`, `$ref`,
+  `$dynamicRef`, `$defs`, `$vocabulary` (validation keywords are
+  skipped when a custom meta-schema omits the validation vocabulary; an
+  unknown required vocabulary is refused).
+- Applicator, unevaluated, and validation vocabularies in full.
+- `format`, `content*`, and meta-data keywords as annotations only (the
+  2020-12 default).
+
+Out of scope: the format-assertion vocabulary, output formats other
+than a flat error list, drafts other than 2020-12, `$schema` switching
+drafts inside a document, and numbers beyond IEEE 754 doubles.
+
+Issue codes: failing keywords become `json-schema.<keyword>` in kebab
+case (`json-schema.type`, `json-schema.min-length`,
+`json-schema.unevaluated-properties`, `json-schema.false-schema`), with
+the instance JSON Pointer as `path`. Errors inside `anyOf`, `oneOf`,
+`not`, `contains`, and `if` are summarized by that keyword; other
+applicators report the nested failures. JSON parse errors keep their
+`json.*` codes. Also `json-schema.unresolved-reference`,
+`json-schema.unsupported-vocabulary`, and
+`json-schema.evaluation-limit` (reference cycles that do not consume
+the instance).
+
+### 18.2 Test list (written before the implementation)
+
+PASS:
+
+1. schema `{"type": "object", "required": ["a"]}` is a valid schema
+2. instance `{"a": 1}` against it
+3. `$ref` into `$defs`, `$anchor`, and `$dynamicRef` with
+   `$dynamicAnchor` (extensible tree)
+4. `unevaluatedProperties: false` with properties from `allOf`
+5. `format: "email"` with `"not an email"` is valid (annotation only)
+
+FAIL:
+
+6. schema `{"type": "objekt"}` is an invalid schema (`json-schema.any-of`
+   from the meta-schema's type definition)
+7. instance `{}` against item 1 is `json-schema.required` at path ``
+8. `{"a": "x"}` against `{"properties": {"a": {"type": "integer"}}}` is
+   `json-schema.type` at path `/a`
+9. `{"a": 1, "a": 2}` as an instance is `json.duplicate-key`
+10. `createInstanceValidator({"$ref": "missing.json"})` throws
+    `TypeError`
+11. `{"$defs": {"a": {"$ref": "#/$defs/a"}}, "$ref": "#/$defs/a"}` is
+    `json-schema.evaluation-limit` for any instance
+
+Conformance evidence (`pnpm test:conformance`):
+
+- `conformance/json-schema/manifest.json`: project-owned cases (schema
+  documents and schema/instance pairs) with exact expected codes.
+- `conformance/json-schema/vendor/JSON-Schema-Test-Suite`: the official
+  suite at release 23.2.0 (MIT), the required `tests/draft2020-12`
+  files and `remotes` (served from memory, never over the network).
+  Every test must match its `valid` flag. Optional tests are not run.
+  Recorded deviations live in `deviations.json`.
