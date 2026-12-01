@@ -1,7 +1,714 @@
 {
   "source": "W3C XML Conformance Test Suite xmlts20130923 (https://www.w3.org/XML/Test/xmlts20130923.tar.gz)",
-  "selection": "TYPE in (valid, invalid, not-wf); RECOMMENDATION absent or XML1.0; ENTITIES absent or none; EDITION absent or includes 5; VERSION absent or 1.0",
+  "selection": "TYPE in (valid, invalid, not-wf); RECOMMENDATION absent, XML1.0, or XML1.0-errata4e (Fifth Edition errata tests); ENTITIES absent or none; EDITION absent or includes 5; VERSION absent or 1.0",
   "tests": [
+    {
+      "id": "dtd00",
+      "type": "valid",
+      "file": "sun/valid/dtd00.xml",
+      "sections": "3.2.2 [51]",
+      "description": "Tests parsing of alternative forms of text-only mixed content declaration."
+    },
+    {
+      "id": "dtd01",
+      "type": "valid",
+      "file": "sun/valid/dtd01.xml",
+      "sections": "2.5 [15]",
+      "description": "Comments don't get parameter entity expansion"
+    },
+    {
+      "id": "element",
+      "type": "valid",
+      "file": "sun/valid/element.xml",
+      "sections": "3",
+      "description": "Tests clauses 1, 3, and 4 of the Element Valid validity constraint."
+    },
+    {
+      "id": "required00",
+      "type": "valid",
+      "file": "sun/valid/required00.xml",
+      "sections": "3.3.2 [60]",
+      "description": "Tests the #REQUIRED attribute declaration syntax, and the associated validity constraint."
+    },
+    {
+      "id": "sa01",
+      "type": "valid",
+      "file": "sun/valid/sa01.xml",
+      "sections": "2.9 [32]",
+      "description": "A document may be marked 'standalone' if any optional whitespace is defined within the internal DTD subset."
+    },
+    {
+      "id": "sa02",
+      "type": "valid",
+      "file": "sun/valid/sa02.xml",
+      "sections": "2.9 [32]",
+      "description": "A document may be marked 'standalone' if any attributes that need normalization are defined within the internal DTD subset."
+    },
+    {
+      "id": "v-sgml01",
+      "type": "valid",
+      "file": "sun/valid/sgml01.xml",
+      "sections": "3.3.1 [59]",
+      "description": "XML permits token reuse, while SGML does not."
+    },
+    {
+      "id": "v-lang01",
+      "type": "valid",
+      "file": "sun/valid/v-lang01.xml",
+      "sections": "2.12 [35]",
+      "description": "Tests a lowercase ISO language code."
+    },
+    {
+      "id": "v-lang02",
+      "type": "valid",
+      "file": "sun/valid/v-lang02.xml",
+      "sections": "2.12 [35]",
+      "description": "Tests a ISO language code with a subcode."
+    },
+    {
+      "id": "v-lang03",
+      "type": "valid",
+      "file": "sun/valid/v-lang03.xml",
+      "sections": "2.12 [36]",
+      "description": "Tests a IANA language code with a subcode."
+    },
+    {
+      "id": "v-lang04",
+      "type": "valid",
+      "file": "sun/valid/v-lang04.xml",
+      "sections": "2.12 [37]",
+      "description": "Tests a user language code with a subcode."
+    },
+    {
+      "id": "v-lang05",
+      "type": "valid",
+      "file": "sun/valid/v-lang05.xml",
+      "sections": "2.12 [35]",
+      "description": "Tests an uppercase ISO language code."
+    },
+    {
+      "id": "v-lang06",
+      "type": "valid",
+      "file": "sun/valid/v-lang06.xml",
+      "sections": "2.12 [37]",
+      "description": "Tests a user language code."
+    },
+    {
+      "id": "v-pe03",
+      "type": "valid",
+      "file": "sun/valid/pe03.xml",
+      "sections": "4.5",
+      "description": "Tests construction of internal entity replacement text, using an example in the XML specification."
+    },
+    {
+      "id": "inv-dtd01",
+      "type": "invalid",
+      "file": "sun/invalid/dtd01.xml",
+      "sections": "3.2.2",
+      "description": "Tests the No Duplicate Types VC"
+    },
+    {
+      "id": "inv-dtd02",
+      "type": "invalid",
+      "file": "sun/invalid/dtd02.xml",
+      "sections": "4.2.2",
+      "description": "Tests the \"Notation Declared\" VC by using an undeclared notation name."
+    },
+    {
+      "id": "inv-dtd03",
+      "type": "invalid",
+      "file": "sun/invalid/dtd03.xml",
+      "sections": "3",
+      "description": "Tests the \"Element Valid\" VC (clause 2) by omitting a required element."
+    },
+    {
+      "id": "el01",
+      "type": "invalid",
+      "file": "sun/invalid/el01.xml",
+      "sections": "3",
+      "description": "Tests the Element Valid VC (clause 4) by including an undeclared child element."
+    },
+    {
+      "id": "el02",
+      "type": "invalid",
+      "file": "sun/invalid/el02.xml",
+      "sections": "3",
+      "description": "Tests the Element Valid VC (clause 1) by including elements in an EMPTY content model."
+    },
+    {
+      "id": "el03",
+      "type": "invalid",
+      "file": "sun/invalid/el03.xml",
+      "sections": "3",
+      "description": "Tests the Element Valid VC (clause 3) by including a child element not permitted by a mixed content model."
+    },
+    {
+      "id": "el04",
+      "type": "invalid",
+      "file": "sun/invalid/el04.xml",
+      "sections": "3.2",
+      "description": "Tests the Unique Element Type Declaration VC."
+    },
+    {
+      "id": "el05",
+      "type": "invalid",
+      "file": "sun/invalid/el05.xml",
+      "sections": "3.2.2",
+      "description": "Tests the No Duplicate Types VC."
+    },
+    {
+      "id": "el06",
+      "type": "invalid",
+      "file": "sun/invalid/el06.xml",
+      "sections": "3",
+      "description": "Tests the Element Valid VC (clause 1), using one of the predefined internal entities inside an EMPTY content model."
+    },
+    {
+      "id": "id04",
+      "type": "invalid",
+      "file": "sun/invalid/id04.xml",
+      "sections": "3.3.1",
+      "description": "Tests the ID Attribute Default VC"
+    },
+    {
+      "id": "id05",
+      "type": "invalid",
+      "file": "sun/invalid/id05.xml",
+      "sections": "3.3.1",
+      "description": "Tests the ID Attribute Default VC"
+    },
+    {
+      "id": "id06",
+      "type": "invalid",
+      "file": "sun/invalid/id06.xml",
+      "sections": "3.3.1",
+      "description": "Tests the IDREF (is a Name) VC"
+    },
+    {
+      "id": "id07",
+      "type": "invalid",
+      "file": "sun/invalid/id07.xml",
+      "sections": "3.3.1",
+      "description": "Tests the IDREFS (is a Names) VC"
+    },
+    {
+      "id": "id08",
+      "type": "invalid",
+      "file": "sun/invalid/id08.xml",
+      "sections": "3.3.1",
+      "description": "Tests the IDREF (matches an ID) VC"
+    },
+    {
+      "id": "id09",
+      "type": "invalid",
+      "file": "sun/invalid/id09.xml",
+      "sections": "3.3.1",
+      "description": "Tests the IDREF (IDREFS matches an ID) VC"
+    },
+    {
+      "id": "inv-required00",
+      "type": "invalid",
+      "file": "sun/invalid/required00.xml",
+      "sections": "3.3.2",
+      "description": "Tests the Required Attribute VC."
+    },
+    {
+      "id": "inv-required01",
+      "type": "invalid",
+      "file": "sun/invalid/required01.xml",
+      "sections": "3.1 2.10",
+      "description": "Tests the Attribute Value Type (declared) VC for the xml:space attribute"
+    },
+    {
+      "id": "inv-required02",
+      "type": "invalid",
+      "file": "sun/invalid/required02.xml",
+      "sections": "3.1 2.12",
+      "description": "Tests the Attribute Value Type (declared) VC for the xml:lang attribute"
+    },
+    {
+      "id": "attr01",
+      "type": "invalid",
+      "file": "sun/invalid/attr01.xml",
+      "sections": "3.3.1",
+      "description": "Tests the \"Entity Name\" VC for the ENTITY attribute type."
+    },
+    {
+      "id": "attr02",
+      "type": "invalid",
+      "file": "sun/invalid/attr02.xml",
+      "sections": "3.3.1",
+      "description": "Tests the \"Entity Name\" VC for the ENTITIES attribute type."
+    },
+    {
+      "id": "attr03",
+      "type": "invalid",
+      "file": "sun/invalid/attr03.xml",
+      "sections": "3.3.1",
+      "description": "Tests the \"Notation Attributes\" VC for the NOTATION attribute type, first clause: value must be one of the ones that's declared."
+    },
+    {
+      "id": "attr04",
+      "type": "invalid",
+      "file": "sun/invalid/attr04.xml",
+      "sections": "3.3.1",
+      "description": "Tests the \"Notation Attributes\" VC for the NOTATION attribute type, second clause: the names in the declaration must all be declared."
+    },
+    {
+      "id": "attr05",
+      "type": "invalid",
+      "file": "sun/invalid/attr05.xml",
+      "sections": "3.3.1",
+      "description": "Tests the \"Name Token\" VC for the NMTOKEN attribute type."
+    },
+    {
+      "id": "attr06",
+      "type": "invalid",
+      "file": "sun/invalid/attr06.xml",
+      "sections": "3.3.1",
+      "description": "Tests the \"Name Token\" VC for the NMTOKENS attribute type."
+    },
+    {
+      "id": "attr07",
+      "type": "invalid",
+      "file": "sun/invalid/attr07.xml",
+      "sections": "3.3.1",
+      "description": "Tests the \"Enumeration\" VC by providing a value which wasn't one of the choices."
+    },
+    {
+      "id": "attr08",
+      "type": "invalid",
+      "file": "sun/invalid/attr08.xml",
+      "sections": "3.3.2",
+      "description": "Tests the \"Fixed Attribute Default\" VC by providing the wrong value."
+    },
+    {
+      "id": "attr09",
+      "type": "invalid",
+      "file": "sun/invalid/attr09.xml",
+      "sections": "3.3.2",
+      "description": "Tests the \"Attribute Default Legal\" VC by providing an illegal IDREF value."
+    },
+    {
+      "id": "attr10",
+      "type": "invalid",
+      "file": "sun/invalid/attr10.xml",
+      "sections": "3.3.2",
+      "description": "Tests the \"Attribute Default Legal\" VC by providing an illegal IDREFS value."
+    },
+    {
+      "id": "attr11",
+      "type": "invalid",
+      "file": "sun/invalid/attr11.xml",
+      "sections": "3.3.2",
+      "description": "Tests the \"Attribute Default Legal\" VC by providing an illegal ENTITY value."
+    },
+    {
+      "id": "attr12",
+      "type": "invalid",
+      "file": "sun/invalid/attr12.xml",
+      "sections": "3.3.2",
+      "description": "Tests the \"Attribute Default Legal\" VC by providing an illegal ENTITIES value."
+    },
+    {
+      "id": "attr13",
+      "type": "invalid",
+      "file": "sun/invalid/attr13.xml",
+      "sections": "3.3.2",
+      "description": "Tests the \"Attribute Default Legal\" VC by providing an illegal NMTOKEN value."
+    },
+    {
+      "id": "attr14",
+      "type": "invalid",
+      "file": "sun/invalid/attr14.xml",
+      "sections": "3.3.2",
+      "description": "Tests the \"Attribute Default Legal\" VC by providing an illegal NMTOKENS value."
+    },
+    {
+      "id": "attr15",
+      "type": "invalid",
+      "file": "sun/invalid/attr15.xml",
+      "sections": "3.3.2",
+      "description": "Tests the \"Attribute Default Legal\" VC by providing an illegal NOTATIONS value."
+    },
+    {
+      "id": "attr16",
+      "type": "invalid",
+      "file": "sun/invalid/attr16.xml",
+      "sections": "3.3.2",
+      "description": "Tests the \"Attribute Default Legal\" VC by providing an illegal enumeration value."
+    },
+    {
+      "id": "utf16b",
+      "type": "invalid",
+      "file": "sun/invalid/utf16b.xml",
+      "sections": "4.3.3 2.8",
+      "description": "Tests reading an invalid \"big endian\" UTF-16 document"
+    },
+    {
+      "id": "utf16l",
+      "type": "invalid",
+      "file": "sun/invalid/utf16l.xml",
+      "sections": "4.3.3 2.8",
+      "description": "Tests reading an invalid \"little endian\" UTF-16 document"
+    },
+    {
+      "id": "empty",
+      "type": "invalid",
+      "file": "sun/invalid/empty.xml",
+      "sections": "2.4 2.7 [18] 3",
+      "description": "CDATA section containing only white space does not match the nonterminal S, and cannot appear in these positions."
+    },
+    {
+      "id": "attlist01",
+      "type": "not-wf",
+      "file": "sun/not-wf/attlist01.xml",
+      "sections": "3.3.1 [56]",
+      "description": "SGML's NUTOKEN is not allowed."
+    },
+    {
+      "id": "attlist02",
+      "type": "not-wf",
+      "file": "sun/not-wf/attlist02.xml",
+      "sections": "3.3.1 [56]",
+      "description": "SGML's NUTOKENS attribute type is not allowed."
+    },
+    {
+      "id": "attlist03",
+      "type": "not-wf",
+      "file": "sun/not-wf/attlist03.xml",
+      "sections": "3.3.1 [59]",
+      "description": "Comma doesn't separate enumerations, unlike in SGML."
+    },
+    {
+      "id": "attlist04",
+      "type": "not-wf",
+      "file": "sun/not-wf/attlist04.xml",
+      "sections": "3.3.1 [56]",
+      "description": "SGML's NUMBER attribute type is not allowed."
+    },
+    {
+      "id": "attlist05",
+      "type": "not-wf",
+      "file": "sun/not-wf/attlist05.xml",
+      "sections": "3.3.1 [56]",
+      "description": "SGML's NUMBERS attribute type is not allowed."
+    },
+    {
+      "id": "attlist06",
+      "type": "not-wf",
+      "file": "sun/not-wf/attlist06.xml",
+      "sections": "3.3.1 [56]",
+      "description": "SGML's NAME attribute type is not allowed."
+    },
+    {
+      "id": "attlist07",
+      "type": "not-wf",
+      "file": "sun/not-wf/attlist07.xml",
+      "sections": "3.3.1 [56]",
+      "description": "SGML's NAMES attribute type is not allowed."
+    },
+    {
+      "id": "attlist08",
+      "type": "not-wf",
+      "file": "sun/not-wf/attlist08.xml",
+      "sections": "3.3.1 [56]",
+      "description": "SGML's #CURRENT is not allowed."
+    },
+    {
+      "id": "attlist09",
+      "type": "not-wf",
+      "file": "sun/not-wf/attlist09.xml",
+      "sections": "3.3.1 [56]",
+      "description": "SGML's #CONREF is not allowed."
+    },
+    {
+      "id": "attlist10",
+      "type": "not-wf",
+      "file": "sun/not-wf/attlist10.xml",
+      "sections": "3.1 [40]",
+      "description": "Whitespace required between attributes"
+    },
+    {
+      "id": "attlist11",
+      "type": "not-wf",
+      "file": "sun/not-wf/attlist11.xml",
+      "sections": "3.1 [44]",
+      "description": "Whitespace required between attributes"
+    },
+    {
+      "id": "content01",
+      "type": "not-wf",
+      "file": "sun/not-wf/content01.xml",
+      "sections": "3.2.1 [48]",
+      "description": "No whitespace before \"?\" in content model"
+    },
+    {
+      "id": "content02",
+      "type": "not-wf",
+      "file": "sun/not-wf/content02.xml",
+      "sections": "3.2.1 [48]",
+      "description": "No whitespace before \"*\" in content model"
+    },
+    {
+      "id": "content03",
+      "type": "not-wf",
+      "file": "sun/not-wf/content03.xml",
+      "sections": "3.2.1 [48]",
+      "description": "No whitespace before \"+\" in content model"
+    },
+    {
+      "id": "nwf-dtd00",
+      "type": "not-wf",
+      "file": "sun/not-wf/dtd00.xml",
+      "sections": "3.2.1 [55]",
+      "description": "Comma mandatory in content model"
+    },
+    {
+      "id": "nwf-dtd01",
+      "type": "not-wf",
+      "file": "sun/not-wf/dtd01.xml",
+      "sections": "3.2.1 [55]",
+      "description": "Can't mix comma and vertical bar in content models"
+    },
+    {
+      "id": "dtd02",
+      "type": "not-wf",
+      "file": "sun/not-wf/dtd02.xml",
+      "sections": "4.1 [69]",
+      "description": "PE name immediately after \"%\""
+    },
+    {
+      "id": "dtd03",
+      "type": "not-wf",
+      "file": "sun/not-wf/dtd03.xml",
+      "sections": "4.1 [69]",
+      "description": "PE name immediately followed by \";\""
+    },
+    {
+      "id": "dtd04",
+      "type": "not-wf",
+      "file": "sun/not-wf/dtd04.xml",
+      "sections": "4.2.2 [75]",
+      "description": "PUBLIC literal must be quoted"
+    },
+    {
+      "id": "dtd05",
+      "type": "not-wf",
+      "file": "sun/not-wf/dtd05.xml",
+      "sections": "4.2.2 [75]",
+      "description": "SYSTEM identifier must be quoted"
+    },
+    {
+      "id": "element00",
+      "type": "not-wf",
+      "file": "sun/not-wf/element00.xml",
+      "sections": "3.1 [42]",
+      "description": "EOF in middle of incomplete ETAG"
+    },
+    {
+      "id": "element01",
+      "type": "not-wf",
+      "file": "sun/not-wf/element01.xml",
+      "sections": "3.1 [42]",
+      "description": "EOF in middle of incomplete ETAG"
+    },
+    {
+      "id": "element02",
+      "type": "not-wf",
+      "file": "sun/not-wf/element02.xml",
+      "sections": "3.1 [43]",
+      "description": "Illegal markup (&lt;%@ ... %&gt;)"
+    },
+    {
+      "id": "element03",
+      "type": "not-wf",
+      "file": "sun/not-wf/element03.xml",
+      "sections": "3.1 [43]",
+      "description": "Illegal markup (&lt;% ... %&gt;)"
+    },
+    {
+      "id": "element04",
+      "type": "not-wf",
+      "file": "sun/not-wf/element04.xml",
+      "sections": "3.1 [43]",
+      "description": "Illegal markup (&lt;!ELEMENT ... &gt;)"
+    },
+    {
+      "id": "encoding01",
+      "type": "not-wf",
+      "file": "sun/not-wf/encoding01.xml",
+      "sections": "4.3.3 [81]",
+      "description": "Illegal character \" \" in encoding name"
+    },
+    {
+      "id": "encoding02",
+      "type": "not-wf",
+      "file": "sun/not-wf/encoding02.xml",
+      "sections": "4.3.3 [81]",
+      "description": "Illegal character \"/\" in encoding name"
+    },
+    {
+      "id": "encoding03",
+      "type": "not-wf",
+      "file": "sun/not-wf/encoding03.xml",
+      "sections": "4.3.3 [81]",
+      "description": "Illegal character reference in encoding name"
+    },
+    {
+      "id": "encoding04",
+      "type": "not-wf",
+      "file": "sun/not-wf/encoding04.xml",
+      "sections": "4.3.3 [81]",
+      "description": "Illegal character \":\" in encoding name"
+    },
+    {
+      "id": "encoding05",
+      "type": "not-wf",
+      "file": "sun/not-wf/encoding05.xml",
+      "sections": "4.3.3 [81]",
+      "description": "Illegal character \"@\" in encoding name"
+    },
+    {
+      "id": "encoding06",
+      "type": "not-wf",
+      "file": "sun/not-wf/encoding06.xml",
+      "sections": "4.3.3 [81]",
+      "description": "Illegal character \"+\" in encoding name"
+    },
+    {
+      "id": "pi",
+      "type": "not-wf",
+      "file": "sun/not-wf/pi.xml",
+      "sections": "2.6 [16]",
+      "description": "No space between PI target name and data"
+    },
+    {
+      "id": "pubid01",
+      "type": "not-wf",
+      "file": "sun/not-wf/pubid01.xml",
+      "sections": "2.3 [12]",
+      "description": "Illegal entity ref in public ID"
+    },
+    {
+      "id": "pubid02",
+      "type": "not-wf",
+      "file": "sun/not-wf/pubid02.xml",
+      "sections": "2.3 [12]",
+      "description": "Illegal characters in public ID"
+    },
+    {
+      "id": "pubid03",
+      "type": "not-wf",
+      "file": "sun/not-wf/pubid03.xml",
+      "sections": "2.3 [12]",
+      "description": "Illegal characters in public ID"
+    },
+    {
+      "id": "pubid04",
+      "type": "not-wf",
+      "file": "sun/not-wf/pubid04.xml",
+      "sections": "2.3 [12]",
+      "description": "Illegal characters in public ID"
+    },
+    {
+      "id": "pubid05",
+      "type": "not-wf",
+      "file": "sun/not-wf/pubid05.xml",
+      "sections": "2.3 [12]",
+      "description": "SGML-ism: public ID without system ID"
+    },
+    {
+      "id": "sgml01",
+      "type": "not-wf",
+      "file": "sun/not-wf/sgml01.xml",
+      "sections": "3 [39]",
+      "description": "SGML-ism: omitted end tag for EMPTY content"
+    },
+    {
+      "id": "sgml02",
+      "type": "not-wf",
+      "file": "sun/not-wf/sgml02.xml",
+      "sections": "2.8 ",
+      "description": "XML declaration must be at the very beginning of a document; it\"s not a processing instruction"
+    },
+    {
+      "id": "sgml03",
+      "type": "not-wf",
+      "file": "sun/not-wf/sgml03.xml",
+      "sections": "2.5 [15]",
+      "description": "Comments may not contain \"--\""
+    },
+    {
+      "id": "sgml04",
+      "type": "not-wf",
+      "file": "sun/not-wf/sgml04.xml",
+      "sections": "3.3 [52]",
+      "description": "ATTLIST declarations apply to only one element, unlike SGML"
+    },
+    {
+      "id": "sgml05",
+      "type": "not-wf",
+      "file": "sun/not-wf/sgml05.xml",
+      "sections": "3.2 [45]",
+      "description": "ELEMENT declarations apply to only one element, unlike SGML"
+    },
+    {
+      "id": "sgml06",
+      "type": "not-wf",
+      "file": "sun/not-wf/sgml06.xml",
+      "sections": "3.3 [52]",
+      "description": "ATTLIST declarations are never global, unlike in SGML"
+    },
+    {
+      "id": "sgml07",
+      "type": "not-wf",
+      "file": "sun/not-wf/sgml07.xml",
+      "sections": "3.2 [45]",
+      "description": "SGML Tag minimization specifications are not allowed"
+    },
+    {
+      "id": "sgml08",
+      "type": "not-wf",
+      "file": "sun/not-wf/sgml08.xml",
+      "sections": "3.2 [45]",
+      "description": "SGML Tag minimization specifications are not allowed"
+    },
+    {
+      "id": "sgml09",
+      "type": "not-wf",
+      "file": "sun/not-wf/sgml09.xml",
+      "sections": "3.2 [45]",
+      "description": "SGML Content model exception specifications are not allowed"
+    },
+    {
+      "id": "sgml10",
+      "type": "not-wf",
+      "file": "sun/not-wf/sgml10.xml",
+      "sections": "3.2 [45]",
+      "description": "SGML Content model exception specifications are not allowed"
+    },
+    {
+      "id": "sgml11",
+      "type": "not-wf",
+      "file": "sun/not-wf/sgml11.xml",
+      "sections": "3.2 [46]",
+      "description": "CDATA is not a valid content model spec"
+    },
+    {
+      "id": "sgml12",
+      "type": "not-wf",
+      "file": "sun/not-wf/sgml12.xml",
+      "sections": "3.2 [46]",
+      "description": "RCDATA is not a valid content model spec"
+    },
+    {
+      "id": "sgml13",
+      "type": "not-wf",
+      "file": "sun/not-wf/sgml13.xml",
+      "sections": "3.2.1 [47]",
+      "description": "SGML Unordered content models not allowed"
+    },
     {
       "id": "not-wf-sa-001",
       "type": "not-wf",
@@ -2094,713 +2801,6 @@
       "file": "xmltest/valid/sa/119.xml",
       "sections": "2.5",
       "description": "Comments may contain any legal XML characters; only the string \"--\" is disallowed."
-    },
-    {
-      "id": "dtd00",
-      "type": "valid",
-      "file": "sun/valid/dtd00.xml",
-      "sections": "3.2.2 [51]",
-      "description": "Tests parsing of alternative forms of text-only mixed content declaration."
-    },
-    {
-      "id": "dtd01",
-      "type": "valid",
-      "file": "sun/valid/dtd01.xml",
-      "sections": "2.5 [15]",
-      "description": "Comments don't get parameter entity expansion"
-    },
-    {
-      "id": "element",
-      "type": "valid",
-      "file": "sun/valid/element.xml",
-      "sections": "3",
-      "description": "Tests clauses 1, 3, and 4 of the Element Valid validity constraint."
-    },
-    {
-      "id": "required00",
-      "type": "valid",
-      "file": "sun/valid/required00.xml",
-      "sections": "3.3.2 [60]",
-      "description": "Tests the #REQUIRED attribute declaration syntax, and the associated validity constraint."
-    },
-    {
-      "id": "sa01",
-      "type": "valid",
-      "file": "sun/valid/sa01.xml",
-      "sections": "2.9 [32]",
-      "description": "A document may be marked 'standalone' if any optional whitespace is defined within the internal DTD subset."
-    },
-    {
-      "id": "sa02",
-      "type": "valid",
-      "file": "sun/valid/sa02.xml",
-      "sections": "2.9 [32]",
-      "description": "A document may be marked 'standalone' if any attributes that need normalization are defined within the internal DTD subset."
-    },
-    {
-      "id": "v-sgml01",
-      "type": "valid",
-      "file": "sun/valid/sgml01.xml",
-      "sections": "3.3.1 [59]",
-      "description": "XML permits token reuse, while SGML does not."
-    },
-    {
-      "id": "v-lang01",
-      "type": "valid",
-      "file": "sun/valid/v-lang01.xml",
-      "sections": "2.12 [35]",
-      "description": "Tests a lowercase ISO language code."
-    },
-    {
-      "id": "v-lang02",
-      "type": "valid",
-      "file": "sun/valid/v-lang02.xml",
-      "sections": "2.12 [35]",
-      "description": "Tests a ISO language code with a subcode."
-    },
-    {
-      "id": "v-lang03",
-      "type": "valid",
-      "file": "sun/valid/v-lang03.xml",
-      "sections": "2.12 [36]",
-      "description": "Tests a IANA language code with a subcode."
-    },
-    {
-      "id": "v-lang04",
-      "type": "valid",
-      "file": "sun/valid/v-lang04.xml",
-      "sections": "2.12 [37]",
-      "description": "Tests a user language code with a subcode."
-    },
-    {
-      "id": "v-lang05",
-      "type": "valid",
-      "file": "sun/valid/v-lang05.xml",
-      "sections": "2.12 [35]",
-      "description": "Tests an uppercase ISO language code."
-    },
-    {
-      "id": "v-lang06",
-      "type": "valid",
-      "file": "sun/valid/v-lang06.xml",
-      "sections": "2.12 [37]",
-      "description": "Tests a user language code."
-    },
-    {
-      "id": "v-pe03",
-      "type": "valid",
-      "file": "sun/valid/pe03.xml",
-      "sections": "4.5",
-      "description": "Tests construction of internal entity replacement text, using an example in the XML specification."
-    },
-    {
-      "id": "inv-dtd01",
-      "type": "invalid",
-      "file": "sun/invalid/dtd01.xml",
-      "sections": "3.2.2",
-      "description": "Tests the No Duplicate Types VC"
-    },
-    {
-      "id": "inv-dtd02",
-      "type": "invalid",
-      "file": "sun/invalid/dtd02.xml",
-      "sections": "4.2.2",
-      "description": "Tests the \"Notation Declared\" VC by using an undeclared notation name."
-    },
-    {
-      "id": "inv-dtd03",
-      "type": "invalid",
-      "file": "sun/invalid/dtd03.xml",
-      "sections": "3",
-      "description": "Tests the \"Element Valid\" VC (clause 2) by omitting a required element."
-    },
-    {
-      "id": "el01",
-      "type": "invalid",
-      "file": "sun/invalid/el01.xml",
-      "sections": "3",
-      "description": "Tests the Element Valid VC (clause 4) by including an undeclared child element."
-    },
-    {
-      "id": "el02",
-      "type": "invalid",
-      "file": "sun/invalid/el02.xml",
-      "sections": "3",
-      "description": "Tests the Element Valid VC (clause 1) by including elements in an EMPTY content model."
-    },
-    {
-      "id": "el03",
-      "type": "invalid",
-      "file": "sun/invalid/el03.xml",
-      "sections": "3",
-      "description": "Tests the Element Valid VC (clause 3) by including a child element not permitted by a mixed content model."
-    },
-    {
-      "id": "el04",
-      "type": "invalid",
-      "file": "sun/invalid/el04.xml",
-      "sections": "3.2",
-      "description": "Tests the Unique Element Type Declaration VC."
-    },
-    {
-      "id": "el05",
-      "type": "invalid",
-      "file": "sun/invalid/el05.xml",
-      "sections": "3.2.2",
-      "description": "Tests the No Duplicate Types VC."
-    },
-    {
-      "id": "el06",
-      "type": "invalid",
-      "file": "sun/invalid/el06.xml",
-      "sections": "3",
-      "description": "Tests the Element Valid VC (clause 1), using one of the predefined internal entities inside an EMPTY content model."
-    },
-    {
-      "id": "id04",
-      "type": "invalid",
-      "file": "sun/invalid/id04.xml",
-      "sections": "3.3.1",
-      "description": "Tests the ID Attribute Default VC"
-    },
-    {
-      "id": "id05",
-      "type": "invalid",
-      "file": "sun/invalid/id05.xml",
-      "sections": "3.3.1",
-      "description": "Tests the ID Attribute Default VC"
-    },
-    {
-      "id": "id06",
-      "type": "invalid",
-      "file": "sun/invalid/id06.xml",
-      "sections": "3.3.1",
-      "description": "Tests the IDREF (is a Name) VC"
-    },
-    {
-      "id": "id07",
-      "type": "invalid",
-      "file": "sun/invalid/id07.xml",
-      "sections": "3.3.1",
-      "description": "Tests the IDREFS (is a Names) VC"
-    },
-    {
-      "id": "id08",
-      "type": "invalid",
-      "file": "sun/invalid/id08.xml",
-      "sections": "3.3.1",
-      "description": "Tests the IDREF (matches an ID) VC"
-    },
-    {
-      "id": "id09",
-      "type": "invalid",
-      "file": "sun/invalid/id09.xml",
-      "sections": "3.3.1",
-      "description": "Tests the IDREF (IDREFS matches an ID) VC"
-    },
-    {
-      "id": "inv-required00",
-      "type": "invalid",
-      "file": "sun/invalid/required00.xml",
-      "sections": "3.3.2",
-      "description": "Tests the Required Attribute VC."
-    },
-    {
-      "id": "inv-required01",
-      "type": "invalid",
-      "file": "sun/invalid/required01.xml",
-      "sections": "3.1 2.10",
-      "description": "Tests the Attribute Value Type (declared) VC for the xml:space attribute"
-    },
-    {
-      "id": "inv-required02",
-      "type": "invalid",
-      "file": "sun/invalid/required02.xml",
-      "sections": "3.1 2.12",
-      "description": "Tests the Attribute Value Type (declared) VC for the xml:lang attribute"
-    },
-    {
-      "id": "attr01",
-      "type": "invalid",
-      "file": "sun/invalid/attr01.xml",
-      "sections": "3.3.1",
-      "description": "Tests the \"Entity Name\" VC for the ENTITY attribute type."
-    },
-    {
-      "id": "attr02",
-      "type": "invalid",
-      "file": "sun/invalid/attr02.xml",
-      "sections": "3.3.1",
-      "description": "Tests the \"Entity Name\" VC for the ENTITIES attribute type."
-    },
-    {
-      "id": "attr03",
-      "type": "invalid",
-      "file": "sun/invalid/attr03.xml",
-      "sections": "3.3.1",
-      "description": "Tests the \"Notation Attributes\" VC for the NOTATION attribute type, first clause: value must be one of the ones that's declared."
-    },
-    {
-      "id": "attr04",
-      "type": "invalid",
-      "file": "sun/invalid/attr04.xml",
-      "sections": "3.3.1",
-      "description": "Tests the \"Notation Attributes\" VC for the NOTATION attribute type, second clause: the names in the declaration must all be declared."
-    },
-    {
-      "id": "attr05",
-      "type": "invalid",
-      "file": "sun/invalid/attr05.xml",
-      "sections": "3.3.1",
-      "description": "Tests the \"Name Token\" VC for the NMTOKEN attribute type."
-    },
-    {
-      "id": "attr06",
-      "type": "invalid",
-      "file": "sun/invalid/attr06.xml",
-      "sections": "3.3.1",
-      "description": "Tests the \"Name Token\" VC for the NMTOKENS attribute type."
-    },
-    {
-      "id": "attr07",
-      "type": "invalid",
-      "file": "sun/invalid/attr07.xml",
-      "sections": "3.3.1",
-      "description": "Tests the \"Enumeration\" VC by providing a value which wasn't one of the choices."
-    },
-    {
-      "id": "attr08",
-      "type": "invalid",
-      "file": "sun/invalid/attr08.xml",
-      "sections": "3.3.2",
-      "description": "Tests the \"Fixed Attribute Default\" VC by providing the wrong value."
-    },
-    {
-      "id": "attr09",
-      "type": "invalid",
-      "file": "sun/invalid/attr09.xml",
-      "sections": "3.3.2",
-      "description": "Tests the \"Attribute Default Legal\" VC by providing an illegal IDREF value."
-    },
-    {
-      "id": "attr10",
-      "type": "invalid",
-      "file": "sun/invalid/attr10.xml",
-      "sections": "3.3.2",
-      "description": "Tests the \"Attribute Default Legal\" VC by providing an illegal IDREFS value."
-    },
-    {
-      "id": "attr11",
-      "type": "invalid",
-      "file": "sun/invalid/attr11.xml",
-      "sections": "3.3.2",
-      "description": "Tests the \"Attribute Default Legal\" VC by providing an illegal ENTITY value."
-    },
-    {
-      "id": "attr12",
-      "type": "invalid",
-      "file": "sun/invalid/attr12.xml",
-      "sections": "3.3.2",
-      "description": "Tests the \"Attribute Default Legal\" VC by providing an illegal ENTITIES value."
-    },
-    {
-      "id": "attr13",
-      "type": "invalid",
-      "file": "sun/invalid/attr13.xml",
-      "sections": "3.3.2",
-      "description": "Tests the \"Attribute Default Legal\" VC by providing an illegal NMTOKEN value."
-    },
-    {
-      "id": "attr14",
-      "type": "invalid",
-      "file": "sun/invalid/attr14.xml",
-      "sections": "3.3.2",
-      "description": "Tests the \"Attribute Default Legal\" VC by providing an illegal NMTOKENS value."
-    },
-    {
-      "id": "attr15",
-      "type": "invalid",
-      "file": "sun/invalid/attr15.xml",
-      "sections": "3.3.2",
-      "description": "Tests the \"Attribute Default Legal\" VC by providing an illegal NOTATIONS value."
-    },
-    {
-      "id": "attr16",
-      "type": "invalid",
-      "file": "sun/invalid/attr16.xml",
-      "sections": "3.3.2",
-      "description": "Tests the \"Attribute Default Legal\" VC by providing an illegal enumeration value."
-    },
-    {
-      "id": "utf16b",
-      "type": "invalid",
-      "file": "sun/invalid/utf16b.xml",
-      "sections": "4.3.3 2.8",
-      "description": "Tests reading an invalid \"big endian\" UTF-16 document"
-    },
-    {
-      "id": "utf16l",
-      "type": "invalid",
-      "file": "sun/invalid/utf16l.xml",
-      "sections": "4.3.3 2.8",
-      "description": "Tests reading an invalid \"little endian\" UTF-16 document"
-    },
-    {
-      "id": "empty",
-      "type": "invalid",
-      "file": "sun/invalid/empty.xml",
-      "sections": "2.4 2.7 [18] 3",
-      "description": "CDATA section containing only white space does not match the nonterminal S, and cannot appear in these positions."
-    },
-    {
-      "id": "attlist01",
-      "type": "not-wf",
-      "file": "sun/not-wf/attlist01.xml",
-      "sections": "3.3.1 [56]",
-      "description": "SGML's NUTOKEN is not allowed."
-    },
-    {
-      "id": "attlist02",
-      "type": "not-wf",
-      "file": "sun/not-wf/attlist02.xml",
-      "sections": "3.3.1 [56]",
-      "description": "SGML's NUTOKENS attribute type is not allowed."
-    },
-    {
-      "id": "attlist03",
-      "type": "not-wf",
-      "file": "sun/not-wf/attlist03.xml",
-      "sections": "3.3.1 [59]",
-      "description": "Comma doesn't separate enumerations, unlike in SGML."
-    },
-    {
-      "id": "attlist04",
-      "type": "not-wf",
-      "file": "sun/not-wf/attlist04.xml",
-      "sections": "3.3.1 [56]",
-      "description": "SGML's NUMBER attribute type is not allowed."
-    },
-    {
-      "id": "attlist05",
-      "type": "not-wf",
-      "file": "sun/not-wf/attlist05.xml",
-      "sections": "3.3.1 [56]",
-      "description": "SGML's NUMBERS attribute type is not allowed."
-    },
-    {
-      "id": "attlist06",
-      "type": "not-wf",
-      "file": "sun/not-wf/attlist06.xml",
-      "sections": "3.3.1 [56]",
-      "description": "SGML's NAME attribute type is not allowed."
-    },
-    {
-      "id": "attlist07",
-      "type": "not-wf",
-      "file": "sun/not-wf/attlist07.xml",
-      "sections": "3.3.1 [56]",
-      "description": "SGML's NAMES attribute type is not allowed."
-    },
-    {
-      "id": "attlist08",
-      "type": "not-wf",
-      "file": "sun/not-wf/attlist08.xml",
-      "sections": "3.3.1 [56]",
-      "description": "SGML's #CURRENT is not allowed."
-    },
-    {
-      "id": "attlist09",
-      "type": "not-wf",
-      "file": "sun/not-wf/attlist09.xml",
-      "sections": "3.3.1 [56]",
-      "description": "SGML's #CONREF is not allowed."
-    },
-    {
-      "id": "attlist10",
-      "type": "not-wf",
-      "file": "sun/not-wf/attlist10.xml",
-      "sections": "3.1 [40]",
-      "description": "Whitespace required between attributes"
-    },
-    {
-      "id": "attlist11",
-      "type": "not-wf",
-      "file": "sun/not-wf/attlist11.xml",
-      "sections": "3.1 [44]",
-      "description": "Whitespace required between attributes"
-    },
-    {
-      "id": "content01",
-      "type": "not-wf",
-      "file": "sun/not-wf/content01.xml",
-      "sections": "3.2.1 [48]",
-      "description": "No whitespace before \"?\" in content model"
-    },
-    {
-      "id": "content02",
-      "type": "not-wf",
-      "file": "sun/not-wf/content02.xml",
-      "sections": "3.2.1 [48]",
-      "description": "No whitespace before \"*\" in content model"
-    },
-    {
-      "id": "content03",
-      "type": "not-wf",
-      "file": "sun/not-wf/content03.xml",
-      "sections": "3.2.1 [48]",
-      "description": "No whitespace before \"+\" in content model"
-    },
-    {
-      "id": "nwf-dtd00",
-      "type": "not-wf",
-      "file": "sun/not-wf/dtd00.xml",
-      "sections": "3.2.1 [55]",
-      "description": "Comma mandatory in content model"
-    },
-    {
-      "id": "nwf-dtd01",
-      "type": "not-wf",
-      "file": "sun/not-wf/dtd01.xml",
-      "sections": "3.2.1 [55]",
-      "description": "Can't mix comma and vertical bar in content models"
-    },
-    {
-      "id": "dtd02",
-      "type": "not-wf",
-      "file": "sun/not-wf/dtd02.xml",
-      "sections": "4.1 [69]",
-      "description": "PE name immediately after \"%\""
-    },
-    {
-      "id": "dtd03",
-      "type": "not-wf",
-      "file": "sun/not-wf/dtd03.xml",
-      "sections": "4.1 [69]",
-      "description": "PE name immediately followed by \";\""
-    },
-    {
-      "id": "dtd04",
-      "type": "not-wf",
-      "file": "sun/not-wf/dtd04.xml",
-      "sections": "4.2.2 [75]",
-      "description": "PUBLIC literal must be quoted"
-    },
-    {
-      "id": "dtd05",
-      "type": "not-wf",
-      "file": "sun/not-wf/dtd05.xml",
-      "sections": "4.2.2 [75]",
-      "description": "SYSTEM identifier must be quoted"
-    },
-    {
-      "id": "element00",
-      "type": "not-wf",
-      "file": "sun/not-wf/element00.xml",
-      "sections": "3.1 [42]",
-      "description": "EOF in middle of incomplete ETAG"
-    },
-    {
-      "id": "element01",
-      "type": "not-wf",
-      "file": "sun/not-wf/element01.xml",
-      "sections": "3.1 [42]",
-      "description": "EOF in middle of incomplete ETAG"
-    },
-    {
-      "id": "element02",
-      "type": "not-wf",
-      "file": "sun/not-wf/element02.xml",
-      "sections": "3.1 [43]",
-      "description": "Illegal markup (&lt;%@ ... %&gt;)"
-    },
-    {
-      "id": "element03",
-      "type": "not-wf",
-      "file": "sun/not-wf/element03.xml",
-      "sections": "3.1 [43]",
-      "description": "Illegal markup (&lt;% ... %&gt;)"
-    },
-    {
-      "id": "element04",
-      "type": "not-wf",
-      "file": "sun/not-wf/element04.xml",
-      "sections": "3.1 [43]",
-      "description": "Illegal markup (&lt;!ELEMENT ... &gt;)"
-    },
-    {
-      "id": "encoding01",
-      "type": "not-wf",
-      "file": "sun/not-wf/encoding01.xml",
-      "sections": "4.3.3 [81]",
-      "description": "Illegal character \" \" in encoding name"
-    },
-    {
-      "id": "encoding02",
-      "type": "not-wf",
-      "file": "sun/not-wf/encoding02.xml",
-      "sections": "4.3.3 [81]",
-      "description": "Illegal character \"/\" in encoding name"
-    },
-    {
-      "id": "encoding03",
-      "type": "not-wf",
-      "file": "sun/not-wf/encoding03.xml",
-      "sections": "4.3.3 [81]",
-      "description": "Illegal character reference in encoding name"
-    },
-    {
-      "id": "encoding04",
-      "type": "not-wf",
-      "file": "sun/not-wf/encoding04.xml",
-      "sections": "4.3.3 [81]",
-      "description": "Illegal character \":\" in encoding name"
-    },
-    {
-      "id": "encoding05",
-      "type": "not-wf",
-      "file": "sun/not-wf/encoding05.xml",
-      "sections": "4.3.3 [81]",
-      "description": "Illegal character \"@\" in encoding name"
-    },
-    {
-      "id": "encoding06",
-      "type": "not-wf",
-      "file": "sun/not-wf/encoding06.xml",
-      "sections": "4.3.3 [81]",
-      "description": "Illegal character \"+\" in encoding name"
-    },
-    {
-      "id": "pi",
-      "type": "not-wf",
-      "file": "sun/not-wf/pi.xml",
-      "sections": "2.6 [16]",
-      "description": "No space between PI target name and data"
-    },
-    {
-      "id": "pubid01",
-      "type": "not-wf",
-      "file": "sun/not-wf/pubid01.xml",
-      "sections": "2.3 [12]",
-      "description": "Illegal entity ref in public ID"
-    },
-    {
-      "id": "pubid02",
-      "type": "not-wf",
-      "file": "sun/not-wf/pubid02.xml",
-      "sections": "2.3 [12]",
-      "description": "Illegal characters in public ID"
-    },
-    {
-      "id": "pubid03",
-      "type": "not-wf",
-      "file": "sun/not-wf/pubid03.xml",
-      "sections": "2.3 [12]",
-      "description": "Illegal characters in public ID"
-    },
-    {
-      "id": "pubid04",
-      "type": "not-wf",
-      "file": "sun/not-wf/pubid04.xml",
-      "sections": "2.3 [12]",
-      "description": "Illegal characters in public ID"
-    },
-    {
-      "id": "pubid05",
-      "type": "not-wf",
-      "file": "sun/not-wf/pubid05.xml",
-      "sections": "2.3 [12]",
-      "description": "SGML-ism: public ID without system ID"
-    },
-    {
-      "id": "sgml01",
-      "type": "not-wf",
-      "file": "sun/not-wf/sgml01.xml",
-      "sections": "3 [39]",
-      "description": "SGML-ism: omitted end tag for EMPTY content"
-    },
-    {
-      "id": "sgml02",
-      "type": "not-wf",
-      "file": "sun/not-wf/sgml02.xml",
-      "sections": "2.8 ",
-      "description": "XML declaration must be at the very beginning of a document; it\"s not a processing instruction"
-    },
-    {
-      "id": "sgml03",
-      "type": "not-wf",
-      "file": "sun/not-wf/sgml03.xml",
-      "sections": "2.5 [15]",
-      "description": "Comments may not contain \"--\""
-    },
-    {
-      "id": "sgml04",
-      "type": "not-wf",
-      "file": "sun/not-wf/sgml04.xml",
-      "sections": "3.3 [52]",
-      "description": "ATTLIST declarations apply to only one element, unlike SGML"
-    },
-    {
-      "id": "sgml05",
-      "type": "not-wf",
-      "file": "sun/not-wf/sgml05.xml",
-      "sections": "3.2 [45]",
-      "description": "ELEMENT declarations apply to only one element, unlike SGML"
-    },
-    {
-      "id": "sgml06",
-      "type": "not-wf",
-      "file": "sun/not-wf/sgml06.xml",
-      "sections": "3.3 [52]",
-      "description": "ATTLIST declarations are never global, unlike in SGML"
-    },
-    {
-      "id": "sgml07",
-      "type": "not-wf",
-      "file": "sun/not-wf/sgml07.xml",
-      "sections": "3.2 [45]",
-      "description": "SGML Tag minimization specifications are not allowed"
-    },
-    {
-      "id": "sgml08",
-      "type": "not-wf",
-      "file": "sun/not-wf/sgml08.xml",
-      "sections": "3.2 [45]",
-      "description": "SGML Tag minimization specifications are not allowed"
-    },
-    {
-      "id": "sgml09",
-      "type": "not-wf",
-      "file": "sun/not-wf/sgml09.xml",
-      "sections": "3.2 [45]",
-      "description": "SGML Content model exception specifications are not allowed"
-    },
-    {
-      "id": "sgml10",
-      "type": "not-wf",
-      "file": "sun/not-wf/sgml10.xml",
-      "sections": "3.2 [45]",
-      "description": "SGML Content model exception specifications are not allowed"
-    },
-    {
-      "id": "sgml11",
-      "type": "not-wf",
-      "file": "sun/not-wf/sgml11.xml",
-      "sections": "3.2 [46]",
-      "description": "CDATA is not a valid content model spec"
-    },
-    {
-      "id": "sgml12",
-      "type": "not-wf",
-      "file": "sun/not-wf/sgml12.xml",
-      "sections": "3.2 [46]",
-      "description": "RCDATA is not a valid content model spec"
-    },
-    {
-      "id": "sgml13",
-      "type": "not-wf",
-      "file": "sun/not-wf/sgml13.xml",
-      "sections": "3.2.1 [47]",
-      "description": "SGML Unordered content models not allowed"
     },
     {
       "id": "o-p01pass2",
@@ -8751,6 +8751,2687 @@
       "file": "ibm/valid/P89/ibm89v01.xml",
       "sections": "B.",
       "description": "This test case covers 3 legal character ranges plus 8 single legal characters for Extender in P89 using a PI target Name"
+    },
+    {
+      "id": "invalid-sa-140",
+      "type": "invalid",
+      "file": "eduni/errata-4e/140.xml",
+      "sections": "2.3 [4]",
+      "description": "Character '&amp;#x309a;' is a CombiningChar, not a Letter, but as of 5th edition, may begin a name (c.f. xmltest/not-wf/sa/140.xml)."
+    },
+    {
+      "id": "invalid-sa-141",
+      "type": "invalid",
+      "file": "eduni/errata-4e/141.xml",
+      "sections": "2.3 [5]",
+      "description": "As of 5th edition, character #x0E5C is legal in XML names (c.f. xmltest/not-wf/sa/141.xml)."
+    },
+    {
+      "id": "x-rmt-008b",
+      "type": "valid",
+      "file": "eduni/errata-4e/008.xml",
+      "sections": "2.8 4.3.4",
+      "description": "a document with version=1.7, legal in XML 1.0 from 5th edition"
+    },
+    {
+      "id": "x-rmt5-014",
+      "type": "invalid",
+      "file": "eduni/errata-4e/014.xml",
+      "sections": "2.3",
+      "description": "Has a \"long s\" in a name, legal in XML 1.1, legal in XML 1.0 5th edition"
+    },
+    {
+      "id": "x-rmt5-014a",
+      "type": "valid",
+      "file": "eduni/errata-4e/014a.xml",
+      "sections": "2.3",
+      "description": "Has a \"long s\" in a name, legal in XML 1.1, legal in XML 1.0 5th edition"
+    },
+    {
+      "id": "x-rmt5-016",
+      "type": "invalid",
+      "file": "eduni/errata-4e/016.xml",
+      "sections": "2.3",
+      "description": "Has a Byzantine Musical Symbol Kratimata in a name, legal in XML 1.1, legal in XML 1.0 5th edition"
+    },
+    {
+      "id": "x-rmt5-019",
+      "type": "invalid",
+      "file": "eduni/errata-4e/019.xml",
+      "sections": "2.3",
+      "description": "Has the last legal namechar in XML 1.1, legal in XML 1.0 5th edition"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04-ibm04n02.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04n02.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameStartChar: #0x333"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04-ibm04n03.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04n03.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameStartChar: #0x369"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04-ibm04n04.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04n04.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameStartChar: #0x37E"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04-ibm04n05.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04n05.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameStartChar: #0x2000"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04-ibm04n06.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04n06.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameStartChar: #0x2001"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04-ibm04n07.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04n07.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameStartChar: #0x2002"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04-ibm04n08.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04n08.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameStartChar: #0x2005"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04-ibm04n09.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04n09.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameStartChar: #0x200B"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04-ibm04n10.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04n10.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameStartChar: #0x200E"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04-ibm04n11.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04n11.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameStartChar: #0x200F"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04-ibm04n12.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04n12.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameStartChar: #0x2069"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04-ibm04n13.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04n13.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameStartChar: #0x2190"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04-ibm04n14.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04n14.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameStartChar: #0x23FF"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04-ibm04n15.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04n15.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameStartChar: #0x280F"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04-ibm04n16.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04n16.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameStartChar: #0x2A00"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04-ibm04n17.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04n17.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameStartChar: #0x2EDC"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04-ibm04n18.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04n18.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameStartChar: #0x2B00"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04-ibm04n19.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04n19.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameStartChar: #0x2BFF"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04-ibm04n20.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04n20.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameStartChar: #0x3000"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04-ibm04n21.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04n21.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameStartChar: #0xD800"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04-ibm04n22.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04n22.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameStartChar: #0xD801"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04-ibm04n23.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04n23.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameStartChar: #0xDAFF"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04-ibm04n24.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04n24.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameStartChar: #0xDFFF"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04-ibm04n25.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04n25.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameStartChar: #0xEFFF"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04-ibm04n26.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04n26.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameStartChar: #0xF1FF"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04-ibm04n27.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04n27.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameStartChar: #0xF8FF"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04-ibm04n28.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04n28.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameStartChar: #0xFFFFF"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04a-ibm04an01.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04an01.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameChar: #xB8"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04a-ibm04an02.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04an02.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameChar: #0xA1"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04a-ibm04an03.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04an03.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameChar: #0xAF"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04a-ibm04an04.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04an04.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameChar: #0x37E"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04a-ibm04an05.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04an05.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameChar: #0x2000"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04a-ibm04an06.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04an06.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameChar: #0x2001"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04a-ibm04an07.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04an07.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameChar: #0x2002"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04a-ibm04an08.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04an08.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameChar: #0x2005"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04a-ibm04an09.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04an09.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameChar: #0x200B"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04a-ibm04an10.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04an10.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameChar: #0x200E"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04a-ibm04an11.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04an11.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameChar: #0x2038"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04a-ibm04an12.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04an12.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameChar: #0x2041"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04a-ibm04an13.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04an13.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameChar: #0x2190"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04a-ibm04an14.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04an14.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameChar: #0x23FF"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04a-ibm04an15.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04an15.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameChar: #0x280F"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04a-ibm04an16.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04an16.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameChar: #0x2A00"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04a-ibm04an17.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04an17.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameChar: #0xFDD0"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04a-ibm04an18.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04an18.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameChar: #0xFDEF"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04a-ibm04an19.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04an19.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameChar: #0x2FFF"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04a-ibm04an20.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04an20.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameChar: #0x3000"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04a-ibm04an21.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04an21.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameChar: #0xD800"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04a-ibm04an22.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04an22.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameChar: #0xD801"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04a-ibm04an23.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04an23.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameChar: #0xDAFF"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04a-ibm04an24.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04an24.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameChar: #0xDFFF"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04a-ibm04an25.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04an25.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameChar: #0xEFFF"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04a-ibm04an26.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04an26.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameChar: #0xF1FF"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04a-ibm04an27.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04an27.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameChar: #0xF8FF"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P04a-ibm04an28.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm04an28.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal NameChar: #0xFFFFF"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P05-ibm05n01.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm05n01.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal Name containing #0x0B"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P05-ibm05n02.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm05n02.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal Name containing #0x300"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P05-ibm05n03.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm05n03.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal Name containing #0x36F"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P05-ibm05n04.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm05n04.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal Name containing #0x203F"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P05-ibm05n05.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm05n05.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal Name containing #x2040"
+    },
+    {
+      "id": "x-ibm-1-0.5-not-wf-P05-ibm05n06.xml",
+      "type": "not-wf",
+      "file": "eduni/errata-4e/ibm05n06.xml",
+      "sections": "2.3",
+      "description": "Tests an element with an illegal Name containing #0xB7"
+    },
+    {
+      "id": "x-ibm-1-0.5-valid-P04-ibm04v01.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm04v01.xml",
+      "sections": "2.3",
+      "description": "This test case covers legal NameStartChars character ranges plus discrete legal characters for production 04."
+    },
+    {
+      "id": "x-ibm-1-0.5-valid-P04-ibm04av01.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm04av01.xml",
+      "sections": "2.3",
+      "description": "This test case covers legal NameChars character ranges plus discrete legal characters for production 04a."
+    },
+    {
+      "id": "x-ibm-1-0.5-valid-P05-ibm05v01.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm05v01.xml",
+      "sections": "2.3",
+      "description": "This test case covers legal Element Names as per production 5."
+    },
+    {
+      "id": "x-ibm-1-0.5-valid-P05-ibm05v02.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm05v02.xml",
+      "sections": "2.3",
+      "description": "This test case covers legal PITarget (Names) as per production 5."
+    },
+    {
+      "id": "x-ibm-1-0.5-valid-P05-ibm05v03.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm05v03.xml",
+      "sections": "2.3",
+      "description": "This test case covers legal Attribute (Names) as per production 5."
+    },
+    {
+      "id": "x-ibm-1-0.5-valid-P05-ibm05v04.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm05v04.xml",
+      "sections": "2.3",
+      "description": "This test case covers legal ID/IDREF (Names) as per production 5."
+    },
+    {
+      "id": "x-ibm-1-0.5-valid-P05-ibm05v05.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm05v05.xml",
+      "sections": "2.3",
+      "description": "This test case covers legal ENTITY (Names) as per production 5."
+    },
+    {
+      "id": "x-ibm-1-0.5-valid-P047-ibm07v01.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm07v01.xml",
+      "sections": "2.3",
+      "description": "This test case covers legal NMTOKEN Name character ranges plus discrete legal characters for production 7."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n03.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n03.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0132 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n04.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n04.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0133 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n05.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n05.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x013F occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n06.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n06.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0140 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n07.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n07.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0149 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n08.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n08.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x017F occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n09.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n09.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x01c4 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n10.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n10.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x01CC occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n100.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n100.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0BB6 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n101.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n101.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0BBA occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n102.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n102.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0C0D occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n103.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n103.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0C11 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n104.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n104.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0C29 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n105.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n105.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0C34 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n106.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n106.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0C5F occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n107.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n107.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0C62 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n108.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n108.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0C8D occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n109.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n109.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0C91 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n11.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n11.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x01F1 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n110.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n110.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0CA9 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n111.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n111.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0CB4 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n112.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n112.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0CBA occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n113.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n113.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0CDF occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n114.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n114.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0CE2 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n115.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n115.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0D0D occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n116.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n116.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0D11 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n117.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n117.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0D29 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n118.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n118.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0D3A occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n119.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n119.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0D62 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n12.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n12.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x01F3 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n120.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n120.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0E2F occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n121.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n121.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0E31 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n122.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n122.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0E34 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n123.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n123.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0E46 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n124.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n124.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0E83 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n125.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n125.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0E85 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n126.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n126.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0E89 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n127.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n127.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0E8B occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n128.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n128.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0E8E occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n129.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n129.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0E98 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n13.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n13.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x01F6 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n130.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n130.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0EA0 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n131.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n131.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0EA4 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n132.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n132.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0EA6 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n133.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n133.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0EA8 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n134.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n134.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0EAC occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n135.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n135.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0EAF occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n136.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n136.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0EB1 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n137.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n137.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0EB4 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n138.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n138.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0EBE occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n139.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n139.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0EC5 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n14.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n14.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x01F9 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n140.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n140.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0F48 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n141.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n141.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0F6A occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n142.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n142.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x10C6 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n143.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n143.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x10F7 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n144.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n144.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x1011 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n145.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n145.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x1104 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n146.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n146.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x1108 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n147.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n147.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x110A occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n148.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n148.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x110D occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n149.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n149.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x113B occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n15.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n15.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x01F9 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n150.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n150.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x113F occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n151.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n151.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x1141 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n152.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n152.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x114D occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n153.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n153.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x114f occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n154.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n154.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x1151 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n155.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n155.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x1156 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n156.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n156.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x115A occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n157.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n157.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x1162 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n158.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n158.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x1164 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n159.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n159.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x1166 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n16.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n16.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0230 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n160.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n160.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x116B occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n161.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n161.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x116F occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n162.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n162.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x1174 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n163.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n163.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x119F occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n164.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n164.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x11AC occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n165.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n165.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x11B6 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n166.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n166.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x11B9 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n167.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n167.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x11BB occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n168.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n168.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x11C3 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n169.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n169.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x11F1 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n17.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n17.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x02AF occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n170.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n170.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x11FA occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n171.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n171.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x1E9C occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n172.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n172.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x1EFA occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n173.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n173.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x1F16 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n174.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n174.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x1F1E occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n175.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n175.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x1F46 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n176.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n176.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x1F4F occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n177.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n177.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x1F58 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n178.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n178.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x1F5A occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n179.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n179.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x1F5C occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n18.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n18.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x02CF occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n180.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n180.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x1F5E occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n181.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n181.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x1F7E occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n182.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n182.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x1FB5 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n183.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n183.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x1FBD occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n184.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n184.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x1FBF occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n185.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n185.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x1FC5 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n186.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n186.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x1FCD occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n187.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n187.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x1FD5 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n188.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n188.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x1FDC occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n189.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n189.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x1FED occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n19.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n19.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0387 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n190.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n190.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x1FF5 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n191.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n191.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x1FFD occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n192.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n192.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x2127 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n193.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n193.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x212F occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n194.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n194.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x2183 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n195.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n195.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x3095 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n196.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n196.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x30FB occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n197.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n197.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x312D occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n198.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n198.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #xD7A4 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n20.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n20.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x038B occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n21.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n21.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x03A2 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n22.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n22.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x03CF occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n23.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n23.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x03D7 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n24.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n24.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x03DD occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n25.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n25.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x03E1 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n26.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n26.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x03F4 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n27.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n27.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x040D occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n28.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n28.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0450 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n29.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n29.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x045D occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n30.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n30.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0482 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n31.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n31.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x04C5 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n32.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n32.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x04C6 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n33.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n33.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x04C9 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n34.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n34.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x04EC occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n35.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n35.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x04ED occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n36.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n36.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x04F6 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n37.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n37.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x04FA occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n38.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n38.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0557 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n39.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n39.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0558 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n40.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n40.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0587 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n41.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n41.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x05EB occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n42.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n42.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x05F3 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n43.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n43.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0620 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n44.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n44.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x063B occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n45.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n45.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x064B occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n46.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n46.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x06B8 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n47.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n47.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x06BF occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n48.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n48.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x06CF occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n49.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n49.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x06D4 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n50.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n50.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x06D6 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n51.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n51.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x06E7 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n52.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n52.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x093A occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n53.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n53.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x093E occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n54.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n54.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0962 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n55.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n55.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x098D occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n56.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n56.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0991 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n57.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n57.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0992 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n58.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n58.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x09A9 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n59.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n59.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x09B1 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n60.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n60.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x09B5 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n61.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n61.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x09BA occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n62.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n62.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x09DE occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n63.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n63.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x09E2 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n64.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n64.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x09F2 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n65.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n65.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0A0B occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n66.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n66.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0A11 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n67.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n67.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0A29 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n68.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n68.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0A31 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n69.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n69.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0A34 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n70.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n70.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0A37 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n71.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n71.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0A3A occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n72.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n72.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0A5D occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n73.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n73.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0A70 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n74.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n74.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0A75 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n75.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n75.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #xA84 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n76.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n76.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0ABC occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n77.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n77.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0A92 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n78.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n78.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0AA9 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n79.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n79.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0AB1 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n80.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n80.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0AB4 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n81.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n81.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0ABA occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n82.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n82.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0B04 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n83.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n83.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0B0D occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n84.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n84.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0B11 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n85.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n85.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0B29 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n86.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n86.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0B31 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n87.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n87.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0B34 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n88.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n88.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0B3A occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n89.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n89.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0B3E occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n90.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n90.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0B5E occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n91.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n91.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0B62 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n92.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n92.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0B8B occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n93.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n93.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0B91 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n94.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n94.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0B98 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n95.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n95.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0B9B occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n96.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n96.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0B9D occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n97.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n97.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0BA0 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n98.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n98.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0BA7 occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P85-ibm85n99.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm85n99.xml",
+      "sections": "B.",
+      "description": "Tests BaseChar with an only legal per 5th edition character. The character #x0BAB occurs as the first character of the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P86-ibm86n01.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm86n01.xml",
+      "sections": "B.",
+      "description": "Tests Ideographic with an only legal per 5th edition character. The character #x4CFF occurs as the first character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P86-ibm86n02.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm86n02.xml",
+      "sections": "B.",
+      "description": "Tests Ideographic with an only legal per 5th edition character. The character #x9FA6 occurs as the first character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P86-ibm86n03.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm86n03.xml",
+      "sections": "B.",
+      "description": "Tests Ideographic with an only legal per 5th edition character. The character #x3008 occurs as the first character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P86-ibm86n04.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm86n04.xml",
+      "sections": "B.",
+      "description": "Tests Ideographic with an only legal per 5th edition character. The character #x302A occurs as the first character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n01.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n01.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x02FF occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n02.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n02.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0346 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n03.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n03.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0362 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n04.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n04.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0487 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n05.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n05.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x05A2 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n06.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n06.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x05BA occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n07.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n07.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x05BE occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n08.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n08.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x05C0 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n09.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n09.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x05C3 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n10.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n10.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0653 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n11.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n11.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x06B8 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n12.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n12.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x06B9 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n13.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n13.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x06E9 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n14.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n14.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x06EE occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n15.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n15.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0904 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n16.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n16.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x093B occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n17.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n17.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x094E occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n18.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n18.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0955 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n19.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n19.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0964 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n20.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n20.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0984 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n21.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n21.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x09C5 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n22.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n22.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x09C9 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n23.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n23.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x09CE occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n24.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n24.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x09D8 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n25.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n25.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x09E4 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n26.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n26.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0A03 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n27.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n27.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0A3D occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n28.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n28.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0A46 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n29.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n29.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0A49 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n30.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n30.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0A4E occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n31.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n31.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0A80 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n32.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n32.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0A84 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n33.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n33.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0ABB occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n34.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n34.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0AC6 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n35.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n35.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0ACA occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n36.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n36.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0ACE occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n37.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n37.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0B04 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n38.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n38.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0B3B occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n39.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n39.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0B44 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n40.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n40.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0B4A occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n41.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n41.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0B4E occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n42.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n42.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0B58 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n43.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n43.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0B84 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n44.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n44.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0BC3 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n45.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n45.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0BC9 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n46.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n46.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0BD6 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n47.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n47.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0C0D occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n48.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n48.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0C45 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n49.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n49.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0C49 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n50.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n50.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0C54 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n51.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n51.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0C81 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n52.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n52.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0C84 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n53.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n53.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0CC5 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n54.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n54.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0CC9 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n55.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n55.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0CD4 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n56.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n56.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0CD7 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n57.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n57.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0D04 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n58.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n58.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0D45 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n59.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n59.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0D49 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n60.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n60.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0D4E occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n61.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n61.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0D58 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n62.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n62.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0E3F occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n63.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n63.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0E3B occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n64.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n64.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0E4F occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n66.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n66.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0EBA occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n67.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n67.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0EBE occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n68.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n68.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0ECE occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n69.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n69.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0F1A occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n70.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n70.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0F36 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n71.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n71.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0F38 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n72.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n72.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0F3B occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n73.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n73.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0F3A occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n74.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n74.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0F70 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n75.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n75.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0F85 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n76.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n76.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0F8C occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n77.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n77.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0F96 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n78.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n78.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0F98 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n79.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n79.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0FB0 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n80.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n80.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0FB8 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n81.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n81.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x0FBA occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n82.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n82.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x20DD occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n83.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n83.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x20E2 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n84.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n84.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x3030 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P87-ibm87n85.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm87n85.xml",
+      "sections": "B.",
+      "description": "Tests CombiningChar with an only legal per 5th edition character. The character #x309B occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P88-ibm88n03.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm88n03.xml",
+      "sections": "B.",
+      "description": "Tests Digit with an only legal per 5th edition character. The character #x066A occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P88-ibm88n04.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm88n04.xml",
+      "sections": "B.",
+      "description": "Tests Digit with an only legal per 5th edition character. The character #x06FA occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P88-ibm88n05.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm88n05.xml",
+      "sections": "B.",
+      "description": "Tests Digit with an only legal per 5th edition character. The character #x0970 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P88-ibm88n06.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm88n06.xml",
+      "sections": "B.",
+      "description": "Tests Digit with an only legal per 5th edition character. The character #x09F2 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P88-ibm88n08.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm88n08.xml",
+      "sections": "B.",
+      "description": "Tests Digit with an only legal per 5th edition character. The character #x0AF0 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P88-ibm88n09.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm88n09.xml",
+      "sections": "B.",
+      "description": "Tests Digit with an only legal per 5th edition character. The character #x0B70 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P88-ibm88n10.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm88n10.xml",
+      "sections": "B.",
+      "description": "Tests Digit with an only legal per 5th edition character. The character #x0C65 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P88-ibm88n11.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm88n11.xml",
+      "sections": "B.",
+      "description": "Tests Digit with an only legal per 5th edition character. The character #x0CE5 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P88-ibm88n12.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm88n12.xml",
+      "sections": "B.",
+      "description": "Tests Digit with an only legal per 5th edition character. The character #x0CF0 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P88-ibm88n13.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm88n13.xml",
+      "sections": "B.",
+      "description": "Tests Digit with an only legal per 5th edition character. The character #x0D70 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P88-ibm88n14.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm88n14.xml",
+      "sections": "B.",
+      "description": "Tests Digit with an only legal per 5th edition character. The character #x0E5A occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P88-ibm88n15.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm88n15.xml",
+      "sections": "B.",
+      "description": "Tests Digit with an only legal per 5th edition character. The character #x0EDA occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P88-ibm88n16.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm88n16.xml",
+      "sections": "B.",
+      "description": "Tests Digit with an only legal per 5th edition character. The character #x0F2A occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P89-ibm89n03.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm89n03.xml",
+      "sections": "B.",
+      "description": "Tests Extender with an only legal per 5th edition character. The character #x02D2 occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P89-ibm89n04.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm89n04.xml",
+      "sections": "B.",
+      "description": "Tests Extender with an only legal per 5th edition character. The character #x03FE occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-valid-P89-ibm89n05.xml",
+      "type": "valid",
+      "file": "eduni/errata-4e/ibm89n05.xml",
+      "sections": "B.",
+      "description": "Tests Extender with an only legal per 5th edition character. The character #x065F occurs as the second character in the PITarget in the PI in the DTD."
+    },
+    {
+      "id": "ibm-invalid-P89-ibm89n06.xml",
+      "type": "invalid",
+      "file": "eduni/errata-4e/ibm89n06.xml",
+      "sections": "B.",
+      "description": "Tests Extender with an only legal per 5th edition character. The character #x0EC7 occurs as the second character in the PITarget in the PI in the prolog, and in an element name."
+    },
+    {
+      "id": "ibm-invalid-P89-ibm89n07.xml",
+      "type": "invalid",
+      "file": "eduni/errata-4e/ibm89n07.xml",
+      "sections": "B.",
+      "description": "Tests Extender with an only legal per 5th edition character. The character #x3006 occurs as the second character in the PITarget in the PI in the prolog, and in an element name."
+    },
+    {
+      "id": "ibm-invalid-P89-ibm89n08.xml",
+      "type": "invalid",
+      "file": "eduni/errata-4e/ibm89n08.xml",
+      "sections": "B.",
+      "description": "Tests Extender with an only legal per 5th edition character. The character #x3030 occurs as the second character in the PITarget in the PI in the prolog, and in an element name."
+    },
+    {
+      "id": "ibm-invalid-P89-ibm89n09.xml",
+      "type": "invalid",
+      "file": "eduni/errata-4e/ibm89n09.xml",
+      "sections": "B.",
+      "description": "Tests Extender with an only legal per 5th edition character. The character #x3036 occurs as the second character in the PITarget in the PI in the prolog, and in an element name."
+    },
+    {
+      "id": "ibm-invalid-P89-ibm89n10.xml",
+      "type": "invalid",
+      "file": "eduni/errata-4e/ibm89n10.xml",
+      "sections": "B.",
+      "description": "Tests Extender with an only legal per 5th edition character. The character #x309C occurs as the second character in the PITarget in the PI in the prolog, and in an element name."
+    },
+    {
+      "id": "ibm-invalid-P89-ibm89n11.xml",
+      "type": "invalid",
+      "file": "eduni/errata-4e/ibm89n11.xml",
+      "sections": "B.",
+      "description": "Tests Extender with an only legal per 5th edition character. The character #x309F occurs as the second character in the PITarget in the PI in the prolog, and in an element name."
+    },
+    {
+      "id": "ibm-invalid-P89-ibm89n12.xml",
+      "type": "invalid",
+      "file": "eduni/errata-4e/ibm89n12.xml",
+      "sections": "B.",
+      "description": "Tests Extender with an only legal per 5th edition character. The character #x30FF occurs as the second character in the PITarget in the PI in the prolog, and in an element name."
     },
     {
       "id": "hst-bh-001",

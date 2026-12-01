@@ -158,3 +158,46 @@ describe("plan 17.2 FAIL examples", () => {
     expect(codes(await errorsOf(bytes))).toEqual(["xml.invalid-encoding"]);
   });
 });
+
+describe("review round 1 (PR #7): resource exhaustion never throws", () => {
+  const chain = (n: number) => {
+    let dtd = '<!ENTITY e0 "x">';
+    for (let i = 1; i <= n; i++) dtd += `<!ENTITY e${i} "&e${i - 1};">`;
+    return `<!DOCTYPE a [${dtd}]><a>&e${n};</a>`;
+  };
+
+  it("caps the entity include depth in content", async () => {
+    expect((await xmlValidator.validate(chain(60))).valid).toBe(true);
+    const result = await xmlValidator.validate(chain(5000));
+    expect(codes(result.errors)).toEqual(["xml.entity-expansion-limit"]);
+  });
+
+  it("caps the entity include depth in attribute values", async () => {
+    let dtd = '<!ENTITY e0 "x">';
+    for (let i = 1; i <= 5000; i++) dtd += `<!ENTITY e${i} "&e${i - 1};">`;
+    const result = await xmlValidator.validate(
+      `<!DOCTYPE a [${dtd}]><a b="&e5000;"/>`,
+    );
+    expect(codes(result.errors)).toEqual(["xml.entity-expansion-limit"]);
+  });
+
+  it("caps the parameter-entity include depth", async () => {
+    let dtd = '<!ENTITY % p0 "<!ELEMENT a ANY>">';
+    for (let i = 1; i <= 8000; i++)
+      dtd += `<!ENTITY % p${i} "&#37;p${i - 1};">`;
+    const result = await xmlValidator.validate(
+      `<!DOCTYPE a [${dtd} %p8000;]><a/>`,
+    );
+    expect(codes(result.errors)).toEqual(["xml.entity-expansion-limit"]);
+  });
+
+  it("clamps maxDepth to a safe maximum instead of overflowing the stack", async () => {
+    const text = "<a>".repeat(20000) + "</a>".repeat(20000);
+    const result = await xmlValidator.validate(text, { maxDepth: 100000 });
+    expect(codes(result.errors)).toEqual(["xml.max-depth-exceeded"]);
+    const ok = "<a>".repeat(1000) + "</a>".repeat(1000);
+    expect((await xmlValidator.validate(ok, { maxDepth: 100000 })).valid).toBe(
+      true,
+    );
+  });
+});
