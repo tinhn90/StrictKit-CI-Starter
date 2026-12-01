@@ -729,3 +729,101 @@ errors.
 - `.github/workflows/ci.yml` (optional sample step in phase D)
 
 Do not add a parallel `examples/` tree or new conformance fixtures.
+## 14. Validator: URI (RFC 3986)
+
+**Order note:** the remaining MVP validators are delivered URI, TOML,
+XML, YAML, then JSON Schema. URI moves ahead of its Phase 5 slot because
+JSON Schema `$ref` / `$id` resolution needs RFC 3986 §5 reference
+resolution, and the URI package provides it. Each validator ships on its
+own branch and pull request, test-first.
+
+**Standard:** RFC 3986, Uniform Resource Identifier (URI): Generic
+Syntax (STD 66, January 2005). Registry entry `rfc3986`.
+
+**Package:** `@strictkit/validator-uri`, no runtime dependencies besides
+Core. A project-owned parser, because the WHATWG `URL` parser in
+JavaScript runtimes implements a different standard: it repairs input
+(trims spaces, percent-encodes, lowercases, accepts `\`), so it cannot
+report RFC 3986 grammar violations.
+
+### 14.1 Scope
+
+In scope:
+
+- `uriValidator` (id `uri`): input must match `URI` (§3), so a scheme
+  is required.
+- `uriReferenceValidator` (id `uri-reference`): input must match
+  `URI-reference` (§4.1), so relative references are accepted.
+- §2 characters: unreserved, reserved, percent-encoding (`%` HEXDIG
+  HEXDIG). Any other character, including space and non-ASCII, is an
+  error. Lowercase hex digits are valid but warned (§2.1).
+- §3.1 scheme, §3.2 authority (userinfo, host as IP-literal with
+  IPv6address or IPvFuture, IPv4address or reg-name, port), §3.3 path
+  forms, §3.4 query, §3.5 fragment. Uppercase scheme letters are valid
+  but warned (§3.1).
+- §4.2 the first segment of a relative-path reference must not contain
+  `:` (path-noscheme).
+- §5.2 reference resolution as the exported `resolveReference(base,
+  reference)`, and `parseUriReference(text)` for components.
+- `Uint8Array` input must be UTF-8.
+
+Out of scope (documented, not checked): §6 normalization and
+comparison (no repair or normalization), scheme-specific syntax (for
+example `http` port range or `mailto` syntax), IRIs (RFC 3987), IPv6 zone
+identifiers (RFC 6874), DNS checks on reg-name, and the §7 security
+considerations beyond input-size limits.
+
+`strict` has no effect: grammar violations are always errors and the
+two §2.1 / §3.1 findings are always warnings. Input is validated as
+is; a trailing newline makes it invalid.
+
+### 14.2 Issue codes
+
+Errors: `uri.invalid-encoding`, `uri.empty`, `uri.missing-scheme`,
+`uri.invalid-scheme`, `uri.invalid-character`,
+`uri.invalid-percent-encoding`, `uri.invalid-host`, `uri.invalid-port`,
+`uri.invalid-path`. Warnings: `uri.lowercase-percent-encoding`,
+`uri.uppercase-scheme`. Parsing stops at the first error.
+
+### 14.3 Test list (written before the implementation)
+
+PASS (`uri`):
+
+1. `https://example.com/a/b?x=1#frag`
+2. `urn:oasis:names:specification:docbook:dtd:xml:4.1.2` (path-rootless)
+3. `http://[2001:db8::7]:8080/` (IPv6 literal, port)
+4. `http://[v7.fe80::abcd]/` (IPvFuture)
+5. `file:///etc/hosts` (empty authority)
+6. `http://example.com:/` (empty port is allowed)
+7. `mailto:%7euser@example.com` is valid with warning
+   `uri.lowercase-percent-encoding`; `HTTP://x` with warning
+   `uri.uppercase-scheme`
+
+FAIL (`uri`):
+
+8. `//example.com/path` is `uri.missing-scheme` (valid for
+   `uri-reference`)
+9. `1http://x` is `uri.invalid-scheme`
+10. `http://exa mple.com` is `uri.invalid-character` at column 11
+11. `http://x/%zz` is `uri.invalid-percent-encoding`
+12. `http://[::1::2]/` and `http://[1:2:3:4:5:6:7:8:9]/` are
+    `uri.invalid-host`
+13. `http://x:80a/` is `uri.invalid-port`
+14. `1a:b` is `uri.invalid-path` for `uri-reference`: `1a` is not a
+    scheme, and path-noscheme forbids `:` in the first segment;
+    `./1a:b` is valid
+15. empty input is `uri.empty` for `uri` and valid for `uri-reference`;
+    `http://x\n` (trailing newline) is `uri.invalid-character`
+
+Resolution (`resolveReference`): every normal and abnormal example of
+RFC 3986 §5.4 with base `http://a/b/c/d;p?q`.
+
+Conformance evidence (`pnpm test:conformance`):
+
+- `conformance/uri/manifest.json`: project-owned cases (valid,
+  invalid, edge, adversarial) with inline `input`, exact expected codes,
+  and RFC sections.
+- `conformance/uri/vendor/rfc3986-examples.json`: the examples printed
+  in RFC 3986 (§1.1.2, §3, §5.4.1, §5.4.2), transcribed from the RFC
+  text. No separate official URI test suite exists; deviations are
+  recorded in the same file (none expected).

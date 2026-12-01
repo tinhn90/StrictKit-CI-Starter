@@ -8,8 +8,11 @@ Milestone 1 of the StrictKit monorepo (see `StrictKit-Plan-and-Init.md`):
   validator.
 - [`@strictkit/cli`](packages/cli): `strictkit validate` CLI for those
   JSON files (exit 0/1/2, `--format text|github`).
+- [`@strictkit/validator-uri`](packages/validator-uri): RFC 3986 URI and
+  URI-reference validator with §5.2 reference resolution.
 - `standards/registry`: versioned standard references.
-- `conformance/json`: project-owned JSON fixtures and manifest.
+- `conformance/json`, `conformance/uri`: project-owned fixtures,
+  manifests, and vendored suites.
 
 ```sh
 pnpm install
@@ -37,7 +40,8 @@ Each package must implement the scripts it participates in.
 ## Runtime compatibility
 
 `scripts/runtime-smoke.mjs` imports the built public exports of
-`@strictkit/core` and `@strictkit/validator-json` and asserts that each
+`@strictkit/core`, `@strictkit/validator-json`, and
+`@strictkit/validator-uri` and asserts that each
 module loads and exposes runtime exports. The Node, Bun, and Deno jobs
 invoke that script with the corresponding runtime (`node`, `bun`, or
 `deno run --node-modules-dir=manual`, which uses the pnpm-installed
