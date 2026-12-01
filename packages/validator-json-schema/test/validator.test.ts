@@ -187,3 +187,83 @@ describe("plan 18.2 FAIL examples", () => {
     ).toThrow(TypeError);
   });
 });
+
+describe("review round 1 (PR #6)", () => {
+  it("M1: rejects catastrophic patterns at compile time, fast", async () => {
+    const started = Date.now();
+    for (const pattern of [
+      "(a+)+$",
+      "^(a*)*b",
+      "(x|x)*y",
+      "^(\\w|\\d)+$",
+      "((ab)*c)*",
+    ]) {
+      expect(() =>
+        createInstanceValidator({ type: "string", pattern }),
+      ).toThrow(/json-schema\.unsafe-pattern/);
+      expect(() =>
+        createInstanceValidator({ patternProperties: { [pattern]: true } }),
+      ).toThrow(/json-schema\.unsafe-pattern/);
+    }
+    const doc = await jsonSchemaValidator.validate(
+      '{"properties": {"a": {"pattern": "(a+)+$"}}}',
+    );
+    expect(doc.valid).toBe(true);
+    expect(doc.warnings.map((w) => w.code)).toEqual([
+      "json-schema.unsafe-pattern",
+    ]);
+    expect(doc.warnings[0]?.path).toBe("/properties/a/pattern");
+    expect(Date.now() - started).toBeLessThan(1000);
+  });
+
+  it("M1: keeps ordinary patterns", async () => {
+    for (const pattern of [
+      "^[a-z]+(-[a-z]+)*$",
+      "(foo|bar)+",
+      "^\\d{3}-\\d{4}$",
+      "^(https?|ftp)://",
+      "a{2,5}(b|c)?",
+    ]) {
+      const v = createInstanceValidator({ type: "string", pattern });
+      expect((await v.validate('"zzz"')).errors.length).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it("M1: caps the string length tested against a pattern", async () => {
+    const v = createInstanceValidator(
+      { type: "string", pattern: "^a*$" },
+      { maxPatternInputLength: 100 },
+    );
+    expect((await v.validate(JSON.stringify("a".repeat(100)))).valid).toBe(
+      true,
+    );
+    const long = await v.validate(JSON.stringify("a".repeat(101)));
+    expect(long.errors.map((e) => e.code)).toEqual([
+      "json-schema.pattern-input-too-long",
+    ]);
+  });
+
+  it("L1: pre-checks references inside options.schemas", () => {
+    expect(() =>
+      createInstanceValidator(
+        { $ref: "https://example.com/a.json" },
+        {
+          schemas: {
+            "https://example.com/a.json": {
+              $ref: "https://example.com/missing.json",
+            },
+          },
+        },
+      ),
+    ).toThrow(TypeError);
+  });
+
+  it("L2: turbo re-runs conformance when JSON Schema fixtures change", () => {
+    const turbo = JSON.parse(
+      fs.readFileSync(new URL("../../../turbo.json", import.meta.url), "utf8"),
+    );
+    expect(turbo.tasks["test:conformance"].inputs).toContain(
+      "../../conformance/json-schema/**",
+    );
+  });
+});
