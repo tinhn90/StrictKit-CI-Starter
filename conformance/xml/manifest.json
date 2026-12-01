@@ -1,0 +1,318 @@
+{
+  "suite": "strictkit-xml",
+  "source": "project-owned",
+  "standard": "xml-1.0-5e",
+  "validator": "xml",
+  "description": "Project-owned XML 1.0 Fifth Edition well-formedness fixtures: valid, invalid, edge-case, and adversarial. errors/warnings list the exact issue codes expected, in order; omitted means none.",
+  "cases": [
+    {
+      "id": "valid/catalog",
+      "file": "fixtures/valid/catalog.xml",
+      "section": "2.1",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "valid/internal-subset",
+      "file": "fixtures/valid/internal-subset.xml",
+      "section": "2.8",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "valid/cdata",
+      "file": "fixtures/valid/cdata.xml",
+      "section": "2.7",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "valid/misc",
+      "file": "fixtures/valid/misc.xml",
+      "section": "2.8",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "valid/namespaces-ignored",
+      "file": "fixtures/valid/namespaces-ignored.xml",
+      "section": "2.3",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "edge/unicode-names",
+      "file": "fixtures/edge/unicode-names.xml",
+      "section": "2.3",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "edge/utf8-bom",
+      "file": "fixtures/edge/utf8-bom.xml",
+      "section": "4.3.3",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "edge/version-1.1-as-1.0",
+      "file": "fixtures/edge/version-1.1-as-1.0.xml",
+      "section": "2.8",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "edge/external-subset-not-fetched",
+      "file": "fixtures/edge/external-subset-not-fetched.xml",
+      "section": "5.1",
+      "expect": {
+        "valid": true,
+        "warnings": [
+          "xml.external-subset-not-loaded",
+          "xml.entity-not-expanded"
+        ]
+      }
+    },
+    {
+      "id": "edge/parameter-entity",
+      "file": "fixtures/edge/parameter-entity.xml",
+      "section": "2.8",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "edge/crlf",
+      "file": "fixtures/edge/crlf.xml",
+      "section": "2.11",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "edge/attribute-whitespace",
+      "file": "fixtures/edge/attribute-whitespace.xml",
+      "section": "3.1",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "invalid/mismatched-tag",
+      "file": "fixtures/invalid/mismatched-tag.xml",
+      "section": "3",
+      "expect": {
+        "valid": false,
+        "errors": ["xml.mismatched-tag"]
+      }
+    },
+    {
+      "id": "invalid/unclosed-child",
+      "file": "fixtures/invalid/unclosed-child.xml",
+      "section": "3",
+      "expect": {
+        "valid": false,
+        "errors": ["xml.mismatched-tag"]
+      }
+    },
+    {
+      "id": "invalid/duplicate-attribute",
+      "file": "fixtures/invalid/duplicate-attribute.xml",
+      "section": "3.1",
+      "expect": {
+        "valid": false,
+        "errors": ["xml.duplicate-attribute"]
+      }
+    },
+    {
+      "id": "invalid/unquoted-attribute",
+      "file": "fixtures/invalid/unquoted-attribute.xml",
+      "section": "3.1",
+      "expect": {
+        "valid": false,
+        "errors": ["xml.syntax-error"]
+      }
+    },
+    {
+      "id": "invalid/attribute-without-space",
+      "file": "fixtures/invalid/attribute-without-space.xml",
+      "section": "3.1",
+      "expect": {
+        "valid": false,
+        "errors": ["xml.syntax-error"]
+      }
+    },
+    {
+      "id": "invalid/undefined-entity",
+      "file": "fixtures/invalid/undefined-entity.xml",
+      "section": "4.1",
+      "expect": {
+        "valid": false,
+        "errors": ["xml.undefined-entity"]
+      }
+    },
+    {
+      "id": "invalid/two-roots",
+      "file": "fixtures/invalid/two-roots.xml",
+      "section": "2.1",
+      "expect": {
+        "valid": false,
+        "errors": ["xml.content-after-root"]
+      }
+    },
+    {
+      "id": "invalid/double-hyphen-comment",
+      "file": "fixtures/invalid/double-hyphen-comment.xml",
+      "section": "2.5",
+      "expect": {
+        "valid": false,
+        "errors": ["xml.invalid-comment"]
+      }
+    },
+    {
+      "id": "invalid/xml-declaration-not-first",
+      "file": "fixtures/invalid/xml-declaration-not-first.xml",
+      "section": "2.6",
+      "expect": {
+        "valid": false,
+        "errors": ["xml.reserved-pi-target"]
+      }
+    },
+    {
+      "id": "invalid/lt-in-text",
+      "file": "fixtures/invalid/lt-in-text.xml",
+      "section": "3.1",
+      "expect": {
+        "valid": false,
+        "errors": ["xml.syntax-error"]
+      }
+    },
+    {
+      "id": "invalid/bad-name",
+      "file": "fixtures/invalid/bad-name.xml",
+      "section": "3.1",
+      "expect": {
+        "valid": false,
+        "errors": ["xml.syntax-error"]
+      }
+    },
+    {
+      "id": "invalid/bad-utf8",
+      "file": "fixtures/invalid/bad-utf8.xml",
+      "section": "4.3.3",
+      "expect": {
+        "valid": false,
+        "errors": ["xml.invalid-encoding"]
+      }
+    },
+    {
+      "id": "invalid/two-doctypes",
+      "file": "fixtures/invalid/two-doctypes.xml",
+      "section": "2.8",
+      "expect": {
+        "valid": false,
+        "errors": ["xml.syntax-error"]
+      }
+    },
+    {
+      "id": "invalid/pe-inside-declaration",
+      "file": "fixtures/invalid/pe-inside-declaration.xml",
+      "section": "2.8",
+      "expect": {
+        "valid": false,
+        "errors": ["xml.pe-in-internal-subset"]
+      }
+    },
+    {
+      "id": "invalid/unparsed-entity-reference",
+      "file": "fixtures/invalid/unparsed-entity-reference.xml",
+      "section": "4.1",
+      "expect": {
+        "valid": false,
+        "errors": ["xml.unparsed-entity-reference"]
+      }
+    },
+    {
+      "id": "invalid/external-entity-in-attribute",
+      "file": "fixtures/invalid/external-entity-in-attribute.xml",
+      "section": "3.1",
+      "expect": {
+        "valid": false,
+        "errors": ["xml.external-entity-in-attribute"]
+      }
+    },
+    {
+      "id": "invalid/entity-unbalanced",
+      "file": "fixtures/invalid/entity-unbalanced.xml",
+      "section": "4.3.2",
+      "expect": {
+        "valid": false,
+        "errors": ["xml.unbalanced-entity"]
+      }
+    },
+    {
+      "id": "adversarial/xxe-file",
+      "file": "fixtures/adversarial/xxe-file.xml",
+      "section": "4.4.3",
+      "expect": {
+        "valid": true,
+        "warnings": ["xml.entity-not-expanded"]
+      }
+    },
+    {
+      "id": "adversarial/billion-laughs",
+      "file": "fixtures/adversarial/billion-laughs.xml",
+      "section": "4.1",
+      "expect": {
+        "valid": false,
+        "errors": ["xml.entity-expansion-limit"]
+      }
+    },
+    {
+      "id": "adversarial/mutual-recursion",
+      "file": "fixtures/adversarial/mutual-recursion.xml",
+      "section": "4.1",
+      "expect": {
+        "valid": false,
+        "errors": ["xml.recursive-entity"]
+      }
+    },
+    {
+      "id": "adversarial/deep-nesting",
+      "file": "fixtures/adversarial/deep-nesting.xml",
+      "section": "3",
+      "expect": {
+        "valid": false,
+        "errors": ["xml.max-depth-exceeded"]
+      },
+      "options": {
+        "maxDepth": 100
+      }
+    },
+    {
+      "id": "adversarial/many-attributes",
+      "file": "fixtures/adversarial/many-attributes.xml",
+      "section": "3.1",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "adversarial/external-parameter-entity",
+      "file": "fixtures/adversarial/external-parameter-entity.xml",
+      "section": "5.1",
+      "expect": {
+        "valid": true,
+        "warnings": ["xml.entity-not-expanded", "xml.entity-not-expanded"]
+      }
+    }
+  ]
+}

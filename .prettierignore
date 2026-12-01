@@ -7,3 +7,4 @@ conformance/**/fixtures
 # Pandoc-style tables; Prettier would destroy them.
 StrictKit-Plan-and-Init.md
 conformance/json/vendor/JSONTestSuite/test_parsing
+conformance/xml/vendor/xmlts/xmlconf

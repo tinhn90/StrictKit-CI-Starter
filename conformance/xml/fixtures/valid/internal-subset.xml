@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<!DOCTYPE note [
+  <!ELEMENT note (#PCDATA)>
+  <!ATTLIST note kind (memo|letter) "memo">
+  <!ENTITY sig "Regards, &#169; Ada">
+  <!NOTATION png SYSTEM "image/png">
+]>
+<note>&sig;</note>
