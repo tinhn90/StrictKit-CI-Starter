@@ -32,6 +32,10 @@ const person = createInstanceValidator({
   JSON text). Throws `TypeError` when the schema is invalid, requires an
   unknown vocabulary, or has a reference that cannot be resolved. Extra
   resources go in `schemas` keyed by absolute URI; nothing is fetched.
+  Every reference reachable from the root (through those resources) is
+  checked when the validator is built. Options `maxPatternInputLength`
+  (default 10000) and `allowUnsafePatterns` (default false) control the
+  ReDoS guard below.
 - `jsonSchemaStandard`, `jsonSchemaImplementationCoverage`.
 
 On success `data` holds the parsed JSON value.
@@ -49,6 +53,25 @@ with `path` set to the JSON Pointer of the instance location. Also
 are reported once.
 
 `format` is an annotation only (the 2020-12 default): it never fails.
+
+## Regular expressions (ReDoS)
+
+`pattern` and `patternProperties` run on the ECMAScript engine, which
+`timeoutMs` cannot interrupt. Two guards, no dependencies:
+
+- a static screen refuses catastrophic constructs: a repeated group that
+  contains a repetition (`(a+)+`) unless each iteration starts with a
+  literal nothing else in the group matches (`(-[a-z]+)*` is fine), and
+  a repeated alternation whose branches may overlap (`(x|x)*`,
+  `(\w|\d)+`). `createInstanceValidator` throws
+  `json-schema.unsafe-pattern` (opt out with `allowUnsafePatterns`);
+  `jsonSchemaValidator` reports it as a warning with the schema path;
+- strings and property names longer than `maxPatternInputLength` are
+  not tested and fail with `json-schema.pattern-input-too-long`.
+
+Remaining risk: super-linear patterns the screen misses, such as
+adjacent overlapping repetitions (`\d+\d+$`), still run to completion
+on inputs up to the length cap.
 
 ## Implementation
 

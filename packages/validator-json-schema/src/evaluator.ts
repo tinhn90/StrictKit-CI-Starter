@@ -31,7 +31,7 @@ export class SchemaError extends Error {
 
 class EvaluationLimit {}
 
-const SINGLE = [
+export const SINGLE = [
   "additionalProperties",
   "propertyNames",
   "items",
@@ -44,8 +44,13 @@ const SINGLE = [
   "unevaluatedProperties",
   "contentSchema",
 ];
-const ARRAY = ["allOf", "anyOf", "oneOf", "prefixItems"];
-const MAP = ["properties", "patternProperties", "$defs", "dependentSchemas"];
+export const ARRAY = ["allOf", "anyOf", "oneOf", "prefixItems"];
+export const MAP = [
+  "properties",
+  "patternProperties",
+  "$defs",
+  "dependentSchemas",
+];
 
 const VALIDATION_KEYWORDS = new Set([
   "type",
@@ -124,10 +129,15 @@ export class Registry {
   readonly baseOf = new WeakMap<object, string>();
   /** $ref / $dynamicRef values found per indexed document, resolved to absolute URIs. */
   readonly references = new Map<JsonValue, string[]>();
+  /** The indexed document that holds each resource URI. */
+  readonly documentOf = new Map<string, JsonValue>();
+  #document: JsonValue = null;
 
   add(schema: JsonValue, base: string): void {
     const refs: string[] = [];
     this.resources.set(stripFragment(base), schema);
+    this.documentOf.set(stripFragment(base), schema);
+    this.#document = schema;
     this.#index(schema, base, refs);
     this.references.set(schema, refs);
   }
@@ -137,6 +147,7 @@ export class Registry {
     if (typeof node.$id === "string") {
       base = stripFragment(resolve(base, node.$id));
       this.resources.set(base, node);
+      this.documentOf.set(base, this.#document);
     }
     this.baseOf.set(node, base);
     if (typeof node.$anchor === "string")
@@ -244,12 +255,19 @@ export class Evaluator {
   readonly #active = new Set<string>();
   readonly #scope: string[] = [];
   readonly #regexps = new Map<string, RegExp>();
+  readonly #maxPatternInput: number;
   #steps = 0;
 
-  constructor(registry: Registry, validation: boolean, checkpoint: () => void) {
+  constructor(
+    registry: Registry,
+    validation: boolean,
+    checkpoint: () => void,
+    maxPatternInput = Number.POSITIVE_INFINITY,
+  ) {
     this.#registry = registry;
     this.#validation = validation;
     this.#checkpoint = checkpoint;
+    this.#maxPatternInput = maxPatternInput;
   }
 
   /** Returns the error issues of `instance` against `schema`. */
@@ -643,6 +661,19 @@ export class Evaluator {
     if (
       has("pattern") &&
       typeof s.pattern === "string" &&
+      text.length > this.#maxPatternInput
+    )
+      this.#fail(
+        result,
+        "pattern",
+        "pattern-input-too-long",
+        `String is longer than ${this.#maxPatternInput}, the limit for pattern tests`,
+        ip,
+        `${sp}/pattern`,
+      );
+    else if (
+      has("pattern") &&
+      typeof s.pattern === "string" &&
       !this.#regexp(s.pattern).test(text)
     )
       this.#fail(
@@ -852,6 +883,17 @@ export class Evaluator {
       for (const [pattern, sub] of Object.entries(s.patternProperties)) {
         const regexp = this.#regexp(pattern);
         for (const key of keys) {
+          if (key.length > this.#maxPatternInput) {
+            this.#fail(
+              result,
+              "patternProperties",
+              "pattern-input-too-long",
+              `Property name is longer than ${this.#maxPatternInput}, the limit for pattern tests`,
+              at(key),
+              `${sp}/patternProperties/${escapePointer(pattern)}`,
+            );
+            continue;
+          }
           if (!regexp.test(key)) continue;
           matched.add(key);
           this.#apply(

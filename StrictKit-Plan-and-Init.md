@@ -752,3 +752,11 @@ JSON-Schema-Test-Suite 23.2.0 required draft2020-12 tests with no
 deviations. A false subschema under `additionalProperties`,
 `unevaluatedProperties`, or `unevaluatedItems` reports that keyword's
 code; identical code and path pairs are reported once.
+
+Review round 1 (PR #6): a static ReDoS screen refuses nested
+quantifiers and repeated overlapping alternation
+(`json-schema.unsafe-pattern`; a warning for schema documents),
+`maxPatternInputLength` (default 10000) caps strings tested against a
+pattern (`json-schema.pattern-input-too-long`), references reachable
+through `options.schemas` are checked when the validator is built, and
+turbo watches `conformance/json-schema/**`.

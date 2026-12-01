@@ -9,7 +9,10 @@ import {
 } from "@strictkit/core";
 import { parseJson, type JsonValue } from "@strictkit/validator-json";
 import {
+  ARRAY,
   Evaluator,
+  MAP,
+  SINGLE,
   META_SCHEMA_URI,
   Registry,
   SchemaError,
@@ -17,6 +20,12 @@ import {
   validationVocabularyEnabled,
 } from "./evaluator.js";
 import { META_SCHEMAS } from "./metaschemas.js";
+import {
+  DEFAULT_MAX_PATTERN_INPUT_LENGTH,
+  unsafePatternReason,
+} from "./patterns.js";
+
+export { DEFAULT_MAX_PATTERN_INPUT_LENGTH, unsafePatternReason };
 
 /** Mirrors standards/registry/json-schema-2020-12.json (kept in sync by a test). */
 export const jsonSchemaStandard: StandardReference = {
@@ -51,7 +60,7 @@ export const jsonSchemaImplementationCoverage: ImplementationCoverage = {
   ],
   limitations: [
     "Numbers are IEEE 754 doubles; integers beyond 2^53 lose precision (validator-json warns).",
-    "pattern and patternProperties use ECMAScript regular expressions with the u flag; a slow user pattern cannot be interrupted by timeoutMs.",
+    "pattern and patternProperties use ECMAScript regular expressions with the u flag. A static screen refuses catastrophic constructs (nested quantifiers, repeated overlapping alternation: json-schema.unsafe-pattern) and strings longer than maxPatternInputLength (default 10000) are not tested (json-schema.pattern-input-too-long). Remaining risk: super-linear patterns the screen misses (for example adjacent overlapping repetitions like \\d+\\d+$) run to completion; timeoutMs cannot interrupt a regular expression.",
     "Errors inside anyOf, oneOf, not, contains, and if are summarized by that keyword.",
     "Reference cycles that do not consume the instance stop with json-schema.evaluation-limit.",
     "Schemas and instances are parsed with the strict RFC 8259 parser: duplicate keys are errors.",
@@ -62,6 +71,70 @@ export const jsonSchemaImplementationCoverage: ImplementationCoverage = {
 export interface InstanceValidatorOptions {
   /** Extra schema resources by absolute URI. Nothing is fetched. */
   schemas?: Readonly<Record<string, JsonValue>>;
+  /**
+   * Longest string (or property name) tested against `pattern` /
+   * `patternProperties`; longer ones fail with
+   * `json-schema.pattern-input-too-long`. Default 10000.
+   */
+  maxPatternInputLength?: number;
+  /**
+   * Accept patterns the static ReDoS screen flags (by default they make
+   * `createInstanceValidator` throw `json-schema.unsafe-pattern`).
+   */
+  allowUnsafePatterns?: boolean;
+}
+
+interface FoundPattern {
+  pattern: string;
+  path: string;
+  reason: string;
+}
+
+const escapeToken = (token: string) =>
+  token.replace(/~/g, "~0").replace(/\//g, "~1");
+
+const isSchemaObject = (value: unknown): value is Record<string, JsonValue> =>
+  value !== null && typeof value === "object" && !Array.isArray(value);
+
+/** Patterns in `schema` (and its subschemas) that the ReDoS screen flags. */
+function unsafePatterns(schema: JsonValue, path = ""): FoundPattern[] {
+  if (!isSchemaObject(schema)) return [];
+  const found: FoundPattern[] = [];
+  const screen = (pattern: string, at: string) => {
+    try {
+      new RegExp(pattern, "u");
+    } catch {
+      return; // reported as json-schema.invalid-pattern when evaluated
+    }
+    const reason = unsafePatternReason(pattern);
+    if (reason !== undefined) found.push({ pattern, path: at, reason });
+  };
+  if (typeof schema.pattern === "string")
+    screen(schema.pattern, `${path}/pattern`);
+  if (isSchemaObject(schema.patternProperties))
+    for (const pattern of Object.keys(schema.patternProperties))
+      screen(pattern, `${path}/patternProperties/${escapeToken(pattern)}`);
+  for (const keyword of SINGLE)
+    if (keyword in schema)
+      found.push(
+        ...unsafePatterns(schema[keyword] as JsonValue, `${path}/${keyword}`),
+      );
+  for (const keyword of ARRAY) {
+    const list = schema[keyword];
+    if (Array.isArray(list))
+      list.forEach((item, i) =>
+        found.push(...unsafePatterns(item, `${path}/${keyword}/${i}`)),
+      );
+  }
+  for (const keyword of MAP) {
+    const map = schema[keyword];
+    if (isSchemaObject(map))
+      for (const [key, item] of Object.entries(map))
+        found.push(
+          ...unsafePatterns(item, `${path}/${keyword}/${escapeToken(key)}`),
+        );
+  }
+  return found;
 }
 
 const DEFAULT_BASE = "urn:strictkit:schema";
@@ -126,10 +199,11 @@ function evaluate(
   schema: JsonValue,
   instance: JsonValue,
   checkpoint: () => void,
+  maxPatternInput?: number,
 ): ValidationIssue[] {
   try {
     const validation = validationVocabularyEnabled(registry, schema);
-    return new Evaluator(registry, validation, checkpoint).run(
+    return new Evaluator(registry, validation, checkpoint, maxPatternInput).run(
       schema,
       instance,
     );
@@ -166,8 +240,17 @@ export const jsonSchemaValidator: Validator<JsonValue> =
         parsed.data,
         context.checkpoint,
       );
+      const warnings: ValidationIssue[] = errors.length
+        ? []
+        : unsafePatterns(parsed.data).map((found) => ({
+            code: "json-schema.unsafe-pattern",
+            severity: "warning",
+            message: `Pattern /${found.pattern}/ may backtrack catastrophically: ${found.reason}`,
+            path: found.path,
+            standardReference: { id: STANDARD_ID, section: "Validation 6.3.3" },
+          }));
       const issues = cap(
-        [...parsed.issues, ...errors],
+        [...parsed.issues, ...errors, ...warnings],
         context.options.maxIssues,
       );
       return errors.length ? { issues } : { issues, data: parsed.data };
@@ -218,12 +301,42 @@ export function createInstanceValidator(
     if (error instanceof SchemaError) throw new TypeError(error.message);
     throw error;
   }
-  for (const reference of registry.references.get(root) ?? []) {
-    if (registry.lookup(reference) === undefined)
-      throw new TypeError(
-        `Cannot resolve reference ${reference} (remote schemas are never fetched)`,
+  // Every $ref / $dynamicRef reachable from the root, through the
+  // documents of options.schemas it references, must resolve.
+  const pending: JsonValue[] = [root];
+  const checked = new Set<JsonValue>();
+  while (pending.length) {
+    const document = pending.pop() as JsonValue;
+    if (checked.has(document)) continue;
+    checked.add(document);
+    for (const reference of registry.references.get(document) ?? []) {
+      if (registry.lookup(reference) === undefined)
+        throw new TypeError(
+          `Cannot resolve reference ${reference} (remote schemas are never fetched)`,
+        );
+      const hash = reference.indexOf("#");
+      const target = registry.documentOf.get(
+        hash === -1 ? reference : reference.slice(0, hash),
       );
+      if (target !== undefined) pending.push(target);
+    }
   }
+
+  if (!options.allowUnsafePatterns) {
+    const documents: [string, JsonValue][] = [
+      ["schema", root],
+      ...Object.entries(options.schemas ?? {}),
+    ];
+    for (const [name, document] of documents) {
+      const [found] = unsafePatterns(document);
+      if (found)
+        throw new TypeError(
+          `json-schema.unsafe-pattern: /${found.pattern}/ at ${name}#${found.path} may backtrack catastrophically (${found.reason}); set allowUnsafePatterns to accept it`,
+        );
+    }
+  }
+  const maxPatternInput =
+    options.maxPatternInputLength ?? DEFAULT_MAX_PATTERN_INPUT_LENGTH;
 
   return createValidator<JsonValue>({
     id: "json-schema-instance",
@@ -237,7 +350,13 @@ export function createInstanceValidator(
         parsed.issues.some((i) => i.severity === "error")
       )
         return { issues: parsed.issues };
-      const errors = evaluate(registry, root, parsed.data, context.checkpoint);
+      const errors = evaluate(
+        registry,
+        root,
+        parsed.data,
+        context.checkpoint,
+        maxPatternInput,
+      );
       const issues = cap(
         [...parsed.issues, ...errors],
         context.options.maxIssues,
