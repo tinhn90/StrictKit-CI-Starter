@@ -20,6 +20,9 @@ importers:
       '@strictkit/validator-json':
         specifier: workspace:*
         version: link:packages/validator-json
+      '@strictkit/validator-json-schema':
+        specifier: workspace:*
+        version: link:packages/validator-json-schema
       '@strictkit/validator-toml':
         specifier: workspace:*
         version: link:packages/validator-toml
@@ -67,6 +70,18 @@ importers:
       '@strictkit/core':
         specifier: workspace:*
         version: link:../core
+
+  packages/validator-json-schema:
+    dependencies:
+      '@strictkit/core':
+        specifier: workspace:*
+        version: link:../core
+      '@strictkit/validator-json':
+        specifier: workspace:*
+        version: link:../validator-json
+      '@strictkit/validator-uri':
+        specifier: workspace:*
+        version: link:../validator-uri
 
   packages/validator-toml:
     dependencies:

@@ -14,7 +14,8 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "../../conformance/json/**",
-        "../../conformance/yaml/**"
+        "../../conformance/yaml/**",
+        "../../conformance/json-schema/**"
       ],
       "outputs": []
     },

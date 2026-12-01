@@ -1,0 +1,495 @@
+{
+  "suite": "strictkit-json-schema",
+  "source": "project-owned",
+  "standard": "json-schema-2020-12",
+  "validator": "json-schema, json-schema-instance",
+  "description": "Project-owned JSON Schema 2020-12 cases. kind=schema validates input as a schema document; kind=instance validates input against the inline schema. errors lists the exact issue codes expected, in order; omitted means none.",
+  "cases": [
+    {
+      "id": "schema/valid-object",
+      "kind": "schema",
+      "input": "{\"type\": \"object\", \"required\": [\"a\"]}",
+      "section": "core",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "schema/valid-boolean",
+      "kind": "schema",
+      "input": "true",
+      "section": "core",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "schema/valid-empty",
+      "kind": "schema",
+      "input": "{}",
+      "section": "core",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "schema/valid-dynamic",
+      "kind": "schema",
+      "input": "{\"$id\": \"https://example.com/t\", \"$dynamicAnchor\": \"n\", \"items\": {\"$dynamicRef\": \"#n\"}}",
+      "section": "core",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "schema/unknown-keyword",
+      "kind": "schema",
+      "input": "{\"x-custom\": {\"type\": 12}}",
+      "section": "core",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "schema/invalid-type-name",
+      "kind": "schema",
+      "input": "{\"type\": \"objekt\"}",
+      "section": "core",
+      "expect": {
+        "valid": false,
+        "errors": ["json-schema.any-of"]
+      }
+    },
+    {
+      "id": "schema/invalid-required",
+      "kind": "schema",
+      "input": "{\"required\": \"a\"}",
+      "section": "core",
+      "expect": {
+        "valid": false,
+        "errors": ["json-schema.type"]
+      }
+    },
+    {
+      "id": "schema/invalid-min-length",
+      "kind": "schema",
+      "input": "{\"minLength\": -1}",
+      "section": "core",
+      "expect": {
+        "valid": false,
+        "errors": ["json-schema.minimum"]
+      }
+    },
+    {
+      "id": "schema/invalid-nested",
+      "kind": "schema",
+      "input": "{\"properties\": {\"a\": {\"type\": 1}}}",
+      "section": "core",
+      "expect": {
+        "valid": false,
+        "errors": ["json-schema.any-of"]
+      }
+    },
+    {
+      "id": "schema/invalid-number",
+      "kind": "schema",
+      "input": "{\"maximum\": \"10\"}",
+      "section": "core",
+      "expect": {
+        "valid": false,
+        "errors": ["json-schema.type"]
+      }
+    },
+    {
+      "id": "schema/not-schema-value",
+      "kind": "schema",
+      "input": "\"string\"",
+      "section": "core",
+      "expect": {
+        "valid": false,
+        "errors": ["json-schema.type"]
+      }
+    },
+    {
+      "id": "schema/duplicate-key",
+      "kind": "schema",
+      "input": "{\"type\": \"string\", \"type\": \"number\"}",
+      "section": "rfc8259",
+      "expect": {
+        "valid": false,
+        "errors": ["json.duplicate-key"]
+      }
+    },
+    {
+      "id": "schema/invalid-json",
+      "kind": "schema",
+      "input": "{\"type\": }",
+      "section": "rfc8259",
+      "expect": {
+        "valid": false,
+        "errors": ["json.unexpected-character"]
+      }
+    },
+    {
+      "id": "instance/required-ok",
+      "kind": "instance",
+      "schema": {
+        "type": "object",
+        "required": ["a"]
+      },
+      "input": "{\"a\": 1}",
+      "section": "validation",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "instance/required-missing",
+      "kind": "instance",
+      "schema": {
+        "type": "object",
+        "required": ["a"]
+      },
+      "input": "{}",
+      "section": "validation",
+      "expect": {
+        "valid": false,
+        "errors": ["json-schema.required"]
+      }
+    },
+    {
+      "id": "instance/nested-type",
+      "kind": "instance",
+      "schema": {
+        "properties": {
+          "a": {
+            "type": "integer"
+          }
+        }
+      },
+      "input": "{\"a\": \"x\"}",
+      "section": "validation",
+      "expect": {
+        "valid": false,
+        "errors": ["json-schema.type"]
+      }
+    },
+    {
+      "id": "instance/integer-float",
+      "kind": "instance",
+      "schema": {
+        "type": "integer"
+      },
+      "input": "1.0",
+      "section": "validation",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "instance/multiple-of-decimal",
+      "kind": "instance",
+      "schema": {
+        "multipleOf": 0.01
+      },
+      "input": "19.99",
+      "section": "validation",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "instance/string-length-codepoints",
+      "kind": "instance",
+      "schema": {
+        "maxLength": 2
+      },
+      "input": "\"\\ud83d\\ude00\\ud83d\\ude00\"",
+      "section": "validation",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "instance/pattern-unicode",
+      "kind": "instance",
+      "schema": {
+        "pattern": "^\\p{L}+$"
+      },
+      "input": "\"élan\"",
+      "section": "validation",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "instance/enum-deep",
+      "kind": "instance",
+      "schema": {
+        "enum": [
+          {
+            "a": [
+              1,
+              {
+                "b": 2
+              }
+            ]
+          }
+        ]
+      },
+      "input": "{\"a\": [1, {\"b\": 2.0}]}",
+      "section": "validation",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "instance/unique-items",
+      "kind": "instance",
+      "schema": {
+        "uniqueItems": true
+      },
+      "input": "[{\"a\": 1, \"b\": 2}, {\"b\": 2, \"a\": 1}]",
+      "section": "validation",
+      "expect": {
+        "valid": false,
+        "errors": ["json-schema.unique-items"]
+      }
+    },
+    {
+      "id": "instance/one-of-both",
+      "kind": "instance",
+      "schema": {
+        "oneOf": [
+          {
+            "type": "number"
+          },
+          {
+            "minimum": 0
+          }
+        ]
+      },
+      "input": "5",
+      "section": "validation",
+      "expect": {
+        "valid": false,
+        "errors": ["json-schema.one-of"]
+      }
+    },
+    {
+      "id": "instance/any-of-none",
+      "kind": "instance",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "boolean"
+          }
+        ]
+      },
+      "input": "5",
+      "section": "validation",
+      "expect": {
+        "valid": false,
+        "errors": ["json-schema.any-of"]
+      }
+    },
+    {
+      "id": "instance/not",
+      "kind": "instance",
+      "schema": {
+        "not": {
+          "type": "null"
+        }
+      },
+      "input": "null",
+      "section": "validation",
+      "expect": {
+        "valid": false,
+        "errors": ["json-schema.not"]
+      }
+    },
+    {
+      "id": "instance/if-then",
+      "kind": "instance",
+      "schema": {
+        "if": {
+          "type": "string"
+        },
+        "then": {
+          "minLength": 2
+        },
+        "else": {
+          "type": "number"
+        }
+      },
+      "input": "\"a\"",
+      "section": "validation",
+      "expect": {
+        "valid": false,
+        "errors": ["json-schema.min-length"]
+      }
+    },
+    {
+      "id": "instance/contains-max",
+      "kind": "instance",
+      "schema": {
+        "contains": {
+          "type": "string"
+        },
+        "maxContains": 1
+      },
+      "input": "[\"a\", \"b\", 1]",
+      "section": "validation",
+      "expect": {
+        "valid": false,
+        "errors": ["json-schema.max-contains"]
+      }
+    },
+    {
+      "id": "instance/prefix-items",
+      "kind": "instance",
+      "schema": {
+        "prefixItems": [
+          {
+            "type": "string"
+          }
+        ],
+        "items": false
+      },
+      "input": "[\"a\", 1]",
+      "section": "validation",
+      "expect": {
+        "valid": false,
+        "errors": ["json-schema.false-schema"]
+      }
+    },
+    {
+      "id": "instance/unevaluated-items",
+      "kind": "instance",
+      "schema": {
+        "prefixItems": [true],
+        "unevaluatedItems": false
+      },
+      "input": "[1, 2]",
+      "section": "validation",
+      "expect": {
+        "valid": false,
+        "errors": ["json-schema.unevaluated-items"]
+      }
+    },
+    {
+      "id": "instance/dependent-required",
+      "kind": "instance",
+      "schema": {
+        "dependentRequired": {
+          "a": ["b"]
+        }
+      },
+      "input": "{\"a\": 1}",
+      "section": "validation",
+      "expect": {
+        "valid": false,
+        "errors": ["json-schema.dependent-required"]
+      }
+    },
+    {
+      "id": "instance/property-names",
+      "kind": "instance",
+      "schema": {
+        "propertyNames": {
+          "maxLength": 1
+        }
+      },
+      "input": "{\"ab\": 1}",
+      "section": "validation",
+      "expect": {
+        "valid": false,
+        "errors": ["json-schema.max-length"]
+      }
+    },
+    {
+      "id": "instance/format-annotation",
+      "kind": "instance",
+      "schema": {
+        "format": "ipv4"
+      },
+      "input": "\"999.1.1.1\"",
+      "section": "validation",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "instance/false-schema",
+      "kind": "instance",
+      "schema": false,
+      "input": "{}",
+      "section": "validation",
+      "expect": {
+        "valid": false,
+        "errors": ["json-schema.false-schema"]
+      }
+    },
+    {
+      "id": "instance/duplicate-key",
+      "kind": "instance",
+      "schema": true,
+      "input": "{\"a\": 1, \"a\": 2}",
+      "section": "rfc8259",
+      "expect": {
+        "valid": false,
+        "errors": ["json.duplicate-key"]
+      }
+    },
+    {
+      "id": "instance/ref-cycle",
+      "kind": "instance",
+      "schema": {
+        "$defs": {
+          "a": {
+            "$ref": "#/$defs/a"
+          }
+        },
+        "$ref": "#/$defs/a"
+      },
+      "input": "1",
+      "section": "validation",
+      "expect": {
+        "valid": false,
+        "errors": ["json-schema.evaluation-limit"]
+      }
+    },
+    {
+      "id": "instance/deep-instance",
+      "kind": "instance",
+      "schema": {
+        "items": {
+          "$ref": "#"
+        }
+      },
+      "input": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+      "section": "rfc8259",
+      "expect": {
+        "valid": false,
+        "errors": ["json.max-depth-exceeded"]
+      }
+    },
+    {
+      "id": "instance/too-large",
+      "kind": "instance",
+      "schema": true,
+      "input": "\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"",
+      "section": "validation",
+      "expect": {
+        "valid": false,
+        "errors": ["core.input-too-large"]
+      },
+      "options": {
+        "maxInputSize": 32
+      }
+    }
+  ]
+}
