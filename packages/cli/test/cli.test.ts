@@ -1,4 +1,4 @@
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -509,4 +509,83 @@ describe("CI performance behavior", () => {
       expect(actual.stderr).toBe(expected.stderr);
     }
   });
+});
+
+describe("broken pipe on stdout", () => {
+  let tmp = "";
+
+  beforeEach(async () => {
+    tmp = await fs.mkdtemp(path.join(os.tmpdir(), "strictkit-epipe-"));
+    await fs.writeFile(path.join(tmp, "ok.json"), "{}");
+  });
+
+  afterEach(async () => {
+    await fs.rm(tmp, { recursive: true, force: true });
+  });
+
+  it("ignores a synchronous EPIPE from stdout.write and keeps the exit code", async () => {
+    const error = Object.assign(new Error("write EPIPE"), { code: "EPIPE" });
+    let writes = 0;
+    const result = await runCli(["validate", "ok.json"], {
+      cwd: tmp,
+      stdout: {
+        write() {
+          writes += 1;
+          throw error;
+        },
+      },
+      stderr: { write: () => undefined },
+    });
+    expect(writes).toBeGreaterThan(0);
+    expect(result).toBe(0);
+  });
+
+  it("the bundled bin ignores EPIPE on stdout and keeps its exit code", async () => {
+    const bin = fileURLToPath(new URL("../bin/strictkit.js", import.meta.url));
+    const child = spawn(process.execPath, [bin, "validate", "ok.json"], {
+      cwd: tmp,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    const stderrChunks: Buffer[] = [];
+    child.stderr.on("data", (chunk: Buffer) => stderrChunks.push(chunk));
+    child.stdout.destroy();
+    const status = await new Promise<number | null>((resolve, reject) => {
+      child.on("error", reject);
+      child.on("close", (code) => resolve(code));
+    });
+    expect(Buffer.concat(stderrChunks).toString()).not.toMatch(/EPIPE/);
+    expect(status).toBe(0);
+  });
+});
+
+describe("packed tarball includes the bin bundle", () => {
+  it("pnpm pack ships dist/strictkit.bundle.js even when the bundle was missing", async () => {
+    const pkg = fileURLToPath(new URL("..", import.meta.url));
+    const bundle = path.join(pkg, "dist", "strictkit.bundle.js");
+    await fs.rm(bundle, { force: true });
+    const dest = await fs.mkdtemp(path.join(os.tmpdir(), "strictkit-pack-"));
+    try {
+      const packed = spawnSync("pnpm", ["pack", "--pack-destination", dest], {
+        cwd: pkg,
+        encoding: "utf8",
+      });
+      expect(packed.status, packed.stderr).toBe(0);
+      const tarball = (await fs.readdir(dest)).find((name) =>
+        name.endsWith(".tgz"),
+      );
+      expect(tarball).toBeDefined();
+      const listing = spawnSync("tar", ["-tzf", path.join(dest, tarball!)], {
+        encoding: "utf8",
+      });
+      expect(listing.status).toBe(0);
+      const files = listing.stdout.split("\n");
+      expect(files).toContain("package/bin/strictkit.js");
+      expect(files).toContain("package/dist/strictkit.bundle.js");
+    } finally {
+      await fs.rm(dest, { recursive: true, force: true });
+      if (!(await fs.stat(bundle).catch(() => undefined))) {
+        spawnSync("pnpm", ["run", "build"], { cwd: pkg, encoding: "utf8" });
+      }
+    }
+  }, 60_000);
 });

@@ -141,12 +141,18 @@ describe("createValidator", () => {
   });
 
   it("enforces timeoutMs at checkpoints", async () => {
+    let checked = false;
     const validator = mock((_options, checkpoint) => {
-      const end = performance.now() + 20;
-      while (performance.now() < end) checkpoint();
+      checked = true;
+      checkpoint();
     });
-    const result = await validator.validate("ok", { timeoutMs: 5 });
+    // timeoutMs 0 sets the deadline to the start timestamp, so the first
+    // checkpoint (before check) must fire even if the clock does not advance.
+    const result = await validator.validate("ok", { timeoutMs: 0 });
+    expect(checked).toBe(false);
+    expect(result.valid).toBe(false);
     expect(result.errors.map((issue) => issue.code)).toEqual(["core.timeout"]);
+    expect(result.errors[0]?.message).toMatch(/timeoutMs \(0\)/);
   });
 
   it("throws for programmer errors: bad input type or option values", async () => {
