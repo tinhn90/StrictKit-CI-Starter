@@ -1,4 +1,4 @@
-import fs from "node:fs/promises";
+import fs from "node:fs";
 import path from "node:path";
 
 /** True when the pattern uses `*`, `?`, or `**`. */
@@ -23,12 +23,12 @@ export async function expandPattern(
   if (!isGlob(posix)) {
     const abs = path.resolve(cwd, pattern);
     try {
-      const stat = await fs.stat(abs);
+      const stat = fs.statSync(abs);
       if (stat.isFile()) {
         return { files: [relativePosix(cwd, abs)] };
       }
       if (stat.isDirectory()) {
-        const files = await matchGlob(
+        const files = matchGlob(
           cwd,
           `${relativePosix(cwd, abs) || "."}/**/*.json`,
         );
@@ -46,7 +46,7 @@ export async function expandPattern(
     return { files: [], error: `Not a file or directory: ${pattern}` };
   }
 
-  const files = await matchGlob(cwd, posix);
+  const files = matchGlob(cwd, posix);
   if (files.length === 0) {
     return { files: [], error: `No files matched: ${pattern}` };
   }
@@ -61,16 +61,16 @@ function relativePosix(cwd: string, abs: string): string {
   return rel;
 }
 
-async function matchGlob(cwd: string, pattern: string): Promise<string[]> {
+function matchGlob(cwd: string, pattern: string): string[] {
   const absolute = path.isAbsolute(pattern);
   const regex = globToRegExp(pattern);
   const prefix = literalPrefix(pattern);
   const start = prefix ? path.resolve(cwd, prefix) : cwd;
   const includeDot = allowsDotEntries(pattern);
   const files: string[] = [];
-  for await (const abs of walkFiles(start, includeDot)) {
-    const candidate = absolute ? toPosix(abs) : relativePosix(cwd, abs);
-    if (regex.test(candidate)) files.push(relativePosix(cwd, abs));
+  for (const abs of walkFiles(start, includeDot)) {
+    const rel = relativePosix(cwd, abs);
+    if (regex.test(absolute ? toPosix(abs) : rel)) files.push(rel);
   }
   files.sort();
   return files;
@@ -102,14 +102,13 @@ function literalPrefix(pattern: string): string {
  * Walk files under `dir`. File symlinks are included (via stat). Directory
  * symlinks are not followed, so a link back to a parent cannot loop.
  * Names starting with `.` are skipped unless the pattern asked for them.
+ * Synchronous: a CLI walk has nothing to overlap with, and sync fs calls
+ * avoid a threadpool round trip per directory and per symlink.
  */
-async function* walkFiles(
-  dir: string,
-  includeDot: boolean,
-): AsyncGenerator<string> {
+function* walkFiles(dir: string, includeDot: boolean): Generator<string> {
   let entries;
   try {
-    entries = await fs.readdir(dir, { withFileTypes: true });
+    entries = fs.readdirSync(dir, { withFileTypes: true });
   } catch {
     return;
   }
@@ -119,7 +118,7 @@ async function* walkFiles(
     if (entry.isSymbolicLink()) {
       let target;
       try {
-        target = await fs.stat(full);
+        target = fs.statSync(full);
       } catch {
         continue;
       }

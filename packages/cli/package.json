@@ -27,7 +27,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && esbuild dist/bin.js --bundle --platform=node --format=esm --target=node20 --outfile=dist/strictkit.bundle.js --log-level=warning",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
     "test": "vitest run",
@@ -35,5 +35,8 @@
   },
   "dependencies": {
     "@strictkit/validator-json": "workspace:*"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }
