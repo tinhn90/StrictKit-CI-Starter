@@ -23,6 +23,9 @@ importers:
       '@strictkit/validator-toml':
         specifier: workspace:*
         version: link:packages/validator-toml
+      '@strictkit/validator-uri':
+        specifier: workspace:*
+        version: link:packages/validator-uri
       '@types/node':
         specifier: ^20.0.0
         version: 20.19.43
@@ -70,6 +73,12 @@ importers:
       smol-toml:
         specifier: 1.9.1
         version: 1.9.1
+
+  packages/validator-uri:
+    dependencies:
+      '@strictkit/core':
+        specifier: workspace:*
+        version: link:../core
 
 packages:
 
