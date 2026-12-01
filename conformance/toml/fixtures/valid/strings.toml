@@ -1,0 +1,7 @@
+a = "tab\tquote\" \u00E9 \U0001F600"
+b = 'C:\path'
+c = """
+line \
+  joined"""
+d = '''raw
+'''
