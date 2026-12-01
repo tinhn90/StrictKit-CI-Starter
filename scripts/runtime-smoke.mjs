@@ -3,6 +3,7 @@ const PACKAGES = [
   "@strictkit/validator-json",
   "@strictkit/validator-uri",
   "@strictkit/validator-toml",
+  "@strictkit/validator-yaml",
   "@strictkit/validator-json-schema",
 ];
 
