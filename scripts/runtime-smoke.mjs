@@ -1,4 +1,8 @@
-const PACKAGES = ["@strictkit/core", "@strictkit/validator-json"];
+const PACKAGES = [
+  "@strictkit/core",
+  "@strictkit/validator-json",
+  "@strictkit/validator-xml",
+];
 
 function getRuntimeArg() {
   if (typeof Deno !== "undefined") {
