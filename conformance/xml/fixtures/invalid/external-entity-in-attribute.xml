@@ -1,0 +1,2 @@
+<!DOCTYPE a [<!ENTITY ext SYSTEM "http://example.invalid/x">]>
+<a b="&ext;"/>

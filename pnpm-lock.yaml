@@ -29,6 +29,9 @@ importers:
       '@strictkit/validator-uri':
         specifier: workspace:*
         version: link:packages/validator-uri
+      '@strictkit/validator-xml':
+        specifier: workspace:*
+        version: link:packages/validator-xml
       '@strictkit/validator-yaml':
         specifier: workspace:*
         version: link:packages/validator-yaml
@@ -93,6 +96,12 @@ importers:
         version: 1.9.1
 
   packages/validator-uri:
+    dependencies:
+      '@strictkit/core':
+        specifier: workspace:*
+        version: link:../core
+
+  packages/validator-xml:
     dependencies:
       '@strictkit/core':
         specifier: workspace:*

@@ -1,0 +1,5 @@
+<!DOCTYPE a [
+  <!ENTITY % decls "<!ENTITY e 'expanded'>">
+  %decls;
+]>
+<a>&e;</a>

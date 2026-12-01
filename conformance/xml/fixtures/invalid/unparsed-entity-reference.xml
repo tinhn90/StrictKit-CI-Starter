@@ -1,0 +1,2 @@
+<!DOCTYPE a [<!ENTITY img SYSTEM "x.png" NDATA png><!NOTATION png SYSTEM "png">]>
+<a>&img;</a>

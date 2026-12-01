@@ -11,3 +11,4 @@ conformance/toml/vendor/toml-test/tests
 conformance/yaml/vendor/yaml-test-suite/tests
 conformance/json-schema/vendor/JSON-Schema-Test-Suite/tests
 conformance/json-schema/vendor/JSON-Schema-Test-Suite/remotes
+conformance/xml/vendor/xmlts/xmlconf

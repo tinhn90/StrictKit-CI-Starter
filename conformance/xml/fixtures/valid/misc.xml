@@ -1,0 +1,5 @@
+<?xml-stylesheet href="s.xsl" type="text/xsl"?>
+<!-- leading comment -->
+<a/>
+<!-- trailing comment -->
+<?trailing pi?>

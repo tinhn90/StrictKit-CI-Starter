@@ -1,0 +1,2 @@
+<!DOCTYPE a SYSTEM "http://example.invalid/never-fetched.dtd">
+<a>&undeclared;</a>

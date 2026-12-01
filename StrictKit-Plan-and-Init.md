@@ -996,6 +996,121 @@ Review round 1 (PR #5): equal collection keys are rejected as
 aliases; alias errors carry a location; distinct keys that collide in
 `data` warn `yaml.key-collision`; turbo watches `conformance/yaml/**`.
 
+## 17. Validator: XML (XML 1.0 Fifth Edition, well-formedness)
+
+**Standard:** Extensible Markup Language (XML) 1.0 (Fifth Edition), W3C
+Recommendation 26 November 2008. Registry entry `xml-1.0-5e`.
+
+**Package:** `@strictkit/validator-xml`. Parser strategy (section 2): a
+project-owned, non-validating well-formedness checker. The candidate
+adapter, saxes, mismatched 383 of the 1259 selected W3C suite tests
+because it does not parse the internal DTD subset (entity declarations,
+attribute-list declarations, parameter entities), so it cannot enforce
+the entity well-formedness constraints. Section 8 also requires that
+external entities and external DTD subsets are never loaded, which a
+project-owned checker guarantees by construction.
+
+### 17.1 Scope
+
+In scope (a non-validating processor, §5.1):
+
+- Every production of §2 to §4: XML and text declarations, prolog,
+  comments, processing instructions (target `xml` reserved), CDATA
+  sections, elements and attributes, character and entity references,
+  and the full syntax of the internal DTD subset (element, attribute
+  list, entity and notation declarations, parameter-entity references
+  between declarations).
+- Every well-formedness constraint (WFC): Element Type Match, Unique
+  Att Spec, No External Entity References, No `<` in Attribute Values,
+  Legal Character, Entity Declared, Parsed Entity, No Recursion, PEs in
+  Internal Subset.
+- Internal general entities are expanded and their replacement text
+  must itself be well-formed content; internal parameter entities
+  referenced between declarations are expanded and parsed.
+- Attribute values are normalized (§3.3.3) and defaults declared in
+  the internal subset are applied.
+- Resource limits: `maxDepth` bounds element nesting
+  (`xml.max-depth-exceeded`); entity expansion is capped
+  (`xml.entity-expansion-limit`) against "billion laughs" input.
+- `Uint8Array` input: UTF-8 (default), UTF-16 with a byte order mark,
+  and other encodings named by the encoding declaration when the
+  runtime's `TextDecoder` supports them; undecodable input is
+  `xml.invalid-encoding`.
+
+Out of scope: validity (DTD content models, ID/IDREF), external
+entities and external DTD subsets (never fetched; per §4.4.3 and §5.1
+undeclared entities are then not an error unless `standalone="yes"`),
+conditional sections (external subset only), XML 1.1, Namespaces in
+XML, and canonical output.
+
+Processing stops at the first fatal error (§1.2: a processor must not
+continue normal processing after one), so there is at most one error.
+`strict` has no effect. `data` is the document tree:
+`{ version, encoding?, standalone?, doctype?, root }` where an element
+is `{ name, attributes, children }` and a child is an element or a
+text string (CDATA sections merged into text, comments and processing
+instructions dropped).
+
+### 17.2 Test list (written before the implementation)
+
+PASS:
+
+1. `<a/>` is valid, `data.root.name` is `a`
+2. `<?xml version="1.0"?><!DOCTYPE a [<!ENTITY e "x&#38;#38;y">]><a>&e;</a>`
+   gives root text `x&y` (the character reference is expanded at
+   declaration, so the replacement text is `x&#38;y`; see §4.6. The
+   first draft used `x&#38;y`, whose replacement text `x&y` is not
+   well-formed content.)
+3. `<!ATTLIST a b CDATA "d" c NMTOKEN #IMPLIED>` with `<a c=" t ">`
+   gives attributes `{ c: "t", b: "d" }`
+4. CDATA, comments and processing instructions; `<![CDATA[<x>]]>` is
+   text `<x>`
+5. UTF-16 bytes with a byte order mark are valid
+6. `<!ENTITY e "<b/>">` and `<a>&e;</a>` gives a `b` child
+7. `&#x10000;` is the character U+10000
+
+FAIL:
+
+8. `<a></b>` is `xml.mismatched-tag` at line 1 column 4
+9. `<a>` is `xml.unclosed-element`
+10. `<a b="1" b="2"/>` is `xml.duplicate-attribute`
+11. `<a>&x;</a>` is `xml.undefined-entity`
+12. `<!ENTITY e "&#60;">` and `<a b="&e;"/>` is `xml.lt-in-attribute`
+13. `<!ENTITY e "&e;">` and `<a>&e;</a>` is `xml.recursive-entity`
+14. a billion-laughs document is `xml.entity-expansion-limit`
+15. `<a>]]></a>` is `xml.cdata-end-in-text`; `<a/>x` is
+    `xml.content-after-root`; an empty document is `xml.missing-root`
+16. U+0001 in content is `xml.invalid-character`; `&#0;` is
+    `xml.invalid-character-reference`
+17. nesting deeper than `maxDepth` is `xml.max-depth-exceeded`
+18. `<?xml version="2.0"?><a/>` is `xml.invalid-xml-declaration`;
+    `<a/><?xml version="1.0"?>` is `xml.reserved-pi-target`
+19. invalid UTF-8 bytes are `xml.invalid-encoding`
+
+Conformance evidence (`pnpm test:conformance`):
+
+- `conformance/xml/manifest.json`: project-owned fixtures (valid,
+  invalid, edge, adversarial) with exact expected codes.
+- `conformance/xml/vendor/xmlts`: the W3C XML Conformance Test Suite
+  (xmlts20130923), only the tests that apply to a non-validating XML
+  1.0 Fifth Edition processor without external entities (no
+  `RECOMMENDATION` other than XML1.0, `ENTITIES="none"`, no `error`
+  type, edition 5 when listed): 1259 tests. `not-wf` tests must be
+  rejected; `valid` and `invalid` tests (well-formed by definition)
+  must be accepted. Recorded deviations live in `deviations.json`.
+
+Result (green): 24/24 unit tests, 35/35 project fixtures, and 1259/1259
+W3C tests (not-wf=863 rejected, valid=269 and invalid=127 accepted)
+with no deviations. Two fixes came from the suite: character
+references may have any number of leading zeros, and a UTF-16 byte
+order mark must not contradict the encoding declaration.
+
+Review round 1 (PR #7): entity nesting is capped at 64 levels, maxDepth
+is clamped to 1000, and a call-stack overflow becomes
+`xml.max-depth-exceeded` instead of a thrown RangeError. The W3C
+selection now also takes the 383 `XML1.0-errata4e` (EDITION 5) tests:
+1642/1642 (not-wf=924, valid=579, invalid=139), no deviations.
+
 ## 18. Validator: JSON Schema (Draft 2020-12)
 
 **Branch note:** stacked on the URI branch (section 14) because `$id`
