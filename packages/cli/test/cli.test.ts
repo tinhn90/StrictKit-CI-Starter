@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runCli } from "../src/cli.js";
 import { formatIssues } from "../src/format.js";
 import { expandPattern } from "../src/glob.js";
@@ -451,6 +451,31 @@ describe("CI performance behavior", () => {
     );
     expect(output).toContain("FAIL  d3/f7.json\n");
     expect(chunks.length).toBeLessThanOrEqual(5);
+  });
+
+  it("sizes the output buffer in linear work, not by rescanning pending each file", async () => {
+    const spy = vi.spyOn(Buffer, "byteLength");
+    const chunks: string[] = [];
+    try {
+      const code = await runCli(["validate", "**/*.json"], {
+        cwd: tmp,
+        stdout: { write: (chunk: string) => chunks.push(chunk) },
+        stderr: { write: () => undefined },
+      });
+      expect(code).toBe(1);
+    } finally {
+      const inspected = spy.mock.results
+        .filter((result) => result.type === "return")
+        .reduce((sum, result) => sum + (result.value as number), 0);
+      spy.mockRestore();
+      const outputBytes = Buffer.byteLength(chunks.join(""));
+      // 500 files, well under OUTPUT_CHUNK_BYTES, so one flush. One scan per
+      // appended chunk is ~outputBytes; rescanning the whole pending string
+      // after every file is ~n/2 times that.
+      expect(outputBytes).toBeGreaterThan(1000);
+      expect(chunks.length).toBeLessThanOrEqual(2);
+      expect(inspected).toBeLessThanOrEqual(outputBytes * 2);
+    }
   });
 
   it("writes all stdout before IO errors on stderr, in file order", async () => {
