@@ -729,6 +729,186 @@ errors.
 - `.github/workflows/ci.yml` (optional sample step in phase D)
 
 Do not add a parallel `examples/` tree or new conformance fixtures.
+## 14. Validator: URI (RFC 3986)
+
+**Order note:** the remaining MVP validators are delivered URI, TOML,
+XML, YAML, then JSON Schema. URI moves ahead of its Phase 5 slot because
+JSON Schema `$ref` / `$id` resolution needs RFC 3986 §5 reference
+resolution, and the URI package provides it. Each validator ships on its
+own branch and pull request, test-first.
+
+**Standard:** RFC 3986, Uniform Resource Identifier (URI): Generic
+Syntax (STD 66, January 2005). Registry entry `rfc3986`.
+
+**Package:** `@strictkit/validator-uri`, no runtime dependencies besides
+Core. A project-owned parser, because the WHATWG `URL` parser in
+JavaScript runtimes implements a different standard: it repairs input
+(trims spaces, percent-encodes, lowercases, accepts `\`), so it cannot
+report RFC 3986 grammar violations.
+
+### 14.1 Scope
+
+In scope:
+
+- `uriValidator` (id `uri`): input must match `URI` (§3), so a scheme
+  is required.
+- `uriReferenceValidator` (id `uri-reference`): input must match
+  `URI-reference` (§4.1), so relative references are accepted.
+- §2 characters: unreserved, reserved, percent-encoding (`%` HEXDIG
+  HEXDIG). Any other character, including space and non-ASCII, is an
+  error. Lowercase hex digits are valid but warned (§2.1).
+- §3.1 scheme, §3.2 authority (userinfo, host as IP-literal with
+  IPv6address or IPvFuture, IPv4address or reg-name, port), §3.3 path
+  forms, §3.4 query, §3.5 fragment. Uppercase scheme letters are valid
+  but warned (§3.1).
+- §4.2 the first segment of a relative-path reference must not contain
+  `:` (path-noscheme).
+- §5.2 reference resolution as the exported `resolveReference(base,
+  reference)`, and `parseUriReference(text)` for components.
+- `Uint8Array` input must be UTF-8.
+
+Out of scope (documented, not checked): §6 normalization and
+comparison (no repair or normalization), scheme-specific syntax (for
+example `http` port range or `mailto` syntax), IRIs (RFC 3987), IPv6 zone
+identifiers (RFC 6874), DNS checks on reg-name, and the §7 security
+considerations beyond input-size limits.
+
+`strict` has no effect: grammar violations are always errors and the
+two §2.1 / §3.1 findings are always warnings. Input is validated as
+is; a trailing newline makes it invalid.
+
+### 14.2 Issue codes
+
+Errors: `uri.invalid-encoding`, `uri.empty`, `uri.missing-scheme`,
+`uri.invalid-scheme`, `uri.invalid-character`,
+`uri.invalid-percent-encoding`, `uri.invalid-host`, `uri.invalid-port`,
+`uri.invalid-path`. Warnings: `uri.lowercase-percent-encoding`,
+`uri.uppercase-scheme`. Parsing stops at the first error.
+
+### 14.3 Test list (written before the implementation)
+
+PASS (`uri`):
+
+1. `https://example.com/a/b?x=1#frag`
+2. `urn:oasis:names:specification:docbook:dtd:xml:4.1.2` (path-rootless)
+3. `http://[2001:db8::7]:8080/` (IPv6 literal, port)
+4. `http://[v7.fe80::abcd]/` (IPvFuture)
+5. `file:///etc/hosts` (empty authority)
+6. `http://example.com:/` (empty port is allowed)
+7. `mailto:%7euser@example.com` is valid with warning
+   `uri.lowercase-percent-encoding`; `HTTP://x` with warning
+   `uri.uppercase-scheme`
+
+FAIL (`uri`):
+
+8. `//example.com/path` is `uri.missing-scheme` (valid for
+   `uri-reference`)
+9. `1http://x` is `uri.invalid-scheme`
+10. `http://exa mple.com` is `uri.invalid-character` at column 11
+11. `http://x/%zz` is `uri.invalid-percent-encoding`
+12. `http://[::1::2]/` and `http://[1:2:3:4:5:6:7:8:9]/` are
+    `uri.invalid-host`
+13. `http://x:80a/` is `uri.invalid-port`
+14. `1a:b` is `uri.invalid-path` for `uri-reference`: `1a` is not a
+    scheme, and path-noscheme forbids `:` in the first segment;
+    `./1a:b` is valid
+15. empty input is `uri.empty` for `uri` and valid for `uri-reference`;
+    `http://x\n` (trailing newline) is `uri.invalid-character`
+
+Resolution (`resolveReference`): every normal and abnormal example of
+RFC 3986 §5.4 with base `http://a/b/c/d;p?q`.
+
+Conformance evidence (`pnpm test:conformance`):
+
+- `conformance/uri/manifest.json`: project-owned cases (valid,
+  invalid, edge, adversarial) with inline `input`, exact expected codes,
+  and RFC sections.
+- `conformance/uri/vendor/rfc3986-examples.json`: the examples printed
+  in RFC 3986 (§1.1.2, §3, §5.4.1, §5.4.2), transcribed from the RFC
+  text. No separate official URI test suite exists; deviations are
+  recorded in the same file (none expected).
+## 15. Validator: TOML (TOML 1.0.0)
+
+**Order note:** the remaining MVP validators are delivered URI, TOML,
+XML, YAML, then JSON Schema, each on its own branch and pull request,
+test-first. URI is section 14 on its own branch.
+
+**Standard:** TOML v1.0.0 (January 2021). Registry entry `toml-1.0.0`.
+
+**Package:** `@strictkit/validator-toml`. Parser adapter (section 2):
+[`smol-toml`](https://github.com/squirrelchat/smol-toml) (BSD-3-Clause,
+no dependencies, ESM) does the parsing, including table redefinition
+rules, integer range, and local dates and times. `smol-toml` implements
+TOML **1.1.0**, which accepts syntax that 1.0.0 rejects, so the adapter
+adds a small project-owned lexical pass over the accepted text that
+rejects 1.1-only syntax and calendar-invalid dates. The pass tracks
+strings, comments, headers, arrays, and inline tables only; it is not a
+second parser.
+
+### 15.1 Scope
+
+In scope: the whole TOML 1.0.0 document grammar as gated by the vendored
+toml-test 1.0.0 file list, plus:
+
+- 1.1-only syntax is an error (`toml.unsupported-syntax`): newlines and
+  trailing commas in inline tables, `\x` and `\e` escapes, and times
+  without seconds.
+- Dates must exist in the calendar (`toml.invalid-date`), for example
+  `2023-02-29`.
+- `Uint8Array` input must be UTF-8.
+- `maxDepth` bounds inline array and table nesting
+  (`toml.max-depth-exceeded`).
+
+Out of scope: TOML 1.1.0 (a separate validator if needed), preserving
+the integer/float distinction of integral floats in `data` (`1.0`
+parses as the number `1`), sub-millisecond time precision in `data`,
+and schema or key-naming rules.
+
+`strict` has no effect: TOML 1.0.0 has no optional findings, so every
+issue is an error. Parsing stops at the first error.
+
+### 15.2 Issue codes
+
+`toml.invalid-encoding`, `toml.syntax-error` (any grammar or semantic
+error reported by the parser, with its line and column),
+`toml.unsupported-syntax`, `toml.invalid-date`,
+`toml.max-depth-exceeded`, plus Core codes.
+
+### 15.3 Test list (written before the implementation)
+
+PASS:
+
+1. `title = "x"` with a `[owner]` table and `dob = 1979-05-27T07:32:00-08:00`
+2. `[[products]]` array of tables, twice
+3. dotted keys `a.b.c = 1`
+4. `big = 9223372036854775807` (int64 max)
+5. `leap = 2024-02-29`
+6. `t = 07:32:00` (local time with seconds)
+
+FAIL:
+
+7. `a = 1` then `a = 2` is `toml.syntax-error` (duplicate key) at line 2
+8. `[t]` twice is `toml.syntax-error`
+9. `x = 9223372036854775808` is `toml.syntax-error` (int64 overflow)
+10. `t = { a = 1, }` is `toml.unsupported-syntax` (1.1 trailing comma)
+11. `t = {\n a = 1 }` is `toml.unsupported-syntax` (1.1 newline)
+12. `s = "\x41"` and `s = "\e"` are `toml.unsupported-syntax`
+13. `t = 07:32` is `toml.unsupported-syntax` (1.1 optional seconds)
+14. `d = 2023-02-29` is `toml.invalid-date`; `2023-02-29 = 1` stays
+    valid (a bare key, not a date)
+15. invalid UTF-8 bytes are `toml.invalid-encoding`; nesting deeper
+    than `maxDepth` is `toml.max-depth-exceeded`
+
+Conformance evidence (`pnpm test:conformance`):
+
+- `conformance/toml/manifest.json`: project-owned fixtures (valid,
+  invalid, edge, adversarial) with exact expected codes.
+- `conformance/toml/vendor/toml-test`: the official
+  [toml-test](https://github.com/toml-lang/toml-test) suite at tag
+  v2.2.0 (MIT), only the files listed in `files-toml-1.0.0`. Every
+  `valid/` file must be accepted and its data must match the expected
+  JSON; every `invalid/` file must be rejected. Recorded deviations live
+  in `deviations.json` with a reason each.
 ## 16. Validator: YAML (YAML 1.2.2)
 
 **Order note:** the remaining MVP validators are delivered URI, TOML,

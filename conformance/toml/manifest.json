@@ -1,0 +1,342 @@
+{
+  "suite": "strictkit-toml",
+  "source": "project-owned",
+  "standard": "toml-1.0.0",
+  "validator": "toml",
+  "description": "Project-owned TOML 1.0.0 fixtures: valid, invalid, edge-case, and adversarial. errors lists the exact issue codes expected, in order; omitted means none.",
+  "cases": [
+    {
+      "id": "valid/document",
+      "file": "fixtures/valid/document.toml",
+      "section": "Table",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "valid/array-of-tables",
+      "file": "fixtures/valid/array-of-tables.toml",
+      "section": "Array of Tables",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "valid/dotted-keys",
+      "file": "fixtures/valid/dotted-keys.toml",
+      "section": "Keys",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "valid/int64-max",
+      "file": "fixtures/valid/int64-max.toml",
+      "section": "Integer",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "valid/leap-day",
+      "file": "fixtures/valid/leap-day.toml",
+      "section": "Local Date",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "valid/local-time",
+      "file": "fixtures/valid/local-time.toml",
+      "section": "Local Time",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "valid/strings",
+      "file": "fixtures/valid/strings.toml",
+      "section": "String",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "valid/inline-table",
+      "file": "fixtures/valid/inline-table.toml",
+      "section": "Inline Table",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "valid/multiline-array",
+      "file": "fixtures/valid/multiline-array.toml",
+      "section": "Array",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "valid/empty",
+      "file": "fixtures/valid/empty.toml",
+      "section": "Spec",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "edge/date-like-key",
+      "file": "fixtures/edge/date-like-key.toml",
+      "section": "Keys",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "edge/hash-in-string",
+      "file": "fixtures/edge/hash-in-string.toml",
+      "section": "String",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "edge/comment-brace",
+      "file": "fixtures/edge/comment-brace.toml",
+      "section": "Comment",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "edge/array-of-inline",
+      "file": "fixtures/edge/array-of-inline.toml",
+      "section": "Array",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "edge/proto-key",
+      "file": "fixtures/edge/proto-key.toml",
+      "section": "Keys",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "edge/crlf",
+      "file": "fixtures/edge/crlf.toml",
+      "section": "Spec",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "invalid/duplicate-key",
+      "file": "fixtures/invalid/duplicate-key.toml",
+      "section": "Keys",
+      "expect": {
+        "valid": false,
+        "errors": ["toml.syntax-error"]
+      }
+    },
+    {
+      "id": "invalid/duplicate-table",
+      "file": "fixtures/invalid/duplicate-table.toml",
+      "section": "Table",
+      "expect": {
+        "valid": false,
+        "errors": ["toml.syntax-error"]
+      }
+    },
+    {
+      "id": "invalid/int64-overflow",
+      "file": "fixtures/invalid/int64-overflow.toml",
+      "section": "Integer",
+      "expect": {
+        "valid": false,
+        "errors": ["toml.syntax-error"]
+      }
+    },
+    {
+      "id": "invalid/inline-trailing-comma",
+      "file": "fixtures/invalid/inline-trailing-comma.toml",
+      "section": "Inline Table",
+      "expect": {
+        "valid": false,
+        "errors": ["toml.unsupported-syntax"]
+      }
+    },
+    {
+      "id": "invalid/inline-newline",
+      "file": "fixtures/invalid/inline-newline.toml",
+      "section": "Inline Table",
+      "expect": {
+        "valid": false,
+        "errors": ["toml.unsupported-syntax"]
+      }
+    },
+    {
+      "id": "invalid/escape-x",
+      "file": "fixtures/invalid/escape-x.toml",
+      "section": "String",
+      "expect": {
+        "valid": false,
+        "errors": ["toml.unsupported-syntax"]
+      }
+    },
+    {
+      "id": "invalid/escape-e",
+      "file": "fixtures/invalid/escape-e.toml",
+      "section": "String",
+      "expect": {
+        "valid": false,
+        "errors": ["toml.unsupported-syntax"]
+      }
+    },
+    {
+      "id": "invalid/escape-x-multiline",
+      "file": "fixtures/invalid/escape-x-multiline.toml",
+      "section": "String",
+      "expect": {
+        "valid": false,
+        "errors": ["toml.unsupported-syntax"]
+      }
+    },
+    {
+      "id": "invalid/time-no-seconds",
+      "file": "fixtures/invalid/time-no-seconds.toml",
+      "section": "Local Time",
+      "expect": {
+        "valid": false,
+        "errors": ["toml.unsupported-syntax"]
+      }
+    },
+    {
+      "id": "invalid/datetime-no-seconds",
+      "file": "fixtures/invalid/datetime-no-seconds.toml",
+      "section": "Offset Date-Time",
+      "expect": {
+        "valid": false,
+        "errors": ["toml.unsupported-syntax"]
+      }
+    },
+    {
+      "id": "invalid/feb-29-non-leap",
+      "file": "fixtures/invalid/feb-29-non-leap.toml",
+      "section": "Local Date",
+      "expect": {
+        "valid": false,
+        "errors": ["toml.invalid-date"]
+      }
+    },
+    {
+      "id": "invalid/apr-31",
+      "file": "fixtures/invalid/apr-31.toml",
+      "section": "Local Date-Time",
+      "expect": {
+        "valid": false,
+        "errors": ["toml.invalid-date"]
+      }
+    },
+    {
+      "id": "invalid/century-non-leap",
+      "file": "fixtures/invalid/century-non-leap.toml",
+      "section": "Local Date",
+      "expect": {
+        "valid": false,
+        "errors": ["toml.invalid-date"]
+      }
+    },
+    {
+      "id": "invalid/bad-utf8",
+      "file": "fixtures/invalid/bad-utf8.toml",
+      "section": "Spec",
+      "expect": {
+        "valid": false,
+        "errors": ["toml.invalid-encoding"]
+      }
+    },
+    {
+      "id": "invalid/unterminated-string",
+      "file": "fixtures/invalid/unterminated-string.toml",
+      "section": "String",
+      "expect": {
+        "valid": false,
+        "errors": ["toml.syntax-error"]
+      }
+    },
+    {
+      "id": "invalid/bare-value",
+      "file": "fixtures/invalid/bare-value.toml",
+      "section": "Key/Value Pair",
+      "expect": {
+        "valid": false,
+        "errors": ["toml.syntax-error"]
+      }
+    },
+    {
+      "id": "invalid/table-after-inline",
+      "file": "fixtures/invalid/table-after-inline.toml",
+      "section": "Inline Table",
+      "expect": {
+        "valid": false,
+        "errors": ["toml.syntax-error"]
+      }
+    },
+    {
+      "id": "adversarial/deep-arrays",
+      "file": "fixtures/adversarial/deep-arrays.toml",
+      "section": "Array",
+      "expect": {
+        "valid": false,
+        "errors": ["toml.max-depth-exceeded"]
+      }
+    },
+    {
+      "id": "adversarial/deep-arrays-ok",
+      "file": "fixtures/adversarial/deep-arrays-ok.toml",
+      "section": "Array",
+      "expect": {
+        "valid": true
+      },
+      "options": {
+        "maxDepth": 10
+      }
+    },
+    {
+      "id": "adversarial/deep-arrays-over",
+      "file": "fixtures/adversarial/deep-arrays-over.toml",
+      "section": "Array",
+      "expect": {
+        "valid": false,
+        "errors": ["toml.max-depth-exceeded"]
+      },
+      "options": {
+        "maxDepth": 10
+      }
+    },
+    {
+      "id": "adversarial/too-large",
+      "file": "fixtures/adversarial/too-large.toml",
+      "section": "Spec",
+      "expect": {
+        "valid": false,
+        "errors": ["core.input-too-large"]
+      },
+      "options": {
+        "maxInputSize": 64
+      }
+    },
+    {
+      "id": "adversarial/many-tables",
+      "file": "fixtures/adversarial/many-tables.toml",
+      "section": "Table",
+      "expect": {
+        "valid": true
+      }
+    }
+  ]
+}

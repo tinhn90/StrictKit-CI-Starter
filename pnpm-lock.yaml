@@ -20,6 +20,12 @@ importers:
       '@strictkit/validator-json':
         specifier: workspace:*
         version: link:packages/validator-json
+      '@strictkit/validator-toml':
+        specifier: workspace:*
+        version: link:packages/validator-toml
+      '@strictkit/validator-uri':
+        specifier: workspace:*
+        version: link:packages/validator-uri
       '@strictkit/validator-yaml':
         specifier: workspace:*
         version: link:packages/validator-yaml
@@ -57,6 +63,21 @@ importers:
   packages/core: {}
 
   packages/validator-json:
+    dependencies:
+      '@strictkit/core':
+        specifier: workspace:*
+        version: link:../core
+
+  packages/validator-toml:
+    dependencies:
+      '@strictkit/core':
+        specifier: workspace:*
+        version: link:../core
+      smol-toml:
+        specifier: 1.9.1
+        version: 1.9.1
+
+  packages/validator-uri:
     dependencies:
       '@strictkit/core':
         specifier: workspace:*
@@ -931,6 +952,10 @@ packages:
 
   siginfo@2.0.0:
     resolution: {integrity: sha512-ybx0WO1/8bSBLEWXZvEd7gMW3Sn3JFlW3TvX1nREbDLRNQNaeNN8WK0meBwPdAaOI7TtRRRJn/Es1zhrrCHu7g==}
+
+  smol-toml@1.9.1:
+    resolution: {integrity: sha512-j7WyPdf0CJoutMzMoPLF/bVXHtKZIT9Rb4eGeEbWw8X2t5oirjPgpL+OpaENZrILYaXqYwnVH+qgUwVbl+pUJQ==}
+    engines: {node: '>= 18'}
 
   source-map-js@1.2.4:
     resolution: {integrity: sha512-J7ZjMvHd9O1fcT/5V09QWaaSl2BbWx3F6O08spde82Namf9UB0GxRVIPiNbVsdKkoizHiSpTodo3vp2bAy91MA==}
@@ -1877,6 +1902,8 @@ snapshots:
   shebang-regex@3.0.0: {}
 
   siginfo@2.0.0: {}
+
+  smol-toml@1.9.1: {}
 
   source-map-js@1.2.4: {}
 
