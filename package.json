@@ -22,6 +22,8 @@
     "@strictkit/cli": "workspace:*",
     "@strictkit/core": "workspace:*",
     "@strictkit/validator-json": "workspace:*",
+    "@strictkit/validator-toml": "workspace:*",
+    "@strictkit/validator-uri": "workspace:*",
     "@strictkit/validator-xml": "workspace:*",
     "@types/node": "^20.0.0",
     "eslint": "^9.0.0",
