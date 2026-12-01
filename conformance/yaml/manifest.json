@@ -1,0 +1,281 @@
+{
+  "suite": "strictkit-yaml",
+  "source": "project-owned",
+  "standard": "yaml-1.2.2",
+  "validator": "yaml",
+  "description": "Project-owned YAML 1.2.2 fixtures: valid, invalid, edge-case, and adversarial. errors/warnings list the exact issue codes expected, in order; omitted means none.",
+  "cases": [
+    {
+      "id": "valid/mapping",
+      "file": "fixtures/valid/mapping.yaml",
+      "section": "8.2",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "valid/multi-document",
+      "file": "fixtures/valid/multi-document.yaml",
+      "section": "9.2",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "valid/anchors",
+      "file": "fixtures/valid/anchors.yaml",
+      "section": "7.1",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "valid/directive",
+      "file": "fixtures/valid/directive.yaml",
+      "section": "6.8",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "valid/core-schema",
+      "file": "fixtures/valid/core-schema.yaml",
+      "section": "10.3",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "valid/block-scalars",
+      "file": "fixtures/valid/block-scalars.yaml",
+      "section": "8.1",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "valid/flow",
+      "file": "fixtures/valid/flow.yaml",
+      "section": "7.4",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "valid/empty",
+      "file": "fixtures/valid/empty.yaml",
+      "section": "9.2",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "valid/comments-only",
+      "file": "fixtures/valid/comments-only.yaml",
+      "section": "6.6",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "edge/yaml11-set",
+      "file": "fixtures/edge/yaml11-set.yaml",
+      "section": "10.3",
+      "expect": {
+        "valid": true,
+        "warnings": ["yaml.tag-resolve-failed"]
+      }
+    },
+    {
+      "id": "edge/local-tag",
+      "file": "fixtures/edge/local-tag.yaml",
+      "section": "6.9",
+      "expect": {
+        "valid": true,
+        "warnings": ["yaml.tag-resolve-failed"]
+      }
+    },
+    {
+      "id": "edge/bom",
+      "file": "fixtures/edge/bom.yaml",
+      "section": "5.2",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "edge/utf16le-bom",
+      "file": "fixtures/edge/utf16le-bom.yaml",
+      "section": "5.2",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "edge/proto-key",
+      "file": "fixtures/edge/proto-key.yaml",
+      "section": "3.2.1",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "edge/merge-key",
+      "file": "fixtures/edge/merge-key.yaml",
+      "section": "10.3",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "edge/complex-key",
+      "file": "fixtures/edge/complex-key.yaml",
+      "section": "8.2",
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "id": "invalid/duplicate-key",
+      "file": "fixtures/invalid/duplicate-key.yaml",
+      "section": "3.2.1.3",
+      "expect": {
+        "valid": false,
+        "errors": ["yaml.duplicate-key"]
+      }
+    },
+    {
+      "id": "invalid/duplicate-null-key",
+      "file": "fixtures/invalid/duplicate-null-key.yaml",
+      "section": "3.2.1.3",
+      "expect": {
+        "valid": false,
+        "errors": ["yaml.duplicate-key"]
+      }
+    },
+    {
+      "id": "invalid/tab-indent",
+      "file": "fixtures/invalid/tab-indent.yaml",
+      "section": "6.1",
+      "expect": {
+        "valid": false,
+        "errors": ["yaml.tab-as-indent"]
+      }
+    },
+    {
+      "id": "invalid/unterminated-flow",
+      "file": "fixtures/invalid/unterminated-flow.yaml",
+      "section": "7.4",
+      "expect": {
+        "valid": false,
+        "errors": ["yaml.missing-char"]
+      }
+    },
+    {
+      "id": "invalid/bad-alias",
+      "file": "fixtures/invalid/bad-alias.yaml",
+      "section": "7.1",
+      "expect": {
+        "valid": false,
+        "errors": ["yaml.bad-alias"]
+      }
+    },
+    {
+      "id": "invalid/bad-indent",
+      "file": "fixtures/invalid/bad-indent.yaml",
+      "section": "8.2",
+      "expect": {
+        "valid": false,
+        "errors": ["yaml.bad-indent"]
+      }
+    },
+    {
+      "id": "invalid/bad-escape",
+      "file": "fixtures/invalid/bad-escape.yaml",
+      "section": "5.7",
+      "expect": {
+        "valid": false,
+        "errors": ["yaml.bad-dq-escape"]
+      }
+    },
+    {
+      "id": "invalid/bad-utf8",
+      "file": "fixtures/invalid/bad-utf8.yaml",
+      "section": "5.2",
+      "expect": {
+        "valid": false,
+        "errors": ["yaml.invalid-encoding"]
+      }
+    },
+    {
+      "id": "invalid/duplicate-directive",
+      "file": "fixtures/invalid/duplicate-directive.yaml",
+      "section": "6.8.1",
+      "expect": {
+        "valid": false,
+        "errors": ["yaml.bad-directive"]
+      }
+    },
+    {
+      "id": "adversarial/billion-laughs",
+      "file": "fixtures/adversarial/billion-laughs.yaml",
+      "section": "7.1",
+      "expect": {
+        "valid": false,
+        "errors": ["yaml.alias-limit-exceeded"]
+      }
+    },
+    {
+      "id": "adversarial/deep-flow",
+      "file": "fixtures/adversarial/deep-flow.yaml",
+      "section": "7.4",
+      "expect": {
+        "valid": false,
+        "errors": ["yaml.max-depth-exceeded"]
+      }
+    },
+    {
+      "id": "adversarial/deep-ok",
+      "file": "fixtures/adversarial/deep-ok.yaml",
+      "section": "7.4",
+      "expect": {
+        "valid": true
+      },
+      "options": {
+        "maxDepth": 10
+      }
+    },
+    {
+      "id": "adversarial/deep-over",
+      "file": "fixtures/adversarial/deep-over.yaml",
+      "section": "7.4",
+      "expect": {
+        "valid": false,
+        "errors": ["yaml.max-depth-exceeded"]
+      },
+      "options": {
+        "maxDepth": 10
+      }
+    },
+    {
+      "id": "adversarial/too-large",
+      "file": "fixtures/adversarial/too-large.yaml",
+      "section": "5",
+      "expect": {
+        "valid": false,
+        "errors": ["core.input-too-large"]
+      },
+      "options": {
+        "maxInputSize": 64
+      }
+    },
+    {
+      "id": "adversarial/many-keys",
+      "file": "fixtures/adversarial/many-keys.yaml",
+      "section": "8.2",
+      "expect": {
+        "valid": true
+      }
+    }
+  ]
+}
