@@ -1,17 +1,207 @@
+import fs from "node:fs/promises";
+import path from "node:path";
+import { jsonValidator } from "@strictkit/validator-json";
+import { formatIssues, type OutputFormat } from "./format.js";
+import { expandPattern } from "./glob.js";
+
 export interface CliIo {
   stdout: { write(chunk: string): unknown };
   stderr: { write(chunk: string): unknown };
   cwd: string;
 }
 
+const USAGE = `Usage: strictkit validate [--max-depth N] [--max-input-size SIZE]
+                          [--strict|--no-strict] [--format text|github]
+                          <globs...>
+
+Exit codes: 0 all files valid, 1 some files invalid, 2 usage or IO error.
+`;
+
+interface ParsedArgs {
+  help: boolean;
+  error?: string;
+  maxDepth?: number;
+  maxInputSize?: number;
+  strict?: boolean;
+  format: OutputFormat;
+  patterns: string[];
+}
+
 /**
  * CLI entry used by the `strictkit` bin and by tests.
- * Stub: returns 99 so the test-first commit fails for a wrong exit code
- * (not a missing module). Implementation lands in the following commit.
+ * Exit 0 when every file is valid, 1 when any file is invalid,
+ * 2 on usage or IO errors.
  */
 export async function runCli(
-  _args: string[] = [],
-  _io: Partial<CliIo> = {},
+  args: string[] = [],
+  io: Partial<CliIo> = {},
 ): Promise<number> {
-  return 99;
+  const stdout = io.stdout ?? process.stdout;
+  const stderr = io.stderr ?? process.stderr;
+  const cwd = io.cwd ?? process.cwd();
+
+  const parsed = parseArgs(args);
+  if (parsed.help) {
+    stdout.write(USAGE);
+    return 0;
+  }
+  if (parsed.error !== undefined) {
+    stderr.write(`${parsed.error}\n${USAGE}`);
+    return 2;
+  }
+
+  const files: string[] = [];
+  const seen = new Set<string>();
+  const ioErrors: string[] = [];
+  for (const pattern of parsed.patterns) {
+    const expanded = await expandPattern(cwd, pattern);
+    if (expanded.error !== undefined) ioErrors.push(expanded.error);
+    for (const file of expanded.files) {
+      if (seen.has(file)) continue;
+      seen.add(file);
+      files.push(file);
+    }
+  }
+
+  const options: {
+    strict?: boolean;
+    maxDepth?: number;
+    maxInputSize?: number;
+  } = {};
+  if (parsed.strict !== undefined) options.strict = parsed.strict;
+  if (parsed.maxDepth !== undefined) options.maxDepth = parsed.maxDepth;
+  if (parsed.maxInputSize !== undefined) {
+    options.maxInputSize = parsed.maxInputSize;
+  }
+
+  let invalid = false;
+  for (const file of files) {
+    const abs = path.resolve(cwd, file);
+    let bytes: Uint8Array;
+    try {
+      bytes = await fs.readFile(abs);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      ioErrors.push(`Cannot read ${file}: ${message}`);
+      continue;
+    }
+    const result = await jsonValidator.validate(bytes, options);
+    if (!result.valid) invalid = true;
+    stdout.write(
+      formatIssues(
+        parsed.format,
+        file,
+        result.valid,
+        result.errors,
+        result.warnings,
+      ),
+    );
+  }
+
+  if (ioErrors.length > 0) {
+    for (const error of ioErrors) stderr.write(`${error}\n`);
+    return 2;
+  }
+  return invalid ? 1 : 0;
+}
+
+function parseArgs(args: string[]): ParsedArgs {
+  const parsed: ParsedArgs = { help: false, format: "text", patterns: [] };
+  let command: string | undefined;
+  let i = 0;
+  while (i < args.length) {
+    const arg = args[i] ?? "";
+    if (arg === "--help" || arg === "-h") {
+      parsed.help = true;
+      return parsed;
+    }
+    if (arg === "--strict") {
+      if (parsed.strict === false) {
+        return fail(parsed, "Cannot use both --strict and --no-strict");
+      }
+      parsed.strict = true;
+      i += 1;
+      continue;
+    }
+    if (arg === "--no-strict") {
+      if (parsed.strict === true) {
+        return fail(parsed, "Cannot use both --strict and --no-strict");
+      }
+      parsed.strict = false;
+      i += 1;
+      continue;
+    }
+    if (arg === "--format") {
+      const value = args[i + 1];
+      if (value === undefined)
+        return fail(parsed, "Missing value for --format");
+      if (value !== "text" && value !== "github") {
+        return fail(parsed, `Invalid --format value: ${value}`);
+      }
+      parsed.format = value;
+      i += 2;
+      continue;
+    }
+    if (arg === "--max-depth") {
+      const value = args[i + 1];
+      if (value === undefined) {
+        return fail(parsed, "Missing value for --max-depth");
+      }
+      const parsedValue = parseNonNegInt(value, "--max-depth");
+      if (typeof parsedValue === "string") return fail(parsed, parsedValue);
+      parsed.maxDepth = parsedValue;
+      i += 2;
+      continue;
+    }
+    if (arg === "--max-input-size") {
+      const value = args[i + 1];
+      if (value === undefined) {
+        return fail(parsed, "Missing value for --max-input-size");
+      }
+      const parsedValue = parseNonNegInt(value, "--max-input-size");
+      if (typeof parsedValue === "string") return fail(parsed, parsedValue);
+      parsed.maxInputSize = parsedValue;
+      i += 2;
+      continue;
+    }
+    if (arg.startsWith("-")) {
+      return fail(parsed, `Unknown flag: ${arg}`);
+    }
+    if (command === undefined) {
+      command = arg;
+      if (command !== "validate") {
+        return fail(parsed, `Unknown command: ${arg}`);
+      }
+      i += 1;
+      continue;
+    }
+    parsed.patterns.push(arg);
+    i += 1;
+  }
+
+  if (command === undefined) {
+    return fail(
+      parsed,
+      "Missing command. Expected: strictkit validate <globs...>",
+    );
+  }
+  if (parsed.patterns.length === 0) {
+    return fail(parsed, "Missing files or globs to validate");
+  }
+  return parsed;
+}
+
+function fail(parsed: ParsedArgs, error: string): ParsedArgs {
+  return { ...parsed, error };
+}
+
+function parseNonNegInt(raw: string, name: string): number | string {
+  if (!/^(0|[1-9]\d*)$/.test(raw)) {
+    return `${name} must be a non-negative integer`;
+  }
+  const value = Number(raw);
+  if (!Number.isSafeInteger(value)) {
+    return `${name} must be a non-negative integer`;
+  }
+  return value;
 }

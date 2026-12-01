@@ -13,8 +13,16 @@ async function invoke(args: string[], cwd = repoRoot) {
   let stderr = "";
   const code = await runCli(args, {
     cwd,
-    stdout: { write(chunk) { stdout += chunk; } },
-    stderr: { write(chunk) { stderr += chunk; } },
+    stdout: {
+      write(chunk) {
+        stdout += chunk;
+      },
+    },
+    stderr: {
+      write(chunk) {
+        stderr += chunk;
+      },
+    },
   });
   return { code, stdout, stderr };
 }
@@ -158,7 +166,9 @@ describe("strictkit validate flags and globs", () => {
     expect(allowed.code).toBe(0);
     const rejected = await invoke(["validate", "--max-depth", "9", depth10]);
     expect(rejected.code).toBe(1);
-    expect(rejected.stdout + rejected.stderr).toMatch(/json\.max-depth-exceeded/);
+    expect(rejected.stdout + rejected.stderr).toMatch(
+      /json\.max-depth-exceeded/,
+    );
   });
 
   it("rejects object.json at --max-input-size 16 with core.input-too-large", async () => {
@@ -213,7 +223,12 @@ describe("eight plan examples", () => {
     },
     {
       id: "depth-10-at-limit",
-      args: ["validate", "--max-depth", "10", fixture("adversarial", "depth-10.json")],
+      args: [
+        "validate",
+        "--max-depth",
+        "10",
+        fixture("adversarial", "depth-10.json"),
+      ],
     },
   ])("PASS $id exits 0", async ({ args }) => {
     expect((await invoke(args)).code).toBe(0);
@@ -248,7 +263,9 @@ describe("eight plan examples", () => {
   ])("FAIL $id exits 1 with $code", async ({ args, code }) => {
     const result = await invoke(args);
     expect(result.code).toBe(1);
-    expect(result.stdout + result.stderr).toMatch(new RegExp(code.replaceAll(".", "\\.")));
+    expect(result.stdout + result.stderr).toMatch(
+      new RegExp(code.replaceAll(".", "\\.")),
+    );
   });
 });
 
