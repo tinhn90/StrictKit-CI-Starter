@@ -57,7 +57,7 @@ describe("plan 17.2 PASS examples", () => {
   it("expands internal entities and character references", async () => {
     const result = await xmlValidator.validate(
       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-        '<!DOCTYPE a [<!ENTITY e "x&#38;y">]><a>&e;&#x10000;</a>',
+        '<!DOCTYPE a [<!ENTITY e "x&#38;#38;y">]><a>&e;&#x10000;</a>',
     );
     expect(codes(result.errors)).toEqual([]);
     expect(result.data).toMatchObject({

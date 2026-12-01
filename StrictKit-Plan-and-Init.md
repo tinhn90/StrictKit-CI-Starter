@@ -617,8 +617,11 @@ instructions dropped).
 PASS:
 
 1. `<a/>` is valid, `data.root.name` is `a`
-2. `<?xml version="1.0"?><!DOCTYPE a [<!ENTITY e "x&#38;y">]><a>&e;</a>`
-   gives root text `x&y`
+2. `<?xml version="1.0"?><!DOCTYPE a [<!ENTITY e "x&#38;#38;y">]><a>&e;</a>`
+   gives root text `x&y` (the character reference is expanded at
+   declaration, so the replacement text is `x&#38;y`; see §4.6. The
+   first draft used `x&#38;y`, whose replacement text `x&y` is not
+   well-formed content.)
 3. `<!ATTLIST a b CDATA "d" c NMTOKEN #IMPLIED>` with `<a c=" t ">`
    gives attributes `{ c: "t", b: "d" }`
 4. CDATA, comments and processing instructions; `<![CDATA[<x>]]>` is
@@ -656,3 +659,9 @@ Conformance evidence (`pnpm test:conformance`):
   type, edition 5 when listed): 1259 tests. `not-wf` tests must be
   rejected; `valid` and `invalid` tests (well-formed by definition)
   must be accepted. Recorded deviations live in `deviations.json`.
+
+Result (green): 24/24 unit tests, 35/35 project fixtures, and 1259/1259
+W3C tests (not-wf=863 rejected, valid=269 and invalid=127 accepted)
+with no deviations. Two fixes came from the suite: character
+references may have any number of leading zeros, and a UTF-16 byte
+order mark must not contradict the encoding declaration.
