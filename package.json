@@ -19,6 +19,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
+    "@strictkit/cli": "workspace:*",
     "@strictkit/core": "workspace:*",
     "@strictkit/validator-json": "workspace:*",
     "@strictkit/validator-toml": "workspace:*",

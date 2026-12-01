@@ -44,6 +44,8 @@ jobs:
         run: pnpm test
       - name: Conformance tests
         run: pnpm test:conformance
+      - name: CLI sample validation
+        run: pnpm exec strictkit validate --format github "conformance/json/fixtures/valid/*.json"
 
   runtime-compatibility:
     name: Runtime compatibility
