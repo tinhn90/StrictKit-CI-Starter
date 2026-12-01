@@ -34,12 +34,19 @@ export interface ParseSettings {
   checkpoint(): void;
 }
 
-/** `pointer` is the container's own JSON Pointer, computed once on entry. */
+/**
+ * `token` is the container's index or member name in its parent (undefined
+ * for the root). `pointer` is the container's own JSON Pointer, built from
+ * the tokens only when an issue is reported and then cached on the frame,
+ * so valid input does no pointer string work at all.
+ */
+type Token = string | number | undefined;
 type Frame =
-  | { kind: "array"; pointer: string; value: JsonValue[] }
+  | { kind: "array"; token: Token; pointer?: string; value: JsonValue[] }
   | {
       kind: "object";
-      pointer: string;
+      token: Token;
+      pointer?: string;
       value: { [key: string]: JsonValue };
       key: string;
       keys: Set<string>;
@@ -117,7 +124,7 @@ class Parser {
           this.#pos++;
           value = [];
         } else {
-          stack.push({ kind: "array", pointer: this.#pointer(), value: [] });
+          stack.push({ kind: "array", token: this.#token(), value: [] });
           continue;
         }
       } else if (c === 0x7b /* { */) {
@@ -129,7 +136,7 @@ class Parser {
         } else {
           const frame: Frame = {
             kind: "object",
-            pointer: this.#pointer(),
+            token: this.#token(),
             value: {},
             key: "",
             keys: new Set(),
@@ -158,14 +165,20 @@ class Parser {
         }
         if (top.kind === "array") {
           top.value.push(value);
-        } else {
-          // defineProperty keeps "__proto__" an own data property (no prototype change).
+        } else if (top.key in top.value) {
+          // Inherited or duplicate name ("__proto__", "constructor", a
+          // prototype setter): defineProperty keeps it an own data property
+          // with no prototype change and no setter call.
           Object.defineProperty(top.value, top.key, {
             value,
             enumerable: true,
             writable: true,
             configurable: true,
           });
+        } else {
+          // Fast path: a fresh name with nothing inherited is a plain data
+          // property, same descriptor as defineProperty above.
+          top.value[top.key] = value;
         }
         this.#ws();
         const next = this.#code();
@@ -573,12 +586,33 @@ class Parser {
     return this.#stack.length === 0 ? undefined : this.#pointer();
   }
 
-  /** O(1) per call: extends the innermost frame's precomputed pointer by one token. */
-  #pointer(): string {
+  /** Token of the value being parsed within the innermost container. */
+  #token(): Token {
     const top = this.#stack.at(-1);
+    if (top === undefined) return undefined;
+    return top.kind === "array" ? top.value.length : top.key;
+  }
+
+  /** Only called when an issue is reported; amortized O(1) via frame caches. */
+  #pointer(): string {
+    const stack = this.#stack;
+    const top = stack.at(-1);
     if (top === undefined) return "";
-    const token = top.kind === "array" ? String(top.value.length) : top.key;
-    return `${top.pointer}/${token.replaceAll("~", "~0").replaceAll("/", "~1")}`;
+    let i = stack.length - 1;
+    while (i > 0 && stack[i]?.pointer === undefined) i--;
+    let pointer = stack[i]?.pointer ?? "";
+    for (; i < stack.length; i++) {
+      const frame = stack[i] as Frame;
+      if (frame.pointer === undefined) {
+        if (frame.token !== undefined) {
+          pointer += `/${escapeToken(frame.token)}`;
+        }
+        frame.pointer = pointer;
+      }
+      pointer = frame.pointer;
+    }
+    const token = top.kind === "array" ? top.value.length : top.key;
+    return `${pointer}/${escapeToken(token)}`;
   }
 
   /** 1-based line and column (UTF-16 code units); 0-based offset. */
@@ -612,4 +646,8 @@ function isDigit(c: number): boolean {
 
 function isLow(c: number): boolean {
   return c >= 0xdc00 && c <= 0xdfff;
+}
+
+function escapeToken(token: string | number): string {
+  return String(token).replaceAll("~", "~0").replaceAll("/", "~1");
 }
