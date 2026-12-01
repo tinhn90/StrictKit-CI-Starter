@@ -11,6 +11,9 @@ importers:
       '@eslint/js':
         specifier: ^9.0.0
         version: 9.39.5
+      '@strictkit/cli':
+        specifier: workspace:*
+        version: link:packages/cli
       '@strictkit/core':
         specifier: workspace:*
         version: link:packages/core
@@ -41,6 +44,12 @@ importers:
       vitest:
         specifier: ^3.0.0
         version: 3.2.7(@types/node@20.19.43)
+
+  packages/cli:
+    dependencies:
+      '@strictkit/validator-json':
+        specifier: workspace:*
+        version: link:../validator-json
 
   packages/core: {}
 

@@ -6,12 +6,15 @@ Milestone 1 of the StrictKit monorepo (see `StrictKit-Plan-and-Init.md`):
   diagnostics, and resource limits.
 - [`@strictkit/validator-json`](packages/validator-json): strict RFC 8259
   validator.
+- [`@strictkit/cli`](packages/cli): `strictkit validate` CLI for those
+  JSON files (exit 0/1/2, `--format text|github`).
 - `standards/registry`: versioned standard references.
 - `conformance/json`: project-owned JSON fixtures and manifest.
 
 ```sh
 pnpm install
 pnpm build && pnpm test && pnpm test:conformance
+pnpm exec strictkit validate --format github "conformance/json/fixtures/valid/*.json"
 ```
 
 The sections below describe the CI setup this workspace was initialized
