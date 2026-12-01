@@ -129,6 +129,23 @@ describe("input handling", () => {
     expect(codes(bad.errors)).toEqual(["uri.invalid-encoding"]);
   });
 
+  it("locates invalid UTF-8 and cites the standard (review L1)", async () => {
+    const bad = await uriValidator.validate(new Uint8Array([0x61, 0x3a, 0xff]));
+    expect(bad.errors[0]).toMatchObject({
+      code: "uri.invalid-encoding",
+      location: { line: 1, column: 3, offset: 2 },
+      standardReference: { id: "rfc3986", section: "2.5" },
+    });
+    // Offsets count decoded UTF-16 code units, like every other issue.
+    const multi = await uriReferenceValidator.validate(
+      new Uint8Array([0x61, 0xc3, 0xa9, 0xe2, 0x28, 0xa1]),
+    );
+    expect(multi.errors[0]).toMatchObject({
+      code: "uri.invalid-encoding",
+      location: { line: 1, column: 3, offset: 2 },
+    });
+  });
+
   it("returns components as data for a valid URI", async () => {
     const result = await uriValidator.validate(
       "foo://user@example.com:8042/over/there?name=ferret#nose",
