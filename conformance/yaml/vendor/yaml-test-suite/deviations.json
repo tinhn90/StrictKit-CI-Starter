@@ -1,1 +1,6 @@
-{}
+{
+  "2JQS": {
+    "reason": "Block mapping with two empty (null) keys. The suite marks it valid because it only tests parsing; StrictKit loads the data and rejects equal keys as YAML 1.2.2 §3.2.1.3 requires (plan 16.1).",
+    "actual": { "valid": false, "errors": ["yaml.duplicate-key"] }
+  }
+}

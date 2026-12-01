@@ -631,3 +631,10 @@ Conformance evidence (`pnpm test:conformance`):
   the rest must be accepted and, when `in.json` exists, the data must
   equal it (key order ignored). Recorded deviations live in
   `deviations.json` with a reason each.
+
+Result: 31/31 project fixtures and 402/402 suite cases as expected, with
+one recorded deviation: `2JQS` (two empty keys) is rejected as a
+duplicate key on purpose (16.1). Two suite cases the parser accepts
+(`9MMA` directive without a document, `SF5V` repeated `%YAML`) are
+caught by the adapter's directive check, and the empty node the parser
+creates for a lone `...` marker is not reported as a document.
