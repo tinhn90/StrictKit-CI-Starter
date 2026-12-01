@@ -909,6 +909,93 @@ Conformance evidence (`pnpm test:conformance`):
   `valid/` file must be accepted and its data must match the expected
   JSON; every `invalid/` file must be rejected. Recorded deviations live
   in `deviations.json` with a reason each.
+## 16. Validator: YAML (YAML 1.2.2)
+
+**Order note:** the remaining MVP validators are delivered URI, TOML,
+YAML, XML, then JSON Schema, each on its own branch and pull request,
+test-first. YAML moves ahead of XML because its adapter is ready to
+gate on the official suite, while XML needs a project-owned
+well-formedness checker (see section 17).
+
+**Standard:** YAML Ain't Markup Language version 1.2.2 (October 2021),
+core schema (§10.3). Registry entry `yaml-1.2.2`.
+
+**Package:** `@strictkit/validator-yaml`. Parser adapter (section 2):
+[`yaml`](https://eemeli.org/yaml/) 2.9.1 (ISC, no dependencies, ESM),
+configured with the 1.2 core schema, unique keys, and no YAML 1.1 tag
+resolution.
+
+### 16.1 Scope
+
+In scope:
+
+- Every document of a stream (`---` / `...`), with directives
+  (`%YAML`, `%TAG`), anchors and aliases, tags, block and flow styles.
+- Duplicate mapping keys are errors (§3.2.1.3: keys are unique),
+  including equal null keys.
+- Unknown tags, including YAML 1.1 tags such as `!!set`, `!!binary`
+  and `!!omap`, are valid but warned (`yaml.tag-resolve-failed`); their
+  content is loaded as plain data.
+- Resource limits: `maxDepth` bounds collection nesting
+  (`yaml.max-depth-exceeded`); alias expansion is capped
+  (`yaml.alias-limit-exceeded`) against "billion laughs" input.
+- `Uint8Array` input: UTF-8, or UTF-16 with a byte order mark.
+
+Out of scope: YAML 1.1 and the JSON / failsafe schemas, schema
+validation of the data, UTF-32 input, and `!!merge` (`<<`) keys (YAML
+1.1 only; they load as ordinary keys).
+
+`strict` has no effect. Errors from the parser use its stable error
+code, converted to kebab case under `yaml.` (for example
+`DUPLICATE_KEY` becomes `yaml.duplicate-key`); parser warnings become
+warnings the same way. `data` is the array of document values.
+
+### 16.2 Test list (written before the implementation)
+
+PASS:
+
+1. `a: 1\nb: [x, y]\n`, data `[{a: 1, b: ["x", "y"]}]`
+2. two documents `--- 1\n--- 2\n`, data `[1, 2]`
+3. anchors and aliases `a: &x 1\nb: *x\n`
+4. `%YAML 1.2\n---\nk: v\n`
+5. `s: !!set {a, b}` is valid with warning `yaml.tag-resolve-failed`
+6. `n: 0o17\nf: .inf\nb: true\nx: yes` gives 15, Infinity, true, and
+   the string `"yes"` (core schema, not 1.1)
+
+FAIL:
+
+7. `a: 1\na: 2\n` is `yaml.duplicate-key` at line 2
+8. `a:\n\t- b\n` (tab indentation) is rejected
+9. `[a, b` (unterminated flow sequence) is rejected
+10. `a: *missing` is `yaml.bad-alias`
+11. a billion-laughs document is `yaml.alias-limit-exceeded`
+12. nesting deeper than `maxDepth` is `yaml.max-depth-exceeded`
+13. invalid UTF-8 bytes are `yaml.invalid-encoding`
+
+Conformance evidence (`pnpm test:conformance`):
+
+- `conformance/yaml/manifest.json`: project-owned fixtures (valid,
+  invalid, edge, adversarial) with exact expected codes.
+- `conformance/yaml/vendor/yaml-test-suite`: the official
+  [yaml-test-suite](https://github.com/yaml/yaml-test-suite) data
+  release `data-2022-01-17` (MIT), keeping `in.yaml`, `in.json`,
+  `error`, and `===` per case. Cases with `error` must be rejected;
+  the rest must be accepted and, when `in.json` exists, the data must
+  equal it (key order ignored). Recorded deviations live in
+  `deviations.json` with a reason each.
+
+Result: 31/31 project fixtures and 402/402 suite cases as expected, with
+one recorded deviation: `2JQS` (two empty keys) is rejected as a
+duplicate key on purpose (16.1). Two suite cases the parser accepts
+(`9MMA` directive without a document, `SF5V` repeated `%YAML`) are
+caught by the adapter's directive check, and the empty node the parser
+creates for a lone `...` marker is not reported as a document.
+
+Review round 1 (PR #5): equal collection keys are rejected as
+`yaml.duplicate-key` (structural comparison); `maxDepth` follows
+aliases; alias errors carry a location; distinct keys that collide in
+`data` warn `yaml.key-collision`; turbo watches `conformance/yaml/**`.
+
 ## 17. Validator: XML (XML 1.0 Fifth Edition, well-formedness)
 
 **Standard:** Extensible Markup Language (XML) 1.0 (Fifth Edition), W3C
@@ -1023,3 +1110,108 @@ is clamped to 1000, and a call-stack overflow becomes
 `xml.max-depth-exceeded` instead of a thrown RangeError. The W3C
 selection now also takes the 383 `XML1.0-errata4e` (EDITION 5) tests:
 1642/1642 (not-wf=924, valid=579, invalid=139), no deviations.
+
+## 18. Validator: JSON Schema (Draft 2020-12)
+
+**Branch note:** stacked on the URI branch (section 14) because `$id`
+and `$ref` resolution uses `resolveReference` (RFC 3986 §5.2) from
+`@strictkit/validator-uri`. Section 17 (XML) ships on its own branch.
+
+**Standard:** JSON Schema Draft 2020-12, Core
+(draft-bhutton-json-schema-01) and Validation
+(draft-bhutton-json-schema-validation-01). Registry entry
+`json-schema-2020-12`.
+
+**Package:** `@strictkit/validator-json-schema`, depending only on
+Core, `@strictkit/validator-json` (strict RFC 8259 parsing of schemas
+and instances, so duplicate keys are caught before evaluation), and
+`@strictkit/validator-uri`. A project-owned evaluator (section 2
+exception): the candidate third-party validators were measured against
+the official suite first. `@cfworker/json-schema` 4.1.7 has no
+`$dynamicRef` support and failed 57 of 1218 required 2020-12 tests;
+`ajv` 8.20 generates code with `new Function` (blocked under strict
+Content Security Policy) and failed more. Hyperjump is asynchronous,
+which the synchronous Core `check` contract does not allow.
+
+### 18.1 Scope
+
+In scope:
+
+- `jsonSchemaValidator` (id `json-schema`): the input is a schema
+  document; it must be strict JSON and valid against the 2020-12
+  meta-schema (bundled; never fetched).
+- `createInstanceValidator(schema, options)`: returns a validator (id
+  `json-schema-instance`) for instances of `schema`. Throws `TypeError`
+  when the schema is invalid or a reference cannot be resolved.
+  `options.schemas` registers extra resources by URI; nothing is
+  fetched (section 8).
+- Core vocabulary: `$id`, `$anchor`, `$dynamicAnchor`, `$ref`,
+  `$dynamicRef`, `$defs`, `$vocabulary` (validation keywords are
+  skipped when a custom meta-schema omits the validation vocabulary; an
+  unknown required vocabulary is refused).
+- Applicator, unevaluated, and validation vocabularies in full.
+- `format`, `content*`, and meta-data keywords as annotations only (the
+  2020-12 default).
+
+Out of scope: the format-assertion vocabulary, output formats other
+than a flat error list, drafts other than 2020-12, `$schema` switching
+drafts inside a document, and numbers beyond IEEE 754 doubles.
+
+Issue codes: failing keywords become `json-schema.<keyword>` in kebab
+case (`json-schema.type`, `json-schema.min-length`,
+`json-schema.unevaluated-properties`, `json-schema.false-schema`), with
+the instance JSON Pointer as `path`. Errors inside `anyOf`, `oneOf`,
+`not`, `contains`, and `if` are summarized by that keyword; other
+applicators report the nested failures. JSON parse errors keep their
+`json.*` codes. Also `json-schema.unresolved-reference`,
+`json-schema.unsupported-vocabulary`, and
+`json-schema.evaluation-limit` (reference cycles that do not consume
+the instance).
+
+### 18.2 Test list (written before the implementation)
+
+PASS:
+
+1. schema `{"type": "object", "required": ["a"]}` is a valid schema
+2. instance `{"a": 1}` against it
+3. `$ref` into `$defs`, `$anchor`, and `$dynamicRef` with
+   `$dynamicAnchor` (extensible tree)
+4. `unevaluatedProperties: false` with properties from `allOf`
+5. `format: "email"` with `"not an email"` is valid (annotation only)
+
+FAIL:
+
+6. schema `{"type": "objekt"}` is an invalid schema (`json-schema.any-of`
+   from the meta-schema's type definition)
+7. instance `{}` against item 1 is `json-schema.required` at path ``
+8. `{"a": "x"}` against `{"properties": {"a": {"type": "integer"}}}` is
+   `json-schema.type` at path `/a`
+9. `{"a": 1, "a": 2}` as an instance is `json.duplicate-key`
+10. `createInstanceValidator({"$ref": "missing.json"})` throws
+    `TypeError`
+11. `{"$defs": {"a": {"$ref": "#/$defs/a"}}, "$ref": "#/$defs/a"}` is
+    `json-schema.evaluation-limit` for any instance
+
+Conformance evidence (`pnpm test:conformance`):
+
+- `conformance/json-schema/manifest.json`: project-owned cases (schema
+  documents and schema/instance pairs) with exact expected codes.
+- `conformance/json-schema/vendor/JSON-Schema-Test-Suite`: the official
+  suite at release 23.2.0 (MIT), the required `tests/draft2020-12`
+  files and `remotes` (served from memory, never over the network).
+  Every test must match its `valid` flag. Optional tests are not run.
+  Recorded deviations live in `deviations.json`.
+
+Result (green): 14/14 unit tests, 37/37 project cases, and 1218/1218
+JSON-Schema-Test-Suite 23.2.0 required draft2020-12 tests with no
+deviations. A false subschema under `additionalProperties`,
+`unevaluatedProperties`, or `unevaluatedItems` reports that keyword's
+code; identical code and path pairs are reported once.
+
+Review round 1 (PR #6): a static ReDoS screen refuses nested
+quantifiers and repeated overlapping alternation
+(`json-schema.unsafe-pattern`; a warning for schema documents),
+`maxPatternInputLength` (default 10000) caps strings tested against a
+pattern (`json-schema.pattern-input-too-long`), references reachable
+through `options.schemas` are checked when the validator is built, and
+turbo watches `conformance/json-schema/**`.

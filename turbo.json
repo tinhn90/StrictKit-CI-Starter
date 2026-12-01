@@ -11,7 +11,12 @@
     },
     "test:conformance": {
       "dependsOn": ["build"],
-      "inputs": ["$TURBO_DEFAULT$", "../../conformance/json/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "../../conformance/json/**",
+        "../../conformance/yaml/**",
+        "../../conformance/json-schema/**"
+      ],
       "outputs": []
     },
     "typecheck": {
