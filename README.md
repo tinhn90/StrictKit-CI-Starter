@@ -6,8 +6,11 @@ Milestone 1 of the StrictKit monorepo (see `StrictKit-Plan-and-Init.md`):
   diagnostics, and resource limits.
 - [`@strictkit/validator-json`](packages/validator-json): strict RFC 8259
   validator.
+- [`@strictkit/validator-toml`](packages/validator-toml): TOML 1.0.0
+  validator (smol-toml adapter).
 - `standards/registry`: versioned standard references.
-- `conformance/json`: project-owned JSON fixtures and manifest.
+- `conformance/json`, `conformance/toml`: project-owned fixtures,
+  manifests, and vendored suites.
 
 ```sh
 pnpm install
@@ -34,7 +37,8 @@ Each package must implement the scripts it participates in.
 ## Runtime compatibility
 
 `scripts/runtime-smoke.mjs` imports the built public exports of
-`@strictkit/core` and `@strictkit/validator-json` and asserts that each
+`@strictkit/core`, `@strictkit/validator-json`, and
+`@strictkit/validator-toml` and asserts that each
 module loads and exposes runtime exports. The Node, Bun, and Deno jobs
 invoke that script with the corresponding runtime (`node`, `bun`, or
 `deno run --node-modules-dir=manual`, which uses the pnpm-installed
