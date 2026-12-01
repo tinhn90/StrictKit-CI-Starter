@@ -418,3 +418,95 @@ describe("symlinks and dotfiles", () => {
     expect(literal.files).toEqual([".hidden.json"]);
   });
 });
+
+describe("CI performance behavior", () => {
+  let tmp = "";
+
+  beforeEach(async () => {
+    tmp = await fs.mkdtemp(path.join(os.tmpdir(), "strictkit-perf-"));
+    for (let d = 0; d < 5; d++) {
+      await fs.mkdir(path.join(tmp, `d${d}`));
+      for (let f = 0; f < 100; f++) {
+        const body = f === 7 ? "[1,]" : `{"id":${d * 100 + f}}`;
+        await fs.writeFile(path.join(tmp, `d${d}`, `f${f}.json`), body);
+      }
+    }
+  });
+
+  afterEach(async () => {
+    await fs.rm(tmp, { recursive: true, force: true });
+  });
+
+  it("batches stdout writes instead of one write per file", async () => {
+    const chunks: string[] = [];
+    const code = await runCli(["validate", "**/*.json"], {
+      cwd: tmp,
+      stdout: { write: (chunk: string) => chunks.push(chunk) },
+      stderr: { write: () => undefined },
+    });
+    expect(code).toBe(1);
+    const output = chunks.join("");
+    expect(output.split("\n").filter((l) => l.startsWith("PASS"))).toHaveLength(
+      495,
+    );
+    expect(output).toContain("FAIL  d3/f7.json\n");
+    expect(chunks.length).toBeLessThanOrEqual(5);
+  });
+
+  it("writes all stdout before IO errors on stderr, in file order", async () => {
+    const log: string[] = [];
+    const code = await runCli(["validate", "d0/*.json", "missing.json"], {
+      cwd: tmp,
+      stdout: { write: (chunk: string) => log.push(`out:${chunk}`) },
+      stderr: { write: (chunk: string) => log.push(`err:${chunk}`) },
+    });
+    expect(code).toBe(2);
+    expect(log.at(-1)).toBe("err:File not found: missing.json\n");
+    expect(log.slice(0, -1).every((entry) => entry.startsWith("out:"))).toBe(
+      true,
+    );
+    const files = log
+      .slice(0, -1)
+      .map((entry) => entry.slice(4))
+      .join("")
+      .split("\n")
+      .filter((l) => /^(PASS|FAIL) {2}/.test(l))
+      .map((l) => l.slice(6));
+    expect(files).toEqual([...files].sort());
+    expect(files).toHaveLength(100);
+  });
+
+  it("ships the bin as one self-contained bundle (no StrictKit module resolution at startup)", async () => {
+    const bundle = fileURLToPath(
+      new URL("../dist/strictkit.bundle.js", import.meta.url),
+    );
+    const source = await fs.readFile(bundle, "utf8");
+    const specifiers = [
+      ...source.matchAll(/\b(?:import|from)\s*\(?\s*["']([^"']+)["']/g),
+    ].map((match) => match[1]);
+    expect(specifiers.every((s) => s?.startsWith("node:"))).toBe(true);
+    const shim = await fs.readFile(
+      fileURLToPath(new URL("../bin/strictkit.js", import.meta.url)),
+      "utf8",
+    );
+    expect(shim).toContain("../dist/strictkit.bundle.js");
+  });
+
+  it("the bundled bin prints byte-identical output and exit codes to runCli", async () => {
+    const bin = fileURLToPath(new URL("../bin/strictkit.js", import.meta.url));
+    for (const args of [
+      ["validate", "**/*.json"],
+      ["validate", "--format", "github", "d1/*.json", "nope.json"],
+      ["validate", "--no-strict", "--max-depth", "0", "d2/*.json"],
+    ]) {
+      const expected = await invoke(args, tmp);
+      const actual = spawnSync(process.execPath, [bin, ...args], {
+        cwd: tmp,
+        encoding: "utf8",
+      });
+      expect(actual.status).toBe(expected.code);
+      expect(actual.stdout).toBe(expected.stdout);
+      expect(actual.stderr).toBe(expected.stderr);
+    }
+  });
+});
