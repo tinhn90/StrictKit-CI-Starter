@@ -1,0 +1,39 @@
+{
+  "name": "@strictkit/cli",
+  "version": "0.1.0",
+  "description": "StrictKit CLI: validate files as RFC 8259 JSON.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tinhn90/StrictKit-CI-Starter.git",
+    "directory": "packages/cli"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "bin": {
+    "strictkit": "./bin/strictkit.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "bin",
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "clean": "node -e \"for (const p of ['dist', '.turbo']) require('node:fs').rmSync(p, { recursive: true, force: true })\""
+  },
+  "dependencies": {
+    "@strictkit/validator-json": "workspace:*"
+  }
+}
