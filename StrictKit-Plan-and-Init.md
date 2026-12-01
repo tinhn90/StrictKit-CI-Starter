@@ -909,3 +909,89 @@ Conformance evidence (`pnpm test:conformance`):
   `valid/` file must be accepted and its data must match the expected
   JSON; every `invalid/` file must be rejected. Recorded deviations live
   in `deviations.json` with a reason each.
+## 16. Validator: YAML (YAML 1.2.2)
+
+**Order note:** the remaining MVP validators are delivered URI, TOML,
+YAML, XML, then JSON Schema, each on its own branch and pull request,
+test-first. YAML moves ahead of XML because its adapter is ready to
+gate on the official suite, while XML needs a project-owned
+well-formedness checker (see section 17).
+
+**Standard:** YAML Ain't Markup Language version 1.2.2 (October 2021),
+core schema (§10.3). Registry entry `yaml-1.2.2`.
+
+**Package:** `@strictkit/validator-yaml`. Parser adapter (section 2):
+[`yaml`](https://eemeli.org/yaml/) 2.9.1 (ISC, no dependencies, ESM),
+configured with the 1.2 core schema, unique keys, and no YAML 1.1 tag
+resolution.
+
+### 16.1 Scope
+
+In scope:
+
+- Every document of a stream (`---` / `...`), with directives
+  (`%YAML`, `%TAG`), anchors and aliases, tags, block and flow styles.
+- Duplicate mapping keys are errors (§3.2.1.3: keys are unique),
+  including equal null keys.
+- Unknown tags, including YAML 1.1 tags such as `!!set`, `!!binary`
+  and `!!omap`, are valid but warned (`yaml.tag-resolve-failed`); their
+  content is loaded as plain data.
+- Resource limits: `maxDepth` bounds collection nesting
+  (`yaml.max-depth-exceeded`); alias expansion is capped
+  (`yaml.alias-limit-exceeded`) against "billion laughs" input.
+- `Uint8Array` input: UTF-8, or UTF-16 with a byte order mark.
+
+Out of scope: YAML 1.1 and the JSON / failsafe schemas, schema
+validation of the data, UTF-32 input, and `!!merge` (`<<`) keys (YAML
+1.1 only; they load as ordinary keys).
+
+`strict` has no effect. Errors from the parser use its stable error
+code, converted to kebab case under `yaml.` (for example
+`DUPLICATE_KEY` becomes `yaml.duplicate-key`); parser warnings become
+warnings the same way. `data` is the array of document values.
+
+### 16.2 Test list (written before the implementation)
+
+PASS:
+
+1. `a: 1\nb: [x, y]\n`, data `[{a: 1, b: ["x", "y"]}]`
+2. two documents `--- 1\n--- 2\n`, data `[1, 2]`
+3. anchors and aliases `a: &x 1\nb: *x\n`
+4. `%YAML 1.2\n---\nk: v\n`
+5. `s: !!set {a, b}` is valid with warning `yaml.tag-resolve-failed`
+6. `n: 0o17\nf: .inf\nb: true\nx: yes` gives 15, Infinity, true, and
+   the string `"yes"` (core schema, not 1.1)
+
+FAIL:
+
+7. `a: 1\na: 2\n` is `yaml.duplicate-key` at line 2
+8. `a:\n\t- b\n` (tab indentation) is rejected
+9. `[a, b` (unterminated flow sequence) is rejected
+10. `a: *missing` is `yaml.bad-alias`
+11. a billion-laughs document is `yaml.alias-limit-exceeded`
+12. nesting deeper than `maxDepth` is `yaml.max-depth-exceeded`
+13. invalid UTF-8 bytes are `yaml.invalid-encoding`
+
+Conformance evidence (`pnpm test:conformance`):
+
+- `conformance/yaml/manifest.json`: project-owned fixtures (valid,
+  invalid, edge, adversarial) with exact expected codes.
+- `conformance/yaml/vendor/yaml-test-suite`: the official
+  [yaml-test-suite](https://github.com/yaml/yaml-test-suite) data
+  release `data-2022-01-17` (MIT), keeping `in.yaml`, `in.json`,
+  `error`, and `===` per case. Cases with `error` must be rejected;
+  the rest must be accepted and, when `in.json` exists, the data must
+  equal it (key order ignored). Recorded deviations live in
+  `deviations.json` with a reason each.
+
+Result: 31/31 project fixtures and 402/402 suite cases as expected, with
+one recorded deviation: `2JQS` (two empty keys) is rejected as a
+duplicate key on purpose (16.1). Two suite cases the parser accepts
+(`9MMA` directive without a document, `SF5V` repeated `%YAML`) are
+caught by the adapter's directive check, and the empty node the parser
+creates for a lone `...` marker is not reported as a document.
+
+Review round 1 (PR #5): equal collection keys are rejected as
+`yaml.duplicate-key` (structural comparison); `maxDepth` follows
+aliases; alias errors carry a location; distinct keys that collide in
+`data` warn `yaml.key-collision`; turbo watches `conformance/yaml/**`.
