@@ -746,3 +746,9 @@ Conformance evidence (`pnpm test:conformance`):
   files and `remotes` (served from memory, never over the network).
   Every test must match its `valid` flag. Optional tests are not run.
   Recorded deviations live in `deviations.json`.
+
+Result (green): 14/14 unit tests, 37/37 project cases, and 1218/1218
+JSON-Schema-Test-Suite 23.2.0 required draft2020-12 tests with no
+deviations. A false subschema under `additionalProperties`,
+`unevaluatedProperties`, or `unevaluatedItems` reports that keyword's
+code; identical code and path pairs are reported once.

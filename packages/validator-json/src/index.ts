@@ -88,3 +88,6 @@ export const jsonValidator: Validator<JsonValue> = createValidator<JsonValue>({
     });
   },
 });
+
+/** Synchronous strict parser over decoded text, for validators built on JSON (for example JSON Schema). */
+export { parseJson, type ParseSettings } from "./parser.js";
