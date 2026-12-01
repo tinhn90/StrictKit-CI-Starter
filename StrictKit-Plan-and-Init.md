@@ -556,3 +556,86 @@ Expected outcome:
 **Project rule:** Never trade standards accuracy for a larger validator
 count. A small set of well-tested validators is more valuable than a
 large catalog with unverified compliance.
+
+## 15. Validator: TOML (TOML 1.0.0)
+
+**Order note:** the remaining MVP validators are delivered URI, TOML,
+XML, YAML, then JSON Schema, each on its own branch and pull request,
+test-first. URI is section 14 on its own branch.
+
+**Standard:** TOML v1.0.0 (January 2021). Registry entry `toml-1.0.0`.
+
+**Package:** `@strictkit/validator-toml`. Parser adapter (section 2):
+[`smol-toml`](https://github.com/squirrelchat/smol-toml) (BSD-3-Clause,
+no dependencies, ESM) does the parsing, including table redefinition
+rules, integer range, and local dates and times. `smol-toml` implements
+TOML **1.1.0**, which accepts syntax that 1.0.0 rejects, so the adapter
+adds a small project-owned lexical pass over the accepted text that
+rejects 1.1-only syntax and calendar-invalid dates. The pass tracks
+strings, comments, headers, arrays, and inline tables only; it is not a
+second parser.
+
+### 15.1 Scope
+
+In scope: the whole TOML 1.0.0 document grammar as gated by the vendored
+toml-test 1.0.0 file list, plus:
+
+- 1.1-only syntax is an error (`toml.unsupported-syntax`): newlines and
+  trailing commas in inline tables, `\x` and `\e` escapes, and times
+  without seconds.
+- Dates must exist in the calendar (`toml.invalid-date`), for example
+  `2023-02-29`.
+- `Uint8Array` input must be UTF-8.
+- `maxDepth` bounds inline array and table nesting
+  (`toml.max-depth-exceeded`).
+
+Out of scope: TOML 1.1.0 (a separate validator if needed), preserving
+the integer/float distinction of integral floats in `data` (`1.0`
+parses as the number `1`), sub-millisecond time precision in `data`,
+and schema or key-naming rules.
+
+`strict` has no effect: TOML 1.0.0 has no optional findings, so every
+issue is an error. Parsing stops at the first error.
+
+### 15.2 Issue codes
+
+`toml.invalid-encoding`, `toml.syntax-error` (any grammar or semantic
+error reported by the parser, with its line and column),
+`toml.unsupported-syntax`, `toml.invalid-date`,
+`toml.max-depth-exceeded`, plus Core codes.
+
+### 15.3 Test list (written before the implementation)
+
+PASS:
+
+1. `title = "x"` with a `[owner]` table and `dob = 1979-05-27T07:32:00-08:00`
+2. `[[products]]` array of tables, twice
+3. dotted keys `a.b.c = 1`
+4. `big = 9223372036854775807` (int64 max)
+5. `leap = 2024-02-29`
+6. `t = 07:32:00` (local time with seconds)
+
+FAIL:
+
+7. `a = 1` then `a = 2` is `toml.syntax-error` (duplicate key) at line 2
+8. `[t]` twice is `toml.syntax-error`
+9. `x = 9223372036854775808` is `toml.syntax-error` (int64 overflow)
+10. `t = { a = 1, }` is `toml.unsupported-syntax` (1.1 trailing comma)
+11. `t = {\n a = 1 }` is `toml.unsupported-syntax` (1.1 newline)
+12. `s = "\x41"` and `s = "\e"` are `toml.unsupported-syntax`
+13. `t = 07:32` is `toml.unsupported-syntax` (1.1 optional seconds)
+14. `d = 2023-02-29` is `toml.invalid-date`; `2023-02-29 = 1` stays
+    valid (a bare key, not a date)
+15. invalid UTF-8 bytes are `toml.invalid-encoding`; nesting deeper
+    than `maxDepth` is `toml.max-depth-exceeded`
+
+Conformance evidence (`pnpm test:conformance`):
+
+- `conformance/toml/manifest.json`: project-owned fixtures (valid,
+  invalid, edge, adversarial) with exact expected codes.
+- `conformance/toml/vendor/toml-test`: the official
+  [toml-test](https://github.com/toml-lang/toml-test) suite at tag
+  v2.2.0 (MIT), only the files listed in `files-toml-1.0.0`. Every
+  `valid/` file must be accepted and its data must match the expected
+  JSON; every `invalid/` file must be rejected. Recorded deviations live
+  in `deviations.json` with a reason each.
