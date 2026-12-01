@@ -17,7 +17,41 @@ const USAGE = `Usage: strictkit validate [--max-depth N] [--max-input-size SIZE]
 Exit codes: 0 all files valid, 1 some files invalid, 2 usage or IO error.
 `;
 
-const OUTPUT_CHUNK = 256 * 1024;
+/** Flush stdout when the pending buffer reaches this many UTF-8 bytes. */
+const OUTPUT_CHUNK_BYTES = 256 * 1024;
+
+function isBrokenPipe(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code: unknown }).code === "EPIPE"
+  );
+}
+
+/** Write stdout, swallowing EPIPE so `| head` does not dump a stack or change the exit code. */
+function writeStdout(stdout: CliIo["stdout"], chunk: string): void {
+  try {
+    stdout.write(chunk);
+  } catch (error) {
+    if (isBrokenPipe(error)) return;
+    throw error;
+  }
+}
+
+const epipeGuarded = new WeakSet<object>();
+
+function ignoreBrokenPipe(stdout: CliIo["stdout"]): void {
+  const stream = stdout as CliIo["stdout"] & {
+    on?(event: "error", listener: (error: unknown) => void): unknown;
+  };
+  if (epipeGuarded.has(stream) || typeof stream.on !== "function") return;
+  epipeGuarded.add(stream);
+  stream.on("error", (error: unknown) => {
+    if (isBrokenPipe(error)) return;
+    throw error;
+  });
+}
 
 interface ParsedArgs {
   help: boolean;
@@ -41,6 +75,7 @@ export async function runCli(
   const stdout = io.stdout ?? process.stdout;
   const stderr = io.stderr ?? process.stderr;
   const cwd = io.cwd ?? process.cwd();
+  ignoreBrokenPipe(stdout);
 
   const parsed = parseArgs(args);
   if (parsed.help) {
@@ -100,12 +135,12 @@ export async function runCli(
       result.errors,
       result.warnings,
     );
-    if (pending.length >= OUTPUT_CHUNK) {
-      stdout.write(pending);
+    if (Buffer.byteLength(pending) >= OUTPUT_CHUNK_BYTES) {
+      writeStdout(stdout, pending);
       pending = "";
     }
   }
-  if (pending !== "") stdout.write(pending);
+  if (pending !== "") writeStdout(stdout, pending);
 
   if (ioErrors.length > 0) {
     for (const error of ioErrors) stderr.write(`${error}\n`);
