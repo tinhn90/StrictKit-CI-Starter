@@ -52,6 +52,10 @@ export interface ParseSettings {
 /** Caps against entity-expansion attacks ("billion laughs"). */
 export const MAX_ENTITY_EXPANSIONS = 100_000;
 export const MAX_EXPANDED_CHARACTERS = 1_000_000;
+/** Entities (general or parameter) expanded inside one another. */
+export const MAX_ENTITY_DEPTH = 64;
+/** maxDepth is clamped to this, so element nesting cannot exhaust the call stack. */
+export const MAX_ELEMENT_DEPTH = 1000;
 
 interface Entity {
   name: string;
@@ -510,6 +514,13 @@ export class XmlParser {
         sc.at(offset),
         "4.1",
       );
+    if (this.#active.size >= MAX_ENTITY_DEPTH)
+      throw new XmlError(
+        "xml.entity-expansion-limit",
+        `Entities are nested more than ${MAX_ENTITY_DEPTH} levels deep`,
+        sc.at(offset),
+        "4.1",
+      );
     this.#active.add(key);
   }
 
@@ -894,10 +905,13 @@ export class XmlParser {
 
   #element(sc: Scanner, depth: number): XmlElement {
     this.#step();
-    if (depth > this.#settings.maxDepth)
+    const limit = Math.min(this.#settings.maxDepth, MAX_ELEMENT_DEPTH);
+    if (depth > limit)
       throw new XmlError(
         "xml.max-depth-exceeded",
-        `Element nesting exceeds maxDepth (${this.#settings.maxDepth})`,
+        limit < this.#settings.maxDepth
+          ? `Element nesting exceeds the supported maximum (${MAX_ELEMENT_DEPTH})`
+          : `Element nesting exceeds maxDepth (${limit})`,
         sc.at(),
         "3",
       );

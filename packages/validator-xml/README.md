@@ -24,7 +24,8 @@ import { xmlValidator } from "@strictkit/validator-xml";
   are dropped.
 - `decodeXml(bytes)`: encoding detection and decoding (§4.3.3).
 - `xmlStandard`, `xmlImplementationCoverage`, `XML_ISSUE_CODES`,
-  `MAX_ENTITY_EXPANSIONS`, `MAX_EXPANDED_CHARACTERS`.
+  `MAX_ENTITY_EXPANSIONS`, `MAX_EXPANDED_CHARACTERS`, `MAX_ENTITY_DEPTH`,
+  `MAX_ELEMENT_DEPTH`.
 
 ## Issue codes
 
@@ -51,9 +52,13 @@ validity constraint, not a well-formedness one).
 
 External entities, external parameter entities, and external DTD
 subsets are never read (no XXE). Entity expansion is capped at
-`MAX_ENTITY_EXPANSIONS` expansions or `MAX_EXPANDED_CHARACTERS`
-characters, recursion is an error, and `maxDepth` bounds element
-nesting.
+`MAX_ENTITY_EXPANSIONS` expansions, `MAX_EXPANDED_CHARACTERS`
+characters, or `MAX_ENTITY_DEPTH` (64) entities nested inside one
+another; recursion is an error. `maxDepth` bounds element nesting and is
+clamped to `MAX_ELEMENT_DEPTH` (1000) because the parser recurses per
+element. A call-stack overflow is still reported as
+`xml.max-depth-exceeded`: `validate()` never throws on resource
+exhaustion.
 
 ## Implementation
 
@@ -67,9 +72,10 @@ W3C suite tests used here.
 
 - project-owned fixtures in `conformance/xml/manifest.json` (valid,
   edge, invalid, adversarial) with exact expected codes;
-- the W3C XML Conformance Test Suite xmlts20130923, the 1259 tests that
+- the W3C XML Conformance Test Suite xmlts20130923, the 1642 tests that
   apply to a non-validating XML 1.0 Fifth Edition processor without
   external entities (`conformance/xml/vendor/xmlts/tests.json`):
-  not-wf=863 rejected, valid=269 and invalid=127 accepted. Deviations:
+  not-wf=924 rejected, valid=579 and invalid=139 accepted (including
+  the 383 `XML1.0-errata4e` Fifth Edition tests). Deviations:
   none. Only acceptance and rejection are compared, not the error kind
   or the canonical output.

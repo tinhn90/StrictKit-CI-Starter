@@ -9,7 +9,12 @@ import {
 import { XmlError, XmlParser, type XmlDocument } from "./parser.js";
 
 export type { XmlDocument, XmlElement } from "./parser.js";
-export { MAX_ENTITY_EXPANSIONS, MAX_EXPANDED_CHARACTERS } from "./parser.js";
+export {
+  MAX_ELEMENT_DEPTH,
+  MAX_ENTITY_DEPTH,
+  MAX_ENTITY_EXPANSIONS,
+  MAX_EXPANDED_CHARACTERS,
+} from "./parser.js";
 
 const STANDARD_ID = "xml-1.0-5e";
 
@@ -71,7 +76,8 @@ export const xmlImplementationCoverage: ImplementationCoverage = {
   ],
   limitations: [
     "Processing stops at the first fatal error, so at most one error is reported.",
-    "Entity expansion is capped at 100000 expansions or 1000000 characters (xml.entity-expansion-limit).",
+    "Entity expansion is capped at 100000 expansions, 1000000 characters, or 64 levels of entities inside entities (xml.entity-expansion-limit).",
+    "maxDepth is clamped to 1000 (MAX_ELEMENT_DEPTH) because the parser recurses per element; a call-stack overflow is still reported as xml.max-depth-exceeded, never thrown.",
     "After an external or undeclared parameter-entity reference, later declarations are parsed but not processed (§5.1); undeclared general entities then only warn (xml.entity-not-expanded).",
     "Locations are 1-based line and column and 0-based offset in UTF-16 code units of the decoded text after end-of-line normalization; errors inside an entity's replacement text point to the reference.",
     "strict has no effect. data drops comments and processing instructions and merges CDATA sections into text.",
@@ -215,14 +221,23 @@ export const xmlValidator: Validator<XmlDocument> =
       try {
         data = parser.parse(normalized);
       } catch (error) {
-        if (!(error instanceof XmlError)) throw error;
-        issues.push({
-          code: error.code,
-          severity: "error",
-          message: error.message,
-          location: locate(normalized, error.offset),
-          standardReference: { id: STANDARD_ID, section: error.section },
-        });
+        if (error instanceof XmlError)
+          issues.push({
+            code: error.code,
+            severity: "error",
+            message: error.message,
+            location: locate(normalized, error.offset),
+            standardReference: { id: STANDARD_ID, section: error.section },
+          });
+        // Last-resort guard: validate() never throws on resource exhaustion.
+        else if (error instanceof RangeError)
+          issues.push({
+            code: XML_ISSUE_CODES.maxDepthExceeded,
+            severity: "error",
+            message: "Nesting exhausted the parser's call stack",
+            standardReference: { id: STANDARD_ID, section: "3" },
+          });
+        else throw error;
       }
       for (const warning of parser.warnings)
         issues.push({

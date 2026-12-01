@@ -665,3 +665,9 @@ W3C tests (not-wf=863 rejected, valid=269 and invalid=127 accepted)
 with no deviations. Two fixes came from the suite: character
 references may have any number of leading zeros, and a UTF-16 byte
 order mark must not contradict the encoding declaration.
+
+Review round 1 (PR #7): entity nesting is capped at 64 levels, maxDepth
+is clamped to 1000, and a call-stack overflow becomes
+`xml.max-depth-exceeded` instead of a thrown RangeError. The W3C
+selection now also takes the 383 `XML1.0-errata4e` (EDITION 5) tests:
+1642/1642 (not-wf=924, valid=579, invalid=139), no deviations.
