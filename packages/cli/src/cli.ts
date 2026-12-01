@@ -116,6 +116,7 @@ export async function runCli(
   // sync read is ~15x faster than awaiting fs/promises (no threadpool hops).
   let invalid = false;
   let pending = "";
+  let pendingBytes = 0;
   for (const file of files) {
     const abs = path.resolve(cwd, file);
     let bytes: Uint8Array;
@@ -128,16 +129,19 @@ export async function runCli(
     }
     const result = await jsonValidator.validate(bytes, options);
     if (!result.valid) invalid = true;
-    pending += formatIssues(
+    const text = formatIssues(
       parsed.format,
       file,
       result.valid,
       result.errors,
       result.warnings,
     );
-    if (Buffer.byteLength(pending) >= OUTPUT_CHUNK_BYTES) {
+    pending += text;
+    pendingBytes += Buffer.byteLength(text);
+    if (pendingBytes >= OUTPUT_CHUNK_BYTES) {
       writeStdout(stdout, pending);
       pending = "";
+      pendingBytes = 0;
     }
   }
   if (pending !== "") writeStdout(stdout, pending);
