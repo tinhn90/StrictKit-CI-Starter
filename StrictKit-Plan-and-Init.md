@@ -1,7 +1,7 @@
 # StrictKit --- Project Plan & Initialization
 
-**Document version:** 1.2\
-**Status:** Ready to initialize\
+**Document version:** 1.3\
+**Status:** Milestone 1 is on `main`; `@strictkit/cli` is planned test-first (section 13)\
 **Architecture:** TypeScript monorepo · pnpm · Turborepo\
 **Targets:** Node.js, Browser, Deno, Bun\
 **Validation philosophy:** Strict by default · standards-first ·
@@ -119,6 +119,7 @@ strictkit/
 ├── packages/
 │   ├── core/
 │   ├── validator-json/
+│   ├── cli/                       # JSON validation CLI (section 13)
 │   ├── validator-json-schema/
 │   ├── validator-yaml/
 │   ├── validator-xml/
@@ -285,6 +286,9 @@ percentages must not be invented or inferred from a small fixture set.
                           security, docs,         
                           benchmarks              
   -----------------------------------------------------------------------
+
+Phase 6's CLI is brought forward for the JSON validator that already
+exists (see section 13). It does not add other format validators.
 
 Indicative schedule for a small focused team: 8--10 weeks. Actual timing
 depends on specification coverage, parser selection, and test-suite
@@ -520,8 +524,10 @@ Pin GitHub Actions to reviewed commit SHAs.
     `@strictkit/validator-json`.
 10. Add runtime CI jobs that import those exports on Node, Bun, and
     Deno.
-11. Add the aggregate `validator` package.
-12. Add a real browser runner, then enable the browser CI job.
+11. Add `@strictkit/cli` (`strictkit validate`) for the JSON validator,
+    test-first (section 13).
+12. Add the aggregate `validator` package.
+13. Add a real browser runner, then enable the browser CI job.
 
 ## 11. Release gates (Phase 7)
 
@@ -557,6 +563,172 @@ Expected outcome:
 count. A small set of well-tested validators is more valuable than a
 large catalog with unverified compliance.
 
+
+## 13. CLI (`@strictkit/cli`) --- test-first plan
+
+**Scope:** a workspace package `@strictkit/cli` that exposes the binary
+`strictkit`. The only validator wired in this milestone is
+`@strictkit/validator-json` (RFC 8259), reused as is. No new runtime
+dependencies. Globbing uses `node:fs` (a small walker; `fs.glob` is not
+available on the Node 20 CI matrix). Packages are not published yet;
+`pnpm exec strictkit` works in this repo once the package is a root
+workspace dependency.
+
+### 13.1 Command
+
+``` text
+strictkit validate [--max-depth N] [--max-input-size SIZE]
+                   [--strict|--no-strict] [--format text|github]
+                   <globs...>
+```
+
+| Item | Contract |
+| --- | --- |
+| Exit 0 | Every matched file has `result.valid === true`. Warnings do not fail the run. |
+| Exit 1 | At least one file is invalid (`result.valid === false`), and there was no usage or IO error. |
+| Exit 2 | Usage error (missing command or globs, unknown flag, invalid flag value, both `--strict` and `--no-strict`) or IO error (a literal path does not exist, a glob matches nothing, a file cannot be read). If both invalid files and IO errors occur, exit 2. |
+| `--max-depth N` | Forwarded to `ValidationOptions.maxDepth`. `N` is a non-negative safe integer. Default is the core default (512). |
+| `--max-input-size SIZE` | Forwarded to `maxInputSize`. `SIZE` is a non-negative safe integer in bytes. Default is the core default (10 MiB). |
+| `--strict` / `--no-strict` | Forwarded to `strict`. Default is `--strict` (core default `true`). |
+| `--format text` | Default. Human-readable PASS/FAIL/WARN lines on stdout; issue details include code, message, and line/column when present. |
+| `--format github` | One annotation per issue: `::error file=<path>,line=<line>,col=<column>::<code> <message>` and `::warning file=...`. Omit `line` / `col` when the issue has no location (Core codes such as `core.input-too-large` have no line/col today; JSON parser issues do. Do not change the validator just to add locations). |
+| `<globs...>` | One or more file paths, directory paths, or globs relative to the working directory. A directory expands to `**/*.json` under it. Only `*`, `**`, and `?` are required in globs. |
+| `--help` / `-h` | Print usage to stdout and exit 0. |
+| Processing | Read every matched file (bytes) and call `jsonValidator.validate`. Do not stop at the first invalid file, so CI sees every issue. |
+
+Locations already exist on JSON parser issues (`location.line` 1-based,
+`location.column` 1-based). Core engine issues (`core.input-too-large`,
+`core.aborted`, `core.timeout`, `core.too-many-issues`) have no location.
+Adding locations to those codes is not in scope.
+
+### 13.2 Work order (test-first)
+
+Write the tests listed in 13.3 and commit them while they fail (red).
+Only then implement until they pass (green). Do not expand the
+package set, the fixture tree, or the runner. Reuse
+`conformance/json/fixtures/...` as test inputs.
+
+| Phase | Work | Exit criteria |
+| --- | --- | --- |
+| A. Plan | This section in `StrictKit-Plan-and-Init.md` | Plan committed on `feature/cli-test-first` |
+| B. Red | Package skeleton + the test list in 13.3; `runCli` is an unimplemented stub | `pnpm --filter @strictkit/cli test` fails, and each failure is a wrong exit code or missing output, not a missing test file |
+| C. Green | Implement the CLI; hook it into the workspace (`build` / `test` / `lint` / `typecheck`) | `pnpm install`, `pnpm build`, `pnpm test`, `pnpm lint`, `pnpm typecheck`, and `pnpm test:conformance` all pass |
+| D. CI (optional if it fits cleanly) | One step in the existing `repository` job after the build | The step runs `pnpm exec strictkit validate --format github` on a small sample of already-valid fixtures |
+
+### 13.3 Tests to write before implementation
+
+All tests drive `runCli` (and at least one test spawns the `strictkit`
+bin) against the existing fixtures. They assert exit codes and, where
+noted, stdout/stderr.
+
+**Exit codes**
+
+1. `validate` on `conformance/json/fixtures/valid/object.json` exits 0.
+2. `validate` on `conformance/json/fixtures/invalid/leading-zero.json` exits 1.
+3. `validate` on a path that does not exist exits 2.
+4. No arguments, an unknown flag, `--format` with a bad value, or a
+   non-integer `--max-depth` / `--max-input-size` exits 2 and prints
+   usage (or an error) to stderr.
+5. A glob that matches no files exits 2.
+
+**`--format github`**
+
+6. An invalid file prints `::error file=<path>,line=<line>,col=<column>::<code> <message>`
+   (for `leading-zero.json`, code `json.invalid-number`, message
+   `Leading zeros are not allowed`).
+7. A valid file with a warning (`fixtures/edge/big-integer.json`) exits 0
+   and prints `::warning file=<path>,line=<line>,col=<column>::json.unsafe-integer <message>`.
+8. `core.input-too-large` (object.json with `--max-input-size 16`) prints
+   `::error file=<path>::core.input-too-large ...` with no `line=` / `col=`.
+
+**Flags and globs**
+
+9. `--max-depth 10` on `fixtures/adversarial/depth-10.json` exits 0;
+   `--max-depth 9` exits 1 with `json.max-depth-exceeded`.
+10. `--max-input-size 16` on `fixtures/valid/object.json` exits 1 with
+    `core.input-too-large`.
+11. `--strict` on `fixtures/invalid/duplicate-key.json` exits 1 with
+    `json.duplicate-key`; `--no-strict` on the same file exits 0 and
+    may report that code as a warning.
+12. Glob `conformance/json/fixtures/valid/*.json` exits 0. A glob that
+    includes an invalid fixture exits 1.
+
+**The eight worked examples (section 13.4)**
+
+13. Each PASS example exits 0. Each FAIL example, with the options in
+    the table, exits 1 and reports the expected issue code.
+
+### 13.4 PASS / FAIL examples (validator result)
+
+These are existing conformance fixtures. A FAIL input is still a
+passing CI test when the expected error code matches. The CLI uses the
+same `result.valid` rule: warnings do not change the exit code.
+
+**PASS (`result.valid === true`, CLI exit 0)**
+
+| Id / file | Input | Expected | Why |
+| --- | --- | --- | --- |
+| `object` --- `fixtures/valid/object.json` | `{"name": "StrictKit", "tags": ["json", "rfc8259"], "nested": {"ok": true, "none": null}}` | `valid: true`, no errors or warnings | Ordinary RFC 8259 §4 object. Reused as a FAIL when size-limited. |
+| `whitespace` --- `fixtures/valid/whitespace.json` | Array `[1, 2]` with space, tab, CR, and LF around tokens | `valid: true` | RFC 8259 §2: only those four whitespace characters are insignificant. |
+| `big-integer` --- `fixtures/edge/big-integer.json` | `[9007199254740993]` | `valid: true`, warning `json.unsafe-integer` --- "Integer is outside [-(2**53)+1, (2**53)-1] and may lose precision" | Grammatical §6 integer outside the JS safe-integer range. A warning does not fail the input or the CLI. |
+| `depth-10-at-limit` --- `fixtures/adversarial/depth-10.json` with `--max-depth 10` | ` harmon` (10 nested arrays) | `valid: true` | Nesting equal to `maxDepth` is allowed. The core default is 512. |
+
+**FAIL (`result.valid === false`, CLI exit 1)**
+
+| Id / file | Input | Expected | Why |
+| --- | --- | --- | --- |
+| `trailing-comma-array` --- `fixtures/invalid/trailing-comma-array.json` | `[1, 2,]` | error `json.unexpected-character` --- "Unexpected character ']'. Expected a JSON value" | Trailing commas are not in the RFC 8259 grammar. Parsing stops at the first syntax error. |
+| `leading-zero` --- `fixtures/invalid/leading-zero.json` | `[01]` | error `json.invalid-number` --- "Leading zeros are not allowed" (RFC §6) | `01` is not a legal number. |
+| `duplicate-key` --- `fixtures/invalid/duplicate-key.json` | `{"a": 1, "a": 2}` | error `json.duplicate-key` --- "Duplicate object member name" (RFC §4) under default `--strict` | `--no-strict` on the same file is a PASS (`valid: true`, warning `json.duplicate-key`). |
+| `input-too-large` --- same file as `object`, `--max-input-size 16` | the 89-byte `object.json` | error `core.input-too-large` --- "Input exceeds maxInputSize (16 bytes)" | Core enforces the size limit before the JSON parser runs. No line/column. |
+
+### 13.5 CI usage snippet
+
+The existing `repository` job already uses SHA-pinned `pnpm/action-setup`
+and `actions/setup-node` with `cache: pnpm`. A consumer repo (and this
+repo's optional sample step) can wire the CLI like this, after the
+package is built or installed:
+
+``` yaml
+- uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+- uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+  with:
+    node-version: 22
+    cache: pnpm
+- run: pnpm install --frozen-lockfile
+- run: pnpm build   # skip when @strictkit/cli is installed from the registry
+- run: pnpm exec strictkit validate --format github "conformance/json/fixtures/valid/*.json"
+```
+
+`--format github` turns each issue into an Actions annotation. Exit 1
+fails the step when any file is invalid; exit 2 fails it on usage or IO
+errors.
+
+### 13.6 Acceptance criteria
+
+- `@strictkit/cli` is a workspace package with a `strictkit` bin, ESM,
+  `engines.node` `>=20`, and scripts `build`, `test`, `typecheck`, `lint`,
+  `clean`, matching the existing packages.
+- The command in 13.1 honors the exit codes, flags, glob rules, and
+  formats above.
+- The tests in 13.3 failed before the implementation and pass after it.
+- `pnpm build`, `pnpm test`, `pnpm lint`, `pnpm typecheck`, and
+  `pnpm test:conformance` pass on the branch.
+- Existing conformance fixtures and `run-conformance.mjs` are unchanged.
+- No new runtime dependencies unless a gap in `node:fs` cannot be
+  filled with a small helper (none is expected).
+- `validator-json` is not modified to add locations; the CLI omits
+  `line` / `col` when they are absent.
+
+### 13.7 Files expected (keep the diff small)
+
+- `StrictKit-Plan-and-Init.md` (this section)
+- `packages/cli/` (package.json, tsconfigs, `src/`, `test/`)
+- Root `package.json` (workspace devDependency + lockfile)
+- Root `README.md` (short CLI pointer)
+- `.github/workflows/ci.yml` (optional sample step in phase D)
+
+Do not add a parallel `examples/` tree or new conformance fixtures.
 ## 14. Validator: URI (RFC 3986)
 
 **Order note:** the remaining MVP validators are delivered URI, TOML,

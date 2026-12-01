@@ -1,0 +1,420 @@
+import { spawnSync } from "node:child_process";
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { runCli } from "../src/cli.js";
+import { formatIssues } from "../src/format.js";
+import { expandPattern } from "../src/glob.js";
+
+const repoRoot = fileURLToPath(new URL("../../..", import.meta.url));
+const fixture = (...parts: string[]) =>
+  path.join("conformance", "json", "fixtures", ...parts);
+
+async function invoke(args: string[], cwd = repoRoot) {
+  let stdout = "";
+  let stderr = "";
+  const code = await runCli(args, {
+    cwd,
+    stdout: {
+      write(chunk) {
+        stdout += chunk;
+      },
+    },
+    stderr: {
+      write(chunk) {
+        stderr += chunk;
+      },
+    },
+  });
+  return { code, stdout, stderr };
+}
+
+describe("strictkit validate exit codes", () => {
+  it("exits 0 when a file is valid", async () => {
+    const result = await invoke(["validate", fixture("valid", "object.json")]);
+    expect(result.code).toBe(0);
+  });
+
+  it("exits 1 when a file is invalid", async () => {
+    const result = await invoke([
+      "validate",
+      fixture("invalid", "leading-zero.json"),
+    ]);
+    expect(result.code).toBe(1);
+  });
+
+  it("exits 2 when a literal path does not exist", async () => {
+    const result = await invoke(["validate", "no-such-file.json"]);
+    expect(result.code).toBe(2);
+    expect(result.stderr).toMatch(/no-such-file\.json/i);
+  });
+
+  it("exits 2 when there are no arguments", async () => {
+    const result = await invoke([]);
+    expect(result.code).toBe(2);
+    expect(result.stderr.length).toBeGreaterThan(0);
+  });
+
+  it("exits 2 on an unknown flag", async () => {
+    const result = await invoke([
+      "validate",
+      "--unknown-flag",
+      fixture("valid", "object.json"),
+    ]);
+    expect(result.code).toBe(2);
+    expect(result.stderr.length).toBeGreaterThan(0);
+  });
+
+  it("exits 2 on a bad --format value", async () => {
+    const result = await invoke([
+      "validate",
+      "--format",
+      "xml",
+      fixture("valid", "object.json"),
+    ]);
+    expect(result.code).toBe(2);
+    expect(result.stderr).toMatch(/format/i);
+  });
+
+  it("exits 2 on a non-integer --max-depth", async () => {
+    const result = await invoke([
+      "validate",
+      "--max-depth",
+      "nope",
+      fixture("valid", "object.json"),
+    ]);
+    expect(result.code).toBe(2);
+    expect(result.stderr).toMatch(/max-depth/i);
+  });
+
+  it("exits 2 on a non-integer --max-input-size", async () => {
+    const result = await invoke([
+      "validate",
+      "--max-input-size",
+      "nope",
+      fixture("valid", "object.json"),
+    ]);
+    expect(result.code).toBe(2);
+    expect(result.stderr).toMatch(/max-input-size/i);
+  });
+
+  it("exits 2 when a glob matches no files", async () => {
+    const result = await invoke(["validate", "does-not-exist/*.json"]);
+    expect(result.code).toBe(2);
+    expect(result.stderr.length).toBeGreaterThan(0);
+  });
+
+  it("prints usage and exits 0 for --help", async () => {
+    const result = await invoke(["--help"]);
+    expect(result.code).toBe(0);
+    expect(result.stdout).toMatch(/strictkit validate/i);
+  });
+});
+
+describe("strictkit validate --format github", () => {
+  it("prints a ::error annotation with line and column for a syntax error", async () => {
+    const file = fixture("invalid", "leading-zero.json");
+    const result = await invoke(["validate", "--format", "github", file]);
+    expect(result.code).toBe(1);
+    const output = result.stdout + result.stderr;
+    expect(output).toMatch(
+      new RegExp(
+        `^::error file=${file.replaceAll(".", "\\.")},line=1,col=2::json\\.invalid-number Leading zeros are not allowed\\s*$`,
+        "m",
+      ),
+    );
+  });
+
+  it("prints a ::warning annotation and exits 0 for an unsafe integer", async () => {
+    const file = fixture("edge", "big-integer.json");
+    const result = await invoke(["validate", "--format", "github", file]);
+    expect(result.code).toBe(0);
+    const output = result.stdout + result.stderr;
+    expect(output).toMatch(
+      new RegExp(
+        `^::warning file=${file.replaceAll(".", "\\.")},line=1,col=2::json\\.unsafe-integer Integer is outside`,
+        "m",
+      ),
+    );
+  });
+
+  it("omits line and col for core.input-too-large", async () => {
+    const file = fixture("valid", "object.json");
+    const result = await invoke([
+      "validate",
+      "--format",
+      "github",
+      "--max-input-size",
+      "16",
+      file,
+    ]);
+    expect(result.code).toBe(1);
+    const output = result.stdout + result.stderr;
+    expect(output).toMatch(
+      new RegExp(
+        `^::error file=${file.replaceAll(".", "\\.")}::core\\.input-too-large Input exceeds maxInputSize \\(16 bytes\\)\\s*$`,
+        "m",
+      ),
+    );
+    expect(output).not.toMatch(/core\.input-too-large.*line=/);
+  });
+});
+
+describe("strictkit validate flags and globs", () => {
+  const depth10 = fixture("adversarial", "depth-10.json");
+
+  it("accepts depth-10 at --max-depth 10 and rejects it at 9", async () => {
+    const allowed = await invoke(["validate", "--max-depth", "10", depth10]);
+    expect(allowed.code).toBe(0);
+    const rejected = await invoke(["validate", "--max-depth", "9", depth10]);
+    expect(rejected.code).toBe(1);
+    expect(rejected.stdout + rejected.stderr).toMatch(
+      /json\.max-depth-exceeded/,
+    );
+  });
+
+  it("rejects object.json at --max-input-size 16 with core.input-too-large", async () => {
+    const result = await invoke([
+      "validate",
+      "--max-input-size",
+      "16",
+      fixture("valid", "object.json"),
+    ]);
+    expect(result.code).toBe(1);
+    expect(result.stdout + result.stderr).toMatch(/core\.input-too-large/);
+  });
+
+  it("treats duplicate keys as an error under --strict and a warning under --no-strict", async () => {
+    const file = fixture("invalid", "duplicate-key.json");
+    const strict = await invoke(["validate", "--strict", file]);
+    expect(strict.code).toBe(1);
+    expect(strict.stdout + strict.stderr).toMatch(/json\.duplicate-key/);
+    const lenient = await invoke(["validate", "--no-strict", file]);
+    expect(lenient.code).toBe(0);
+    expect(lenient.stdout + lenient.stderr).toMatch(/json\.duplicate-key/);
+  });
+
+  it("exits 0 for the valid/*.json glob and 1 when a glob includes an invalid fixture", async () => {
+    const valid = await invoke([
+      "validate",
+      "conformance/json/fixtures/valid/*.json",
+    ]);
+    expect(valid.code).toBe(0);
+    const mixed = await invoke([
+      "validate",
+      "conformance/json/fixtures/invalid/leading-zero.json",
+      "conformance/json/fixtures/valid/*.json",
+    ]);
+    expect(mixed.code).toBe(1);
+  });
+});
+
+describe("eight plan examples", () => {
+  it.each([
+    {
+      id: "object",
+      args: ["validate", fixture("valid", "object.json")],
+    },
+    {
+      id: "whitespace",
+      args: ["validate", fixture("valid", "whitespace.json")],
+    },
+    {
+      id: "big-integer",
+      args: ["validate", fixture("edge", "big-integer.json")],
+    },
+    {
+      id: "depth-10-at-limit",
+      args: [
+        "validate",
+        "--max-depth",
+        "10",
+        fixture("adversarial", "depth-10.json"),
+      ],
+    },
+  ])("PASS $id exits 0", async ({ args }) => {
+    expect((await invoke(args)).code).toBe(0);
+  });
+
+  it.each([
+    {
+      id: "trailing-comma-array",
+      args: ["validate", fixture("invalid", "trailing-comma-array.json")],
+      code: "json.unexpected-character",
+    },
+    {
+      id: "leading-zero",
+      args: ["validate", fixture("invalid", "leading-zero.json")],
+      code: "json.invalid-number",
+    },
+    {
+      id: "duplicate-key",
+      args: ["validate", fixture("invalid", "duplicate-key.json")],
+      code: "json.duplicate-key",
+    },
+    {
+      id: "input-too-large",
+      args: [
+        "validate",
+        "--max-input-size",
+        "16",
+        fixture("valid", "object.json"),
+      ],
+      code: "core.input-too-large",
+    },
+  ])("FAIL $id exits 1 with $code", async ({ args, code }) => {
+    const result = await invoke(args);
+    expect(result.code).toBe(1);
+    expect(result.stdout + result.stderr).toMatch(
+      new RegExp(code.replaceAll(".", "\\.")),
+    );
+  });
+});
+
+describe("strictkit bin", () => {
+  it("spawns the built bin and exits 0 on a valid file", () => {
+    const bin = fileURLToPath(new URL("../dist/bin.js", import.meta.url));
+    const result = spawnSync(
+      process.execPath,
+      [bin, "validate", fixture("valid", "object.json")],
+      { encoding: "utf8", cwd: repoRoot },
+    );
+    expect(result.error).toBeUndefined();
+    expect(result.status).toBe(0);
+  });
+});
+
+describe("github format escaping", () => {
+  it("escapes %, CR, and LF in message data so a newline cannot inject a command", () => {
+    const output = formatIssues(
+      "github",
+      "ok.json",
+      false,
+      [
+        {
+          code: "json.example",
+          message: "first\n::error file=injected.json::pwned\r100% done",
+          severity: "error",
+        },
+      ],
+      [],
+    );
+    expect(output).toBe(
+      "::error file=ok.json::json.example first%0A::error file=injected.json::pwned%0D100%25 done\n",
+    );
+    expect([...output].filter((ch) => ch === "\n")).toHaveLength(1);
+    expect(output).not.toMatch(/(^|\n)::error file=injected\.json::/m);
+  });
+
+  it("escapes %, comma, and colon in the file property", () => {
+    const output = formatIssues(
+      "github",
+      "dir/100%done,x:y.json",
+      false,
+      [
+        {
+          code: "core.input-too-large",
+          message: "Input exceeds maxInputSize (16 bytes)",
+          severity: "error",
+        },
+      ],
+      [],
+    );
+    expect(output).toBe(
+      "::error file=dir/100%25done%2Cx%3Ay.json::core.input-too-large Input exceeds maxInputSize (16 bytes)\n",
+    );
+  });
+
+  it("escapes a real % in the file name when validating via the CLI", async () => {
+    const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "strictkit-escape-"));
+    try {
+      await fs.writeFile(path.join(tmp, "100%done.json"), "[01]");
+      const result = await invoke(
+        ["validate", "--format", "github", "100%done.json"],
+        tmp,
+      );
+      expect(result.code).toBe(1);
+      const output = result.stdout + result.stderr;
+      expect(output).toMatch(
+        /::error file=100%25done\.json,line=1,col=2::json\.invalid-number /,
+      );
+      expect(output).not.toMatch(/file=100%done\.json/);
+    } finally {
+      await fs.rm(tmp, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("absolute globs", () => {
+  it("matches an absolute glob against files and exits 0", async () => {
+    const absGlob = path.join(repoRoot, fixture("valid", "*.json"));
+    expect(path.isAbsolute(absGlob)).toBe(true);
+    const result = await invoke(["validate", absGlob]);
+    expect(result.code).toBe(0);
+    expect(result.stderr).not.toMatch(/No files matched/);
+  });
+
+  it("expands an absolute glob to the files under that directory", async () => {
+    const absGlob = path.join(repoRoot, fixture("valid", "*.json"));
+    const expanded = await expandPattern(repoRoot, absGlob);
+    expect(expanded.error).toBeUndefined();
+    expect(
+      expanded.files.some((file) => file.endsWith("valid/object.json")),
+    ).toBe(true);
+    expect(expanded.files.length).toBeGreaterThan(1);
+  });
+});
+
+describe("symlinks and dotfiles", () => {
+  let tmp = "";
+
+  beforeEach(async () => {
+    tmp = await fs.mkdtemp(path.join(os.tmpdir(), "strictkit-glob-"));
+    await fs.writeFile(path.join(tmp, "ok.json"), "{}");
+    await fs.writeFile(path.join(tmp, ".hidden.json"), "{}");
+    await fs.symlink(path.join(tmp, "ok.json"), path.join(tmp, "link.json"));
+    await fs.mkdir(path.join(tmp, "sub"));
+    await fs.writeFile(path.join(tmp, "sub", "nested.json"), "{}");
+    await fs.symlink(tmp, path.join(tmp, "sub", "loop"));
+  });
+
+  afterEach(async () => {
+    await fs.rm(tmp, { recursive: true, force: true });
+  });
+
+  it("includes a symlink to a regular file in glob results", async () => {
+    const expanded = await expandPattern(tmp, "*.json");
+    expect(expanded.error).toBeUndefined();
+    expect(expanded.files).toContain("link.json");
+    expect(expanded.files).toContain("ok.json");
+    const result = await invoke(["validate", "*.json"], tmp);
+    expect(result.code).toBe(0);
+  });
+
+  it("does not follow directory symlinks into a loop", async () => {
+    const started = Date.now();
+    const expanded = await expandPattern(tmp, "**/*.json");
+    expect(Date.now() - started).toBeLessThan(2000);
+    expect(expanded.error).toBeUndefined();
+    expect(expanded.files).toContain("sub/nested.json");
+    expect(
+      expanded.files.every((file) => !file.split("/").includes("loop")),
+    ).toBe(true);
+  });
+
+  it("does not match a dotfile with *.json", async () => {
+    const expanded = await expandPattern(tmp, "*.json");
+    expect(expanded.files).not.toContain(".hidden.json");
+    expect(expanded.files).toContain("ok.json");
+  });
+
+  it("matches a dotfile when the pattern segment starts with a dot", async () => {
+    const expanded = await expandPattern(tmp, ".*.json");
+    expect(expanded.error).toBeUndefined();
+    expect(expanded.files).toEqual([".hidden.json"]);
+    const literal = await expandPattern(tmp, ".hidden.json");
+    expect(literal.files).toEqual([".hidden.json"]);
+  });
+});
