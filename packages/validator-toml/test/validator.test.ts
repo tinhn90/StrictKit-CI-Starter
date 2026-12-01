@@ -125,10 +125,11 @@ describe("lexical pass does not misfire", () => {
     expect(await errorsOf(text)).toEqual([]);
   });
 
-  it("defines __proto__ as an own key without changing prototypes", async () => {
+  it("defines __proto__ as an own key of a null-prototype table", async () => {
     const result = await tomlValidator.validate("__proto__ = 1\n");
     expect(result.valid).toBe(true);
     expect(Object.hasOwn(result.data ?? {}, "__proto__")).toBe(true);
-    expect(Object.getPrototypeOf(result.data)).toBe(Object.prototype);
+    expect(Object.getPrototypeOf(result.data)).toBeNull();
+    expect(({} as Record<string, unknown>).x).toBeUndefined();
   });
 });
