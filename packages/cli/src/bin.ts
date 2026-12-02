@@ -6,4 +6,5 @@ const code = await runCli(process.argv.slice(2), {
   stdout: process.stdout,
   stderr: process.stderr,
 });
-process.exit(code);
+// exitCode (not exit()) lets async stdout pipes (macOS) drain before exit.
+process.exitCode = code;

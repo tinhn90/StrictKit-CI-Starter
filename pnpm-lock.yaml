@@ -65,6 +65,10 @@ importers:
       '@strictkit/validator-json':
         specifier: workspace:*
         version: link:../validator-json
+    devDependencies:
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
 
   packages/core: {}
 

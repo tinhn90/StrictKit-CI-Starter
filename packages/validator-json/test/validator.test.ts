@@ -265,3 +265,49 @@ describe("jsonValidator", () => {
     }
   });
 });
+
+describe("parser hot-path guards (lazy pointers, member assignment)", () => {
+  it("builds JSON Pointers through escaped keys and array indexes", async () => {
+    const result = await jsonValidator.validate(
+      '{"a~b": [0, {"c/d": [1, 2, {"k": 1, "k": 2}]}], "z": {"y": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, {"q": 1e400}]}}',
+      { strict: false },
+    );
+    expect(result.warnings.map((w) => [w.code, w.path])).toEqual([
+      ["json.duplicate-key", "/a~0b/1/c~1d/2/k"],
+      ["json.number-overflow", "/z/y/11/q"],
+    ]);
+  });
+
+  it("keeps the last value for duplicate names in non-strict mode", async () => {
+    const result = await jsonValidator.validate(
+      '{"a": 1, "b": 2, "a": {"x": 3}}',
+      { strict: false },
+    );
+    expect(result.data).toEqual({ a: { x: 3 }, b: 2 });
+    expect(Object.keys(result.data as object)).toEqual(["a", "b"]);
+  });
+
+  it("does not invoke setters inherited from Object.prototype", async () => {
+    let called = false;
+    Object.defineProperty(Object.prototype, "skPolluted", {
+      configurable: true,
+      set() {
+        called = true;
+      },
+    });
+    try {
+      const result = await jsonValidator.validate('{"skPolluted": 1}');
+      expect(called).toBe(false);
+      expect(
+        Object.getOwnPropertyDescriptor(result.data, "skPolluted"),
+      ).toEqual({
+        value: 1,
+        enumerable: true,
+        writable: true,
+        configurable: true,
+      });
+    } finally {
+      delete (Object.prototype as Record<string, unknown>).skPolluted;
+    }
+  });
+});

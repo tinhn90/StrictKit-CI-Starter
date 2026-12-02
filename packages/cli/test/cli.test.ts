@@ -1,9 +1,9 @@
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runCli } from "../src/cli.js";
 import { formatIssues } from "../src/format.js";
 import { expandPattern } from "../src/glob.js";
@@ -417,4 +417,200 @@ describe("symlinks and dotfiles", () => {
     const literal = await expandPattern(tmp, ".hidden.json");
     expect(literal.files).toEqual([".hidden.json"]);
   });
+});
+
+describe("CI performance behavior", () => {
+  let tmp = "";
+
+  beforeEach(async () => {
+    tmp = await fs.mkdtemp(path.join(os.tmpdir(), "strictkit-perf-"));
+    for (let d = 0; d < 5; d++) {
+      await fs.mkdir(path.join(tmp, `d${d}`));
+      for (let f = 0; f < 100; f++) {
+        const body = f === 7 ? "[1,]" : `{"id":${d * 100 + f}}`;
+        await fs.writeFile(path.join(tmp, `d${d}`, `f${f}.json`), body);
+      }
+    }
+  });
+
+  afterEach(async () => {
+    await fs.rm(tmp, { recursive: true, force: true });
+  });
+
+  it("batches stdout writes instead of one write per file", async () => {
+    const chunks: string[] = [];
+    const code = await runCli(["validate", "**/*.json"], {
+      cwd: tmp,
+      stdout: { write: (chunk: string) => chunks.push(chunk) },
+      stderr: { write: () => undefined },
+    });
+    expect(code).toBe(1);
+    const output = chunks.join("");
+    expect(output.split("\n").filter((l) => l.startsWith("PASS"))).toHaveLength(
+      495,
+    );
+    expect(output).toContain("FAIL  d3/f7.json\n");
+    expect(chunks.length).toBeLessThanOrEqual(5);
+  });
+
+  it("sizes the output buffer in linear work, not by rescanning pending each file", async () => {
+    const spy = vi.spyOn(Buffer, "byteLength");
+    const chunks: string[] = [];
+    try {
+      const code = await runCli(["validate", "**/*.json"], {
+        cwd: tmp,
+        stdout: { write: (chunk: string) => chunks.push(chunk) },
+        stderr: { write: () => undefined },
+      });
+      expect(code).toBe(1);
+    } finally {
+      const inspected = spy.mock.results
+        .filter((result) => result.type === "return")
+        .reduce((sum, result) => sum + (result.value as number), 0);
+      spy.mockRestore();
+      const outputBytes = Buffer.byteLength(chunks.join(""));
+      // 500 files, well under OUTPUT_CHUNK_BYTES, so one flush. One scan per
+      // appended chunk is ~outputBytes; rescanning the whole pending string
+      // after every file is ~n/2 times that.
+      expect(outputBytes).toBeGreaterThan(1000);
+      expect(chunks.length).toBeLessThanOrEqual(2);
+      expect(inspected).toBeLessThanOrEqual(outputBytes * 2);
+    }
+  });
+
+  it("writes all stdout before IO errors on stderr, in file order", async () => {
+    const log: string[] = [];
+    const code = await runCli(["validate", "d0/*.json", "missing.json"], {
+      cwd: tmp,
+      stdout: { write: (chunk: string) => log.push(`out:${chunk}`) },
+      stderr: { write: (chunk: string) => log.push(`err:${chunk}`) },
+    });
+    expect(code).toBe(2);
+    expect(log.at(-1)).toBe("err:File not found: missing.json\n");
+    expect(log.slice(0, -1).every((entry) => entry.startsWith("out:"))).toBe(
+      true,
+    );
+    const files = log
+      .slice(0, -1)
+      .map((entry) => entry.slice(4))
+      .join("")
+      .split("\n")
+      .filter((l) => /^(PASS|FAIL) {2}/.test(l))
+      .map((l) => l.slice(6));
+    expect(files).toEqual([...files].sort());
+    expect(files).toHaveLength(100);
+  });
+
+  it("ships the bin as one self-contained bundle (no StrictKit module resolution at startup)", async () => {
+    const bundle = fileURLToPath(
+      new URL("../dist/strictkit.bundle.js", import.meta.url),
+    );
+    const source = await fs.readFile(bundle, "utf8");
+    const specifiers = [
+      ...source.matchAll(/\b(?:import|from)\s*\(?\s*["']([^"']+)["']/g),
+    ].map((match) => match[1]);
+    expect(specifiers.every((s) => s?.startsWith("node:"))).toBe(true);
+    const shim = await fs.readFile(
+      fileURLToPath(new URL("../bin/strictkit.js", import.meta.url)),
+      "utf8",
+    );
+    expect(shim).toContain("../dist/strictkit.bundle.js");
+  });
+
+  it("the bundled bin prints byte-identical output and exit codes to runCli", async () => {
+    const bin = fileURLToPath(new URL("../bin/strictkit.js", import.meta.url));
+    for (const args of [
+      ["validate", "**/*.json"],
+      ["validate", "--format", "github", "d1/*.json", "nope.json"],
+      ["validate", "--no-strict", "--max-depth", "0", "d2/*.json"],
+    ]) {
+      const expected = await invoke(args, tmp);
+      const actual = spawnSync(process.execPath, [bin, ...args], {
+        cwd: tmp,
+        encoding: "utf8",
+      });
+      expect(actual.status).toBe(expected.code);
+      expect(actual.stdout).toBe(expected.stdout);
+      expect(actual.stderr).toBe(expected.stderr);
+    }
+  });
+});
+
+describe("broken pipe on stdout", () => {
+  let tmp = "";
+
+  beforeEach(async () => {
+    tmp = await fs.mkdtemp(path.join(os.tmpdir(), "strictkit-epipe-"));
+    await fs.writeFile(path.join(tmp, "ok.json"), "{}");
+  });
+
+  afterEach(async () => {
+    await fs.rm(tmp, { recursive: true, force: true });
+  });
+
+  it("ignores a synchronous EPIPE from stdout.write and keeps the exit code", async () => {
+    const error = Object.assign(new Error("write EPIPE"), { code: "EPIPE" });
+    let writes = 0;
+    const result = await runCli(["validate", "ok.json"], {
+      cwd: tmp,
+      stdout: {
+        write() {
+          writes += 1;
+          throw error;
+        },
+      },
+      stderr: { write: () => undefined },
+    });
+    expect(writes).toBeGreaterThan(0);
+    expect(result).toBe(0);
+  });
+
+  it("the bundled bin ignores EPIPE on stdout and keeps its exit code", async () => {
+    const bin = fileURLToPath(new URL("../bin/strictkit.js", import.meta.url));
+    const child = spawn(process.execPath, [bin, "validate", "ok.json"], {
+      cwd: tmp,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    const stderrChunks: Buffer[] = [];
+    child.stderr.on("data", (chunk: Buffer) => stderrChunks.push(chunk));
+    child.stdout.destroy();
+    const status = await new Promise<number | null>((resolve, reject) => {
+      child.on("error", reject);
+      child.on("close", (code) => resolve(code));
+    });
+    expect(Buffer.concat(stderrChunks).toString()).not.toMatch(/EPIPE/);
+    expect(status).toBe(0);
+  });
+});
+
+describe("packed tarball includes the bin bundle", () => {
+  it("pnpm pack ships dist/strictkit.bundle.js even when the bundle was missing", async () => {
+    const pkg = fileURLToPath(new URL("..", import.meta.url));
+    const bundle = path.join(pkg, "dist", "strictkit.bundle.js");
+    await fs.rm(bundle, { force: true });
+    const dest = await fs.mkdtemp(path.join(os.tmpdir(), "strictkit-pack-"));
+    try {
+      const packed = spawnSync("pnpm", ["pack", "--pack-destination", dest], {
+        cwd: pkg,
+        encoding: "utf8",
+      });
+      expect(packed.status, packed.stderr).toBe(0);
+      const tarball = (await fs.readdir(dest)).find((name) =>
+        name.endsWith(".tgz"),
+      );
+      expect(tarball).toBeDefined();
+      const listing = spawnSync("tar", ["-tzf", path.join(dest, tarball!)], {
+        encoding: "utf8",
+      });
+      expect(listing.status).toBe(0);
+      const files = listing.stdout.split("\n");
+      expect(files).toContain("package/bin/strictkit.js");
+      expect(files).toContain("package/dist/strictkit.bundle.js");
+    } finally {
+      await fs.rm(dest, { recursive: true, force: true });
+      if (!(await fs.stat(bundle).catch(() => undefined))) {
+        spawnSync("pnpm", ["run", "build"], { cwd: pkg, encoding: "utf8" });
+      }
+    }
+  }, 60_000);
 });
