@@ -1,0 +1,6 @@
+# Repo files use LF on every OS (Prettier requires it), whatever core.autocrlf says.
+* text=auto eol=lf
+
+# Conformance inputs are byte-exact test data, some with deliberate CRLF:
+# never convert them.
+conformance/** -text

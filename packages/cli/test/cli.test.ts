@@ -121,7 +121,7 @@ describe("strictkit validate --format github", () => {
     const output = result.stdout + result.stderr;
     expect(output).toMatch(
       new RegExp(
-        `^::error file=${file.replaceAll(".", "\\.")},line=1,col=2::json\\.invalid-number Leading zeros are not allowed\\s*$`,
+        `^::error file=${file.split(path.sep).join("/").replaceAll(".", "\\.")},line=1,col=2::json\\.invalid-number Leading zeros are not allowed\\s*$`,
         "m",
       ),
     );
@@ -134,7 +134,7 @@ describe("strictkit validate --format github", () => {
     const output = result.stdout + result.stderr;
     expect(output).toMatch(
       new RegExp(
-        `^::warning file=${file.replaceAll(".", "\\.")},line=1,col=2::json\\.unsafe-integer Integer is outside`,
+        `^::warning file=${file.split(path.sep).join("/").replaceAll(".", "\\.")},line=1,col=2::json\\.unsafe-integer Integer is outside`,
         "m",
       ),
     );
@@ -154,7 +154,7 @@ describe("strictkit validate --format github", () => {
     const output = result.stdout + result.stderr;
     expect(output).toMatch(
       new RegExp(
-        `^::error file=${file.replaceAll(".", "\\.")}::core\\.input-too-large Input exceeds maxInputSize \\(16 bytes\\)\\s*$`,
+        `^::error file=${file.split(path.sep).join("/").replaceAll(".", "\\.")}::core\\.input-too-large Input exceeds maxInputSize \\(16 bytes\\)\\s*$`,
         "m",
       ),
     );
@@ -593,23 +593,31 @@ describe("packed tarball includes the bin bundle", () => {
       const packed = spawnSync("pnpm", ["pack", "--pack-destination", dest], {
         cwd: pkg,
         encoding: "utf8",
+        // pnpm is a .cmd shim on Windows, which spawn only finds through a shell.
+        shell: process.platform === "win32",
       });
       expect(packed.status, packed.stderr).toBe(0);
       const tarball = (await fs.readdir(dest)).find((name) =>
         name.endsWith(".tgz"),
       );
       expect(tarball).toBeDefined();
-      const listing = spawnSync("tar", ["-tzf", path.join(dest, tarball!)], {
+      // Relative name: GNU tar reads "C:\..." as a remote host.
+      const listing = spawnSync("tar", ["-tzf", tarball!], {
+        cwd: dest,
         encoding: "utf8",
       });
       expect(listing.status).toBe(0);
-      const files = listing.stdout.split("\n");
+      const files = listing.stdout.split(/\r?\n/);
       expect(files).toContain("package/bin/strictkit.js");
       expect(files).toContain("package/dist/strictkit.bundle.js");
     } finally {
       await fs.rm(dest, { recursive: true, force: true });
       if (!(await fs.stat(bundle).catch(() => undefined))) {
-        spawnSync("pnpm", ["run", "build"], { cwd: pkg, encoding: "utf8" });
+        spawnSync("pnpm", ["run", "build"], {
+          cwd: pkg,
+          encoding: "utf8",
+          shell: process.platform === "win32",
+        });
       }
     }
   }, 60_000);
