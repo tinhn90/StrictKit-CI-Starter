@@ -2,6 +2,7 @@
   "name": "@strictkit/validator-json-schema",
   "version": "0.1.0",
   "description": "StrictKit JSON Schema validator for Draft 2020-12.",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tinhn90/StrictKit-CI-Starter.git",
@@ -34,5 +35,8 @@
     "@strictkit/core": "workspace:*",
     "@strictkit/validator-json": "workspace:*",
     "@strictkit/validator-uri": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
