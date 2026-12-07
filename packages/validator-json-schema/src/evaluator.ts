@@ -1,6 +1,6 @@
-import type { ValidationIssue } from "@strictlykit/core";
-import type { JsonValue } from "@strictlykit/validator-json";
-import { resolveReference } from "@strictlykit/validator-uri";
+import type { ValidationIssue } from "@strictly-validator-kit/core";
+import type { JsonValue } from "@strictly-validator-kit/validator-json";
+import { resolveReference } from "@strictly-validator-kit/validator-uri";
 
 export const STANDARD_ID = "json-schema-2020-12";
 export const META_SCHEMA_URI = "https://json-schema.org/draft/2020-12/schema";

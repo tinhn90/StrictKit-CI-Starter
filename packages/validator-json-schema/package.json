@@ -1,5 +1,5 @@
 {
-  "name": "@strictlykit/validator-json-schema",
+  "name": "@strictly-validator-kit/validator-json-schema",
   "version": "0.1.0",
   "description": "StrictlyKit JSON Schema validator for Draft 2020-12.",
   "license": "MIT",
@@ -33,9 +33,9 @@
     "clean": "node -e \"for (const p of ['dist', '.turbo']) require('node:fs').rmSync(p, { recursive: true, force: true })\""
   },
   "dependencies": {
-    "@strictlykit/core": "workspace:*",
-    "@strictlykit/validator-json": "workspace:*",
-    "@strictlykit/validator-uri": "workspace:*"
+    "@strictly-validator-kit/core": "workspace:*",
+    "@strictly-validator-kit/validator-json": "workspace:*",
+    "@strictly-validator-kit/validator-uri": "workspace:*"
   },
   "publishConfig": {
     "access": "public"

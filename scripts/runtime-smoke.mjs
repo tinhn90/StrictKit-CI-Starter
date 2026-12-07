@@ -1,11 +1,11 @@
 const PACKAGES = [
-  "@strictlykit/core",
-  "@strictlykit/validator-json",
-  "@strictlykit/validator-uri",
-  "@strictlykit/validator-toml",
-  "@strictlykit/validator-yaml",
-  "@strictlykit/validator-json-schema",
-  "@strictlykit/validator-xml",
+  "@strictly-validator-kit/core",
+  "@strictly-validator-kit/validator-json",
+  "@strictly-validator-kit/validator-uri",
+  "@strictly-validator-kit/validator-toml",
+  "@strictly-validator-kit/validator-yaml",
+  "@strictly-validator-kit/validator-json-schema",
+  "@strictly-validator-kit/validator-xml",
 ];
 
 function getRuntimeArg() {

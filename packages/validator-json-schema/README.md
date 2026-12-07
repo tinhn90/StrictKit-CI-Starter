@@ -1,15 +1,15 @@
-# @strictlykit/validator-json-schema
+# @strictly-validator-kit/validator-json-schema
 
 JSON Schema [Draft 2020-12](https://json-schema.org/draft/2020-12)
-validator built on `@strictlykit/core`, the strict RFC 8259 parser of
-`@strictlykit/validator-json`, and RFC 3986 resolution from
-`@strictlykit/validator-uri`. No third-party runtime dependencies. ESM only.
+validator built on `@strictly-validator-kit/core`, the strict RFC 8259 parser of
+`@strictly-validator-kit/validator-json`, and RFC 3986 resolution from
+`@strictly-validator-kit/validator-uri`. No third-party runtime dependencies. ESM only.
 
 ```ts
 import {
   createInstanceValidator,
   jsonSchemaValidator,
-} from "@strictlykit/validator-json-schema";
+} from "@strictly-validator-kit/validator-json-schema";
 
 (await jsonSchemaValidator.validate('{"type":"object"}')).valid; // true
 (await jsonSchemaValidator.validate('{"type":"objekt"}')).valid; // false

@@ -1,5 +1,5 @@
 {
-  "name": "@strictlykit/core",
+  "name": "@strictly-validator-kit/core",
   "version": "0.1.0",
   "description": "StrictlyKit core: validator contract, registries, diagnostics, and resource limits.",
   "license": "MIT",

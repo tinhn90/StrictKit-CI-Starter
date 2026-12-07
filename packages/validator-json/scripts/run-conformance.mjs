@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { jsonValidator } from "@strictlykit/validator-json";
+import { jsonValidator } from "@strictly-validator-kit/validator-json";
 
 const suiteDir = fileURLToPath(
   new URL("../../../conformance/json/", import.meta.url),

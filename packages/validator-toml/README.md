@@ -1,10 +1,10 @@
-# @strictlykit/validator-toml
+# @strictly-validator-kit/validator-toml
 
 Strict validator for [TOML v1.0.0](https://toml.io/en/v1.0.0), built on
-`@strictlykit/core`. ESM only.
+`@strictly-validator-kit/core`. ESM only.
 
 ```ts
-import { tomlValidator } from "@strictlykit/validator-toml";
+import { tomlValidator } from "@strictly-validator-kit/validator-toml";
 
 const result = await tomlValidator.validate('title = "x"\n');
 // result.valid, result.errors, result.data

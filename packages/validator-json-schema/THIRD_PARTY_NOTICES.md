@@ -1,6 +1,6 @@
 # Third-party notices
 
-`@strictlykit/validator-json-schema` bundles the JSON Schema Draft 2020-12
+`@strictly-validator-kit/validator-json-schema` bundles the JSON Schema Draft 2020-12
 meta-schemas (`src/metaschemas.ts`, compiled into `dist/`), copied
 verbatim from https://json-schema.org/draft/2020-12/ and the
 [json-schema-org/json-schema-spec](https://github.com/json-schema-org/json-schema-spec)

@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { xmlValidator } from "@strictlykit/validator-xml";
+import { xmlValidator } from "@strictly-validator-kit/validator-xml";
 
 const suiteDir = fileURLToPath(
   new URL("../../../conformance/xml/", import.meta.url),

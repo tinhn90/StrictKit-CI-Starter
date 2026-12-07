@@ -1,5 +1,5 @@
 {
-  "name": "@strictlykit/validator-json",
+  "name": "@strictly-validator-kit/validator-json",
   "version": "0.1.0",
   "description": "StrictlyKit JSON validator for RFC 8259.",
   "license": "MIT",
@@ -32,7 +32,7 @@
     "clean": "node -e \"for (const p of ['dist', '.turbo']) require('node:fs').rmSync(p, { recursive: true, force: true })\""
   },
   "dependencies": {
-    "@strictlykit/core": "workspace:*"
+    "@strictly-validator-kit/core": "workspace:*"
   },
   "publishConfig": {
     "access": "public"

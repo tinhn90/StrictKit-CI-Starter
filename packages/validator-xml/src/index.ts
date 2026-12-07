@@ -5,7 +5,7 @@ import {
   type StandardReference,
   type ValidationIssue,
   type Validator,
-} from "@strictlykit/core";
+} from "@strictly-validator-kit/core";
 import { XmlError, XmlParser, type XmlDocument } from "./parser.js";
 
 export type { XmlDocument, XmlElement } from "./parser.js";

@@ -6,8 +6,11 @@ import {
   type StandardReference,
   type ValidationIssue,
   type Validator,
-} from "@strictlykit/core";
-import { parseJson, type JsonValue } from "@strictlykit/validator-json";
+} from "@strictly-validator-kit/core";
+import {
+  parseJson,
+  type JsonValue,
+} from "@strictly-validator-kit/validator-json";
 import {
   ARRAY,
   Evaluator,
@@ -44,7 +47,7 @@ export const jsonSchemaImplementationCoverage: ImplementationCoverage = {
   supportedSections: [
     "Core 4.3 Boolean JSON Schemas",
     "Core 8 Core vocabulary: $id, $anchor, $dynamicAnchor, $ref, $dynamicRef, $defs, $vocabulary (validation vocabulary may be disabled by a custom meta-schema; unknown required vocabularies are refused)",
-    "Core 9 Base URIs and resolution (RFC 3986 §5.2 via @strictlykit/validator-uri); embedded resources; JSON Pointer and anchor fragments",
+    "Core 9 Base URIs and resolution (RFC 3986 §5.2 via @strictly-validator-kit/validator-uri); embedded resources; JSON Pointer and anchor fragments",
     "Core 10 Applicator vocabulary: allOf, anyOf, oneOf, not, if/then/else, dependentSchemas, prefixItems, items, contains, properties, patternProperties, additionalProperties, propertyNames",
     "Core 11 Unevaluated vocabulary: unevaluatedItems, unevaluatedProperties (annotation collection)",
     "Validation 6 Validation vocabulary: type, enum, const, numeric, string, array, and object keywords",

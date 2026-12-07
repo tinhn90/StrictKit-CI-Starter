@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { tomlValidator } from "@strictlykit/validator-toml";
+import { tomlValidator } from "@strictly-validator-kit/validator-toml";
 
 const suiteDir = fileURLToPath(
   new URL("../../../conformance/toml/", import.meta.url),

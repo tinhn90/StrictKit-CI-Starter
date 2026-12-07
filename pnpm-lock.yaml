@@ -11,28 +11,28 @@ importers:
       '@eslint/js':
         specifier: ^9.0.0
         version: 9.39.5
-      '@strictlykit/cli':
+      '@strictly-validator-kit/cli':
         specifier: workspace:*
         version: link:packages/cli
-      '@strictlykit/core':
+      '@strictly-validator-kit/core':
         specifier: workspace:*
         version: link:packages/core
-      '@strictlykit/validator-json':
+      '@strictly-validator-kit/validator-json':
         specifier: workspace:*
         version: link:packages/validator-json
-      '@strictlykit/validator-json-schema':
+      '@strictly-validator-kit/validator-json-schema':
         specifier: workspace:*
         version: link:packages/validator-json-schema
-      '@strictlykit/validator-toml':
+      '@strictly-validator-kit/validator-toml':
         specifier: workspace:*
         version: link:packages/validator-toml
-      '@strictlykit/validator-uri':
+      '@strictly-validator-kit/validator-uri':
         specifier: workspace:*
         version: link:packages/validator-uri
-      '@strictlykit/validator-xml':
+      '@strictly-validator-kit/validator-xml':
         specifier: workspace:*
         version: link:packages/validator-xml
-      '@strictlykit/validator-yaml':
+      '@strictly-validator-kit/validator-yaml':
         specifier: workspace:*
         version: link:packages/validator-yaml
       '@types/node':
@@ -62,7 +62,7 @@ importers:
 
   packages/cli:
     dependencies:
-      '@strictlykit/validator-json':
+      '@strictly-validator-kit/validator-json':
         specifier: workspace:*
         version: link:../validator-json
     devDependencies:
@@ -74,25 +74,25 @@ importers:
 
   packages/validator-json:
     dependencies:
-      '@strictlykit/core':
+      '@strictly-validator-kit/core':
         specifier: workspace:*
         version: link:../core
 
   packages/validator-json-schema:
     dependencies:
-      '@strictlykit/core':
+      '@strictly-validator-kit/core':
         specifier: workspace:*
         version: link:../core
-      '@strictlykit/validator-json':
+      '@strictly-validator-kit/validator-json':
         specifier: workspace:*
         version: link:../validator-json
-      '@strictlykit/validator-uri':
+      '@strictly-validator-kit/validator-uri':
         specifier: workspace:*
         version: link:../validator-uri
 
   packages/validator-toml:
     dependencies:
-      '@strictlykit/core':
+      '@strictly-validator-kit/core':
         specifier: workspace:*
         version: link:../core
       smol-toml:
@@ -101,19 +101,19 @@ importers:
 
   packages/validator-uri:
     dependencies:
-      '@strictlykit/core':
+      '@strictly-validator-kit/core':
         specifier: workspace:*
         version: link:../core
 
   packages/validator-xml:
     dependencies:
-      '@strictlykit/core':
+      '@strictly-validator-kit/core':
         specifier: workspace:*
         version: link:../core
 
   packages/validator-yaml:
     dependencies:
-      '@strictlykit/core':
+      '@strictly-validator-kit/core':
         specifier: workspace:*
         version: link:../core
       yaml:

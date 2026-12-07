@@ -248,10 +248,10 @@ describe("jsonValidator", () => {
 
   it("resolves for require() as well as import (exports default condition)", async () => {
     const require = createRequire(import.meta.url);
-    expect(require.resolve("@strictlykit/core")).toMatch(
+    expect(require.resolve("@strictly-validator-kit/core")).toMatch(
       /core[\\/]dist[\\/]index\.js$/,
     );
-    expect(require.resolve("@strictlykit/validator-json")).toMatch(
+    expect(require.resolve("@strictly-validator-kit/validator-json")).toMatch(
       /validator-json[\\/]dist[\\/]index\.js$/,
     );
     // require(esm) is unflagged on Node >= 22.12; Node 20 only checks resolution.
@@ -260,7 +260,8 @@ describe("jsonValidator", () => {
         .require_module === true
     ) {
       expect(
-        typeof require("@strictlykit/validator-json").jsonValidator.validate,
+        typeof require("@strictly-validator-kit/validator-json").jsonValidator
+          .validate,
       ).toBe("function");
     }
   });

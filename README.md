@@ -2,21 +2,21 @@
 
 Milestone 1 of the StrictlyKit monorepo (see `StrictlyKit-Plan-and-Init.md`):
 
-- [`@strictlykit/core`](packages/core): validator contract, registries,
+- [`@strictly-validator-kit/core`](packages/core): validator contract, registries,
   diagnostics, and resource limits.
-- [`@strictlykit/validator-json`](packages/validator-json): strict RFC 8259
+- [`@strictly-validator-kit/validator-json`](packages/validator-json): strict RFC 8259
   validator.
-- [`@strictlykit/cli`](packages/cli): `strictlykit validate` CLI for those
+- [`@strictly-validator-kit/cli`](packages/cli): `strictlykit validate` CLI for those
   JSON files (exit 0/1/2, `--format text|github`).
-- [`@strictlykit/validator-uri`](packages/validator-uri): RFC 3986 URI and
+- [`@strictly-validator-kit/validator-uri`](packages/validator-uri): RFC 3986 URI and
   URI-reference validator with §5.2 reference resolution.
-- [`@strictlykit/validator-toml`](packages/validator-toml): TOML 1.0.0
+- [`@strictly-validator-kit/validator-toml`](packages/validator-toml): TOML 1.0.0
   validator (smol-toml adapter).
-- [`@strictlykit/validator-yaml`](packages/validator-yaml): YAML 1.2.2
+- [`@strictly-validator-kit/validator-yaml`](packages/validator-yaml): YAML 1.2.2
   validator, core schema (yaml adapter).
-- [`@strictlykit/validator-json-schema`](packages/validator-json-schema):
+- [`@strictly-validator-kit/validator-json-schema`](packages/validator-json-schema):
   JSON Schema Draft 2020-12 schema and instance validator.
-- [`@strictlykit/validator-xml`](packages/validator-xml): XML 1.0 Fifth
+- [`@strictly-validator-kit/validator-xml`](packages/validator-xml): XML 1.0 Fifth
   Edition well-formedness validator (no external entities).
 - `standards/registry`: versioned standard references.
 - `conformance/json`, `conformance/uri`, `conformance/toml`, `conformance/yaml`, `conformance/json-schema`, `conformance/xml`: project-owned fixtures,
@@ -93,8 +93,8 @@ accepts a string or UTF-8 bytes and returns
 `{ valid, errors, warnings, data }`; it does not throw on invalid input.
 
 ```ts
-import { jsonValidator } from "@strictlykit/validator-json";
-import { yamlValidator } from "@strictlykit/validator-yaml";
+import { jsonValidator } from "@strictly-validator-kit/validator-json";
+import { yamlValidator } from "@strictly-validator-kit/validator-yaml";
 
 const result = await jsonValidator.validate('{"a": 1, "a": 2}');
 result.valid; // false
@@ -106,14 +106,14 @@ await jsonValidator.validate('{"a": 1, "a": 2}', { strict: false });
 (await yamlValidator.validate("a: 1\n")).data; // [{ a: 1 }]
 ```
 
-| Package                              | Main export                                      | Validates                |
-| ------------------------------------ | ------------------------------------------------ | ------------------------ |
-| `@strictlykit/validator-json`        | `jsonValidator`                                  | RFC 8259 JSON            |
-| `@strictlykit/validator-toml`        | `tomlValidator`                                  | TOML 1.0.0               |
-| `@strictlykit/validator-yaml`        | `yamlValidator`                                  | YAML 1.2.2 (core schema) |
-| `@strictlykit/validator-xml`         | `xmlValidator`                                   | XML 1.0 well-formedness  |
-| `@strictlykit/validator-uri`         | `uriValidator`, `uriReferenceValidator`          | RFC 3986 URIs            |
-| `@strictlykit/validator-json-schema` | `jsonSchemaValidator`, `createInstanceValidator` | JSON Schema 2020-12      |
+| Package                                         | Main export                                      | Validates                |
+| ----------------------------------------------- | ------------------------------------------------ | ------------------------ |
+| `@strictly-validator-kit/validator-json`        | `jsonValidator`                                  | RFC 8259 JSON            |
+| `@strictly-validator-kit/validator-toml`        | `tomlValidator`                                  | TOML 1.0.0               |
+| `@strictly-validator-kit/validator-yaml`        | `yamlValidator`                                  | YAML 1.2.2 (core schema) |
+| `@strictly-validator-kit/validator-xml`         | `xmlValidator`                                   | XML 1.0 well-formedness  |
+| `@strictly-validator-kit/validator-uri`         | `uriValidator`, `uriReferenceValidator`          | RFC 3986 URIs            |
+| `@strictly-validator-kit/validator-json-schema` | `jsonSchemaValidator`, `createInstanceValidator` | JSON Schema 2020-12      |
 
 Options shared by all validators (`strict`, `maxInputSize`, `maxDepth`,
 `timeoutMs`, `maxIssues`, ...) and their defaults are listed in
@@ -133,7 +133,7 @@ pnpm format:check
 ### 6. Release to npm
 
 `.github/workflows/publish.yml` publishes every package under
-`packages/` to npm under the `@strictlykit` scope.
+`packages/` to npm under the `@strictly-validator-kit` scope.
 
 The workflow authenticates with npm
 [Trusted Publishing](https://docs.npmjs.com/trusted-publishers) (OIDC),
@@ -143,7 +143,7 @@ done once by hand.
 
 One-time setup:
 
-1. Create the `strictlykit` organization on npmjs.com.
+1. Create the `strictly-validator-kit` organization on npmjs.com.
 2. Publish the first version of every package from your machine:
 
    ```sh
@@ -200,7 +200,7 @@ Each package must implement the scripts it participates in.
 ## Runtime compatibility
 
 `scripts/runtime-smoke.mjs` imports the built public exports of
-`@strictlykit/core`, `@strictlykit/validator-json`, `@strictlykit/validator-uri`, `@strictlykit/validator-toml`, `@strictlykit/validator-yaml`, `@strictlykit/validator-json-schema`, and `@strictlykit/validator-xml` and asserts that each
+`@strictly-validator-kit/core`, `@strictly-validator-kit/validator-json`, `@strictly-validator-kit/validator-uri`, `@strictly-validator-kit/validator-toml`, `@strictly-validator-kit/validator-yaml`, `@strictly-validator-kit/validator-json-schema`, and `@strictly-validator-kit/validator-xml` and asserts that each
 module loads and exposes runtime exports. The Node, Bun, and Deno jobs
 invoke that script with the corresponding runtime (`node`, `bun`, or
 `deno run --node-modules-dir=manual`, which uses the pnpm-installed

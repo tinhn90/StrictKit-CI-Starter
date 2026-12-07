@@ -1,10 +1,14 @@
-# @strictlykit/core
+# @strictly-validator-kit/core
 
 Validator contract, registries, diagnostics, and resource limits for
 StrictlyKit. No network or filesystem access. ESM only.
 
 ```ts
-import { Registry, createValidator, type Validator } from "@strictlykit/core";
+import {
+  Registry,
+  createValidator,
+  type Validator,
+} from "@strictly-validator-kit/core";
 
 const validators = new Registry<Validator>("validator");
 validators.register(myValidator); // explicit registration; duplicate ids throw
