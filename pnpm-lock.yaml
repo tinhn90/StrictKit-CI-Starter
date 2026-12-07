@@ -17,6 +17,9 @@ importers:
       '@strictly-validator-kit/core':
         specifier: workspace:*
         version: link:packages/core
+      '@strictly-validator-kit/validator':
+        specifier: workspace:*
+        version: link:packages/validator
       '@strictly-validator-kit/validator-json':
         specifier: workspace:*
         version: link:packages/validator-json
@@ -71,6 +74,30 @@ importers:
         version: 0.28.2
 
   packages/core: {}
+
+  packages/validator:
+    dependencies:
+      '@strictly-validator-kit/core':
+        specifier: workspace:*
+        version: link:../core
+      '@strictly-validator-kit/validator-json':
+        specifier: workspace:*
+        version: link:../validator-json
+      '@strictly-validator-kit/validator-json-schema':
+        specifier: workspace:*
+        version: link:../validator-json-schema
+      '@strictly-validator-kit/validator-toml':
+        specifier: workspace:*
+        version: link:../validator-toml
+      '@strictly-validator-kit/validator-uri':
+        specifier: workspace:*
+        version: link:../validator-uri
+      '@strictly-validator-kit/validator-xml':
+        specifier: workspace:*
+        version: link:../validator-xml
+      '@strictly-validator-kit/validator-yaml':
+        specifier: workspace:*
+        version: link:../validator-yaml
 
   packages/validator-json:
     dependencies:

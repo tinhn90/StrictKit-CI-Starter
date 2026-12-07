@@ -8,6 +8,7 @@ milestone plan is in
 ## Repository layout
 
 - `packages/*`: the published `@strictly-validator-kit/*` packages.
+  `packages/validator` re-exports all the others as one package.
 - `standards/registry`: versioned standard references.
 - `conformance/*`: project-owned fixtures, manifests, and vendored
   official or community test suites for each format.
@@ -74,6 +75,11 @@ One-time setup:
    `tinhn90/strictly-validator-kit` and workflow `publish.yml`, then set
    Publishing access to require two-factor authentication and disallow
    tokens.
+
+The same applies to any package added later (such as
+`@strictly-validator-kit/validator`): publish its first version by hand
+from its directory with `pnpm publish --access public --no-git-checks`,
+then add its trusted publisher before the next tagged release.
 
 Alternatively, save a granular npm token as the repository secret
 `NPM_TOKEN` to let the workflow publish the first version, then delete
