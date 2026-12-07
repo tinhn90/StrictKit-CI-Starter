@@ -1,6 +1,6 @@
 {
   "name": "@strictly-validator-kit/cli",
-  "version": "0.1.0",
+  "version": "1.0.1",
   "description": "StrictlyKit CLI: validate files as RFC 8259 JSON.",
   "license": "MIT",
   "repository": {

@@ -1,6 +1,6 @@
 {
   "name": "@strictly-validator-kit/validator-uri",
-  "version": "0.1.0",
+  "version": "1.0.1",
   "description": "StrictlyKit URI validator for RFC 3986.",
   "license": "MIT",
   "repository": {
