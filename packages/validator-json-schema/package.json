@@ -5,7 +5,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tinhn90/StrictKit-CI-Starter.git",
+    "url": "git+https://github.com/tinhn90/strictly-validator-kit.git",
     "directory": "packages/validator-json-schema"
   },
   "type": "module",
