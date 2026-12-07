@@ -58,10 +58,6 @@ is never taken as proof of full conformance.
 
 ## How to use it
 
-> The packages are not on npm yet. Until the first release, build them
-> from this repository as described in [CONTRIBUTING.md](CONTRIBUTING.md)
-> and run the CLI with `pnpm exec strictlykit`.
-
 ### Check JSON files from the command line
 
 ```sh
