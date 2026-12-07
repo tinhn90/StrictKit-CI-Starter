@@ -79,17 +79,21 @@ Alternatively, save a granular npm token as the repository secret
 `NPM_TOKEN` to let the workflow publish the first version, then delete
 the secret once the trusted publishers are set up.
 
-To release, set the same `version` in every `packages/*/package.json`,
-commit, then push a matching tag:
+To release, push a tag with the new version. You do not need to edit
+any `package.json` first:
 
 ```sh
-git tag v0.1.0
-git push origin v0.1.0
+git tag v1.2.3
+git push origin v1.2.3
 ```
 
-The workflow fails if the tag and the package versions differ. It then
-runs typecheck, lint, build, unit and conformance tests before
-publishing. Versions with a prerelease suffix (for example
+The workflow takes the version from the tag, writes it into every
+`packages/*/package.json` for that run only (nothing is committed), and
+resolves `workspace:*` dependencies to it. It fails if the tag is not a
+valid version. It then runs typecheck, lint, build, unit and
+conformance tests before publishing. The `version` field in the
+repository therefore does not track the latest release; npm does.
+Versions with a prerelease suffix (for example
 `0.2.0-beta.1`) go to the `next` dist-tag; others go to `latest`.
 When the repository is public, npm adds provenance to packages
 published this way. Versions already on npm are skipped, so a failed run can be

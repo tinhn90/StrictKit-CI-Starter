@@ -1,6 +1,6 @@
 {
   "name": "@strictly-validator-kit/validator-json-schema",
-  "version": "1.0.1",
+  "version": "0.1.0",
   "description": "StrictlyKit JSON Schema validator for Draft 2020-12.",
   "license": "MIT",
   "repository": {

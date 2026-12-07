@@ -1,6 +1,6 @@
 {
   "name": "@strictly-validator-kit/validator-toml",
-  "version": "1.0.1",
+  "version": "0.1.0",
   "description": "StrictlyKit TOML validator for TOML 1.0.0.",
   "license": "MIT",
   "repository": {
