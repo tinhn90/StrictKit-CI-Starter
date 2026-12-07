@@ -137,7 +137,7 @@ function unsafePatterns(schema: JsonValue, path = ""): FoundPattern[] {
   return found;
 }
 
-const DEFAULT_BASE = "urn:strictkit:schema";
+const DEFAULT_BASE = "urn:strictlykit:schema";
 const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
 
 /** Parses text or UTF-8 bytes with the strict JSON parser. */

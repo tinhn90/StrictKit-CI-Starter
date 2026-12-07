@@ -1,4 +1,4 @@
-/** Public contract from the StrictKit plan, section 5. */
+/** Public contract from the StrictlyKit plan, section 5. */
 
 /**
  * Text or bytes. Any ArrayBufferView (Uint8Array, DataView, Buffer, ...) is

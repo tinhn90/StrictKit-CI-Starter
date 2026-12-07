@@ -14,9 +14,10 @@ on:
 
 permissions:
   contents: read
+  id-token: write # npm provenance (public repository only)
 
 concurrency:
-  group: strictkit-publish
+  group: strictlykit-publish
   cancel-in-progress: false
 
 jobs:
@@ -79,8 +80,13 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           DIST_TAG: ${{ steps.version.outputs.dist-tag }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}
+          REPO_PRIVATE: ${{ github.event.repository.private }}
         run: |
           args=(--access public --tag "$DIST_TAG" --no-git-checks)
+          # npm cannot attest packages built from a private repository.
+          if [ "$REPO_PRIVATE" = "false" ]; then
+            args+=(--provenance)
+          fi
           if [ "$DRY_RUN" = "true" ]; then
             args+=(--dry-run)
           elif [ -z "$NODE_AUTH_TOKEN" ]; then

@@ -1,7 +1,7 @@
 {
   "name": "@strictlykit/validator-xml",
   "version": "0.1.0",
-  "description": "StrictKit XML 1.0 (Fifth Edition) well-formedness validator.",
+  "description": "StrictlyKit XML 1.0 (Fifth Edition) well-formedness validator.",
   "license": "MIT",
   "repository": {
     "type": "git",

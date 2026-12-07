@@ -1,7 +1,7 @@
 {
   "name": "@strictlykit/validator-yaml",
   "version": "0.1.0",
-  "description": "StrictKit YAML validator for YAML 1.2.2.",
+  "description": "StrictlyKit YAML validator for YAML 1.2.2.",
   "license": "MIT",
   "repository": {
     "type": "git",

@@ -1,12 +1,12 @@
-# StrictKit
+# StrictlyKit
 
-Milestone 1 of the StrictKit monorepo (see `StrictKit-Plan-and-Init.md`):
+Milestone 1 of the StrictlyKit monorepo (see `StrictlyKit-Plan-and-Init.md`):
 
 - [`@strictlykit/core`](packages/core): validator contract, registries,
   diagnostics, and resource limits.
 - [`@strictlykit/validator-json`](packages/validator-json): strict RFC 8259
   validator.
-- [`@strictlykit/cli`](packages/cli): `strictkit validate` CLI for those
+- [`@strictlykit/cli`](packages/cli): `strictlykit validate` CLI for those
   JSON files (exit 0/1/2, `--format text|github`).
 - [`@strictlykit/validator-uri`](packages/validator-uri): RFC 3986 URI and
   URI-reference validator with §5.2 reference resolution.
@@ -25,7 +25,7 @@ Milestone 1 of the StrictKit monorepo (see `StrictKit-Plan-and-Init.md`):
 ```sh
 pnpm install
 pnpm build && pnpm test && pnpm test:conformance
-pnpm exec strictkit validate --format github "conformance/json/fixtures/valid/*.json"
+pnpm exec strictlykit validate --format github "conformance/json/fixtures/valid/*.json"
 ```
 
 ## How to use
@@ -51,7 +51,7 @@ output.
 ### 2. Validate JSON files with the CLI
 
 ```sh
-pnpm exec strictkit validate "config/**/*.json"
+pnpm exec strictlykit validate "config/**/*.json"
 ```
 
 Quote the globs so the CLI expands them, not the shell. Each file prints
@@ -81,7 +81,7 @@ Add a step after install and build so invalid files show up as
 annotations on the pull request:
 
 ```yaml
-- run: pnpm exec strictkit validate --format github "**/*.json"
+- run: pnpm exec strictlykit validate --format github "**/*.json"
 ```
 
 The step fails when any file is invalid (exit 1).
@@ -155,7 +155,9 @@ The workflow fails if the tag and the package versions differ. It then
 runs typecheck, lint, build, unit and conformance tests before
 publishing. Versions with a prerelease suffix (for example
 `0.2.0-beta.1`) go to the `next` dist-tag; others go to `latest`.
-Versions already on npm are skipped, so a failed run can be re-run.
+When the repository is public, packages are published with npm
+provenance. Versions already on npm are skipped, so a failed run can be
+re-run.
 Run the workflow by hand from the Actions tab for a dry run that
 publishes nothing.
 
@@ -192,7 +194,7 @@ The browser job does not run during bootstrap. To enable it:
 
 1. Add `build:browser` and `test:browser` Turbo tasks.
 2. Add a real browser runner such as Vitest Browser or Playwright.
-3. Set the repository variable `STRICTKIT_BROWSER_CI` to `true`.
+3. Set the repository variable `STRICTLYKIT_BROWSER_CI` to `true`.
 
 Do not treat browser compatibility as verified until that job is
 enabled and passing.

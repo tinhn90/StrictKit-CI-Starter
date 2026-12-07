@@ -92,3 +92,8 @@ which does not fit the synchronous Core `check` contract.
   deviations: none.
 
 See `jsonSchemaImplementationCoverage` for the full list of limitations.
+
+## License
+
+MIT. The bundled Draft 2020-12 meta-schemas are © JSON Schema
+Specification Authors, BSD 3-Clause; see `THIRD_PARTY_NOTICES.md`.

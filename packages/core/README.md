@@ -1,7 +1,7 @@
 # @strictlykit/core
 
 Validator contract, registries, diagnostics, and resource limits for
-StrictKit. No network or filesystem access. ESM only.
+StrictlyKit. No network or filesystem access. ESM only.
 
 ```ts
 import { Registry, createValidator, type Validator } from "@strictlykit/core";

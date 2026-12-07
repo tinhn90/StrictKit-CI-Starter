@@ -1,7 +1,7 @@
 {
   "name": "@strictlykit/cli",
   "version": "0.1.0",
-  "description": "StrictKit CLI: validate files as RFC 8259 JSON.",
+  "description": "StrictlyKit CLI: validate files as RFC 8259 JSON.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -11,7 +11,7 @@
   "type": "module",
   "sideEffects": false,
   "bin": {
-    "strictkit": "./bin/strictkit.js"
+    "strictlykit": "./bin/strictlykit.js"
   },
   "exports": {
     ".": {
@@ -33,7 +33,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "clean": "node -e \"for (const p of ['dist', '.turbo']) require('node:fs').rmSync(p, { recursive: true, force: true })\"",
-    "bundle": "esbuild dist/bin.js --bundle --platform=node --format=esm --target=node20 --outfile=dist/strictkit.bundle.js --log-level=warning",
+    "bundle": "esbuild dist/bin.js --bundle --platform=node --format=esm --target=node20 --outfile=dist/strictlykit.bundle.js --log-level=warning",
     "prepack": "pnpm run build"
   },
   "dependencies": {

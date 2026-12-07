@@ -1,5 +1,5 @@
 {
-  "suite": "strictkit-json",
+  "suite": "strictlykit-json",
   "source": "project-owned",
   "standard": "rfc8259",
   "validator": "json",

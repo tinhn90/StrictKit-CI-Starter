@@ -1,7 +1,7 @@
 {
   "name": "@strictlykit/validator-json",
   "version": "0.1.0",
-  "description": "StrictKit JSON validator for RFC 8259.",
+  "description": "StrictlyKit JSON validator for RFC 8259.",
   "license": "MIT",
   "repository": {
     "type": "git",

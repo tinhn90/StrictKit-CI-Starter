@@ -1,7 +1,7 @@
 {
   "name": "@strictlykit/validator-json-schema",
   "version": "0.1.0",
-  "description": "StrictKit JSON Schema validator for Draft 2020-12.",
+  "description": "StrictlyKit JSON Schema validator for Draft 2020-12.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -18,7 +18,8 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "engines": {
     "node": ">=20"

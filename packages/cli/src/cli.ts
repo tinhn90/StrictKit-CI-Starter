@@ -10,7 +10,7 @@ export interface CliIo {
   cwd: string;
 }
 
-const USAGE = `Usage: strictkit validate [--max-depth N] [--max-input-size SIZE]
+const USAGE = `Usage: strictlykit validate [--max-depth N] [--max-input-size SIZE]
                           [--strict|--no-strict] [--format text|github]
                           <globs...>
 
@@ -64,7 +64,7 @@ interface ParsedArgs {
 }
 
 /**
- * CLI entry used by the `strictkit` bin and by tests.
+ * CLI entry used by the `strictlykit` bin and by tests.
  * Exit 0 when every file is valid, 1 when any file is invalid,
  * 2 on usage or IO errors.
  */
@@ -230,7 +230,7 @@ function parseArgs(args: string[]): ParsedArgs {
   if (command === undefined) {
     return fail(
       parsed,
-      "Missing command. Expected: strictkit validate <globs...>",
+      "Missing command. Expected: strictlykit validate <globs...>",
     );
   }
   if (parsed.patterns.length === 0) {

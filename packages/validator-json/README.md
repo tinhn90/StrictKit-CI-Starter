@@ -82,7 +82,7 @@ in a Worker and terminate the Worker.
 - project-owned fixtures in `conformance/json` (valid, invalid,
   edge-case, adversarial), with exact expected codes;
 - the vendored community suite
-  [JSONTestSuite](../../conformance/json/vendor/JSONTestSuite) (MIT):
+  [JSONTestSuite](https://github.com/tinhn90/StrictKit-CI-Starter/tree/main/conformance/json/vendor/JSONTestSuite) (MIT):
   every `y_` accepted and every `n_` rejected, except two documented
   duplicate-key deviations in strict mode; `i_` results are compared
   against a snapshot of current behavior.
