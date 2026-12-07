@@ -1,7 +1,8 @@
 {
-  "name": "@strictkit/core",
+  "name": "@strictly-validator-kit/core",
   "version": "0.1.0",
-  "description": "StrictKit core: validator contract, registries, diagnostics, and resource limits.",
+  "description": "StrictlyKit core: validator contract, registries, diagnostics, and resource limits.",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tinhn90/StrictKit-CI-Starter.git",
@@ -28,5 +29,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "clean": "node -e \"for (const p of ['dist', '.turbo']) require('node:fs').rmSync(p, { recursive: true, force: true })\""
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

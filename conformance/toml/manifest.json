@@ -1,5 +1,5 @@
 {
-  "suite": "strictkit-toml",
+  "suite": "strictlykit-toml",
   "source": "project-owned",
   "standard": "toml-1.0.0",
   "validator": "toml",

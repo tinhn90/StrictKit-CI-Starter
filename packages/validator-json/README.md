@@ -1,11 +1,11 @@
-# @strictkit/validator-json
+# @strictly-validator-kit/validator-json
 
 Strict JSON validator for [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259)
-(STD 90, December 2017), built on `@strictkit/core`. No runtime
+(STD 90, December 2017), built on `@strictly-validator-kit/core`. No runtime
 dependencies besides Core. ESM only.
 
 ```ts
-import { jsonValidator } from "@strictkit/validator-json";
+import { jsonValidator } from "@strictly-validator-kit/validator-json";
 
 const result = await jsonValidator.validate('{"a": 1}');
 // result.valid, result.errors, result.warnings, result.data
@@ -82,7 +82,7 @@ in a Worker and terminate the Worker.
 - project-owned fixtures in `conformance/json` (valid, invalid,
   edge-case, adversarial), with exact expected codes;
 - the vendored community suite
-  [JSONTestSuite](../../conformance/json/vendor/JSONTestSuite) (MIT):
+  [JSONTestSuite](https://github.com/tinhn90/StrictKit-CI-Starter/tree/main/conformance/json/vendor/JSONTestSuite) (MIT):
   every `y_` accepted and every `n_` rejected, except two documented
   duplicate-key deviations in strict mode; `i_` results are compared
   against a snapshot of current behavior.

@@ -1,15 +1,15 @@
-# @strictkit/validator-json-schema
+# @strictly-validator-kit/validator-json-schema
 
 JSON Schema [Draft 2020-12](https://json-schema.org/draft/2020-12)
-validator built on `@strictkit/core`, the strict RFC 8259 parser of
-`@strictkit/validator-json`, and RFC 3986 resolution from
-`@strictkit/validator-uri`. No third-party runtime dependencies. ESM only.
+validator built on `@strictly-validator-kit/core`, the strict RFC 8259 parser of
+`@strictly-validator-kit/validator-json`, and RFC 3986 resolution from
+`@strictly-validator-kit/validator-uri`. No third-party runtime dependencies. ESM only.
 
 ```ts
 import {
   createInstanceValidator,
   jsonSchemaValidator,
-} from "@strictkit/validator-json-schema";
+} from "@strictly-validator-kit/validator-json-schema";
 
 (await jsonSchemaValidator.validate('{"type":"object"}')).valid; // true
 (await jsonSchemaValidator.validate('{"type":"objekt"}')).valid; // false
@@ -92,3 +92,8 @@ which does not fit the synchronous Core `check` contract.
   deviations: none.
 
 See `jsonSchemaImplementationCoverage` for the full list of limitations.
+
+## License
+
+MIT. The bundled Draft 2020-12 meta-schemas are © JSON Schema
+Specification Authors, BSD 3-Clause; see `THIRD_PARTY_NOTICES.md`.

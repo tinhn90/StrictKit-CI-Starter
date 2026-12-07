@@ -1,12 +1,12 @@
-# @strictkit/validator-xml
+# @strictly-validator-kit/validator-xml
 
 Strict well-formedness validator for
 [XML 1.0 (Fifth Edition)](https://www.w3.org/TR/2008/REC-xml-20081126/),
-built on `@strictkit/core`. No runtime dependencies besides Core. ESM
+built on `@strictly-validator-kit/core`. No runtime dependencies besides Core. ESM
 only.
 
 ```ts
-import { xmlValidator } from "@strictkit/validator-xml";
+import { xmlValidator } from "@strictly-validator-kit/validator-xml";
 
 (await xmlValidator.validate("<a><b/></a>")).valid; // true
 (await xmlValidator.validate("<a></b>")).errors[0]?.code; // "xml.mismatched-tag"

@@ -41,7 +41,7 @@ function fail(message) {
 
 const missing = requiredPaths.filter((entry) => !fs.existsSync(entry));
 if (missing.length) {
-  fail("StrictKit initialization check failed:");
+  fail("StrictlyKit initialization check failed:");
   for (const entry of missing) {
     console.error(`- Missing: ${entry}`);
   }
@@ -108,4 +108,4 @@ if (failed) {
   process.exit(1);
 }
 
-console.log("StrictKit repository structure is valid.");
+console.log("StrictlyKit repository structure is valid.");

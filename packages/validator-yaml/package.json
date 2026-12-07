@@ -1,7 +1,8 @@
 {
-  "name": "@strictkit/validator-yaml",
+  "name": "@strictly-validator-kit/validator-yaml",
   "version": "0.1.0",
-  "description": "StrictKit YAML validator for YAML 1.2.2.",
+  "description": "StrictlyKit YAML validator for YAML 1.2.2.",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tinhn90/StrictKit-CI-Starter.git",
@@ -31,7 +32,10 @@
     "clean": "node -e \"for (const p of ['dist', '.turbo']) require('node:fs').rmSync(p, { recursive: true, force: true })\""
   },
   "dependencies": {
-    "@strictkit/core": "workspace:*",
+    "@strictly-validator-kit/core": "workspace:*",
     "yaml": "2.9.1"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

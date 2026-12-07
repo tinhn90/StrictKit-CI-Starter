@@ -31,7 +31,7 @@ async function invoke(args: string[], cwd = repoRoot) {
   return { code, stdout, stderr };
 }
 
-describe("strictkit validate exit codes", () => {
+describe("strictlykit validate exit codes", () => {
   it("exits 0 when a file is valid", async () => {
     const result = await invoke(["validate", fixture("valid", "object.json")]);
     expect(result.code).toBe(0);
@@ -109,11 +109,11 @@ describe("strictkit validate exit codes", () => {
   it("prints usage and exits 0 for --help", async () => {
     const result = await invoke(["--help"]);
     expect(result.code).toBe(0);
-    expect(result.stdout).toMatch(/strictkit validate/i);
+    expect(result.stdout).toMatch(/strictlykit validate/i);
   });
 });
 
-describe("strictkit validate --format github", () => {
+describe("strictlykit validate --format github", () => {
   it("prints a ::error annotation with line and column for a syntax error", async () => {
     const file = fixture("invalid", "leading-zero.json");
     const result = await invoke(["validate", "--format", "github", file]);
@@ -162,7 +162,7 @@ describe("strictkit validate --format github", () => {
   });
 });
 
-describe("strictkit validate flags and globs", () => {
+describe("strictlykit validate flags and globs", () => {
   const depth10 = fixture("adversarial", "depth-10.json");
 
   it("accepts depth-10 at --max-depth 10 and rejects it at 9", async () => {
@@ -273,7 +273,7 @@ describe("eight plan examples", () => {
   });
 });
 
-describe("strictkit bin", () => {
+describe("strictlykit bin", () => {
   it("spawns the built bin and exits 0 on a valid file", () => {
     const bin = fileURLToPath(new URL("../dist/bin.js", import.meta.url));
     const result = spawnSync(
@@ -328,7 +328,7 @@ describe("github format escaping", () => {
   });
 
   it("escapes a real % in the file name when validating via the CLI", async () => {
-    const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "strictkit-escape-"));
+    const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "strictlykit-escape-"));
     try {
       await fs.writeFile(path.join(tmp, "100%done.json"), "[01]");
       const result = await invoke(
@@ -371,7 +371,7 @@ describe("symlinks and dotfiles", () => {
   let tmp = "";
 
   beforeEach(async () => {
-    tmp = await fs.mkdtemp(path.join(os.tmpdir(), "strictkit-glob-"));
+    tmp = await fs.mkdtemp(path.join(os.tmpdir(), "strictlykit-glob-"));
     await fs.writeFile(path.join(tmp, "ok.json"), "{}");
     await fs.writeFile(path.join(tmp, ".hidden.json"), "{}");
     await fs.symlink(path.join(tmp, "ok.json"), path.join(tmp, "link.json"));
@@ -423,7 +423,7 @@ describe("CI performance behavior", () => {
   let tmp = "";
 
   beforeEach(async () => {
-    tmp = await fs.mkdtemp(path.join(os.tmpdir(), "strictkit-perf-"));
+    tmp = await fs.mkdtemp(path.join(os.tmpdir(), "strictlykit-perf-"));
     for (let d = 0; d < 5; d++) {
       await fs.mkdir(path.join(tmp, `d${d}`));
       for (let f = 0; f < 100; f++) {
@@ -501,9 +501,9 @@ describe("CI performance behavior", () => {
     expect(files).toHaveLength(100);
   });
 
-  it("ships the bin as one self-contained bundle (no StrictKit module resolution at startup)", async () => {
+  it("ships the bin as one self-contained bundle (no StrictlyKit module resolution at startup)", async () => {
     const bundle = fileURLToPath(
-      new URL("../dist/strictkit.bundle.js", import.meta.url),
+      new URL("../dist/strictlykit.bundle.js", import.meta.url),
     );
     const source = await fs.readFile(bundle, "utf8");
     const specifiers = [
@@ -511,14 +511,16 @@ describe("CI performance behavior", () => {
     ].map((match) => match[1]);
     expect(specifiers.every((s) => s?.startsWith("node:"))).toBe(true);
     const shim = await fs.readFile(
-      fileURLToPath(new URL("../bin/strictkit.js", import.meta.url)),
+      fileURLToPath(new URL("../bin/strictlykit.js", import.meta.url)),
       "utf8",
     );
-    expect(shim).toContain("../dist/strictkit.bundle.js");
+    expect(shim).toContain("../dist/strictlykit.bundle.js");
   });
 
   it("the bundled bin prints byte-identical output and exit codes to runCli", async () => {
-    const bin = fileURLToPath(new URL("../bin/strictkit.js", import.meta.url));
+    const bin = fileURLToPath(
+      new URL("../bin/strictlykit.js", import.meta.url),
+    );
     for (const args of [
       ["validate", "**/*.json"],
       ["validate", "--format", "github", "d1/*.json", "nope.json"],
@@ -540,7 +542,7 @@ describe("broken pipe on stdout", () => {
   let tmp = "";
 
   beforeEach(async () => {
-    tmp = await fs.mkdtemp(path.join(os.tmpdir(), "strictkit-epipe-"));
+    tmp = await fs.mkdtemp(path.join(os.tmpdir(), "strictlykit-epipe-"));
     await fs.writeFile(path.join(tmp, "ok.json"), "{}");
   });
 
@@ -566,7 +568,9 @@ describe("broken pipe on stdout", () => {
   });
 
   it("the bundled bin ignores EPIPE on stdout and keeps its exit code", async () => {
-    const bin = fileURLToPath(new URL("../bin/strictkit.js", import.meta.url));
+    const bin = fileURLToPath(
+      new URL("../bin/strictlykit.js", import.meta.url),
+    );
     const child = spawn(process.execPath, [bin, "validate", "ok.json"], {
       cwd: tmp,
       stdio: ["ignore", "pipe", "pipe"],
@@ -584,11 +588,11 @@ describe("broken pipe on stdout", () => {
 });
 
 describe("packed tarball includes the bin bundle", () => {
-  it("pnpm pack ships dist/strictkit.bundle.js even when the bundle was missing", async () => {
+  it("pnpm pack ships dist/strictlykit.bundle.js even when the bundle was missing", async () => {
     const pkg = fileURLToPath(new URL("..", import.meta.url));
-    const bundle = path.join(pkg, "dist", "strictkit.bundle.js");
+    const bundle = path.join(pkg, "dist", "strictlykit.bundle.js");
     await fs.rm(bundle, { force: true });
-    const dest = await fs.mkdtemp(path.join(os.tmpdir(), "strictkit-pack-"));
+    const dest = await fs.mkdtemp(path.join(os.tmpdir(), "strictlykit-pack-"));
     try {
       const packed = spawnSync("pnpm", ["pack", "--pack-destination", dest], {
         cwd: pkg,
@@ -604,8 +608,8 @@ describe("packed tarball includes the bin bundle", () => {
       });
       expect(listing.status).toBe(0);
       const files = listing.stdout.split("\n");
-      expect(files).toContain("package/bin/strictkit.js");
-      expect(files).toContain("package/dist/strictkit.bundle.js");
+      expect(files).toContain("package/bin/strictlykit.js");
+      expect(files).toContain("package/dist/strictlykit.bundle.js");
     } finally {
       await fs.rm(dest, { recursive: true, force: true });
       if (!(await fs.stat(bundle).catch(() => undefined))) {

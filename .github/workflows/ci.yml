@@ -1,4 +1,4 @@
-name: StrictKit CI
+name: StrictlyKit CI
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: strictkit-ci-${{ github.ref }}
+  group: strictlykit-ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -45,7 +45,7 @@ jobs:
       - name: Conformance tests
         run: pnpm test:conformance
       - name: CLI sample validation
-        run: pnpm exec strictkit validate --format github "conformance/json/fixtures/valid/*.json"
+        run: pnpm exec strictlykit validate --format github "conformance/json/fixtures/valid/*.json"
 
   runtime-compatibility:
     name: Runtime compatibility
@@ -80,7 +80,7 @@ jobs:
 
   browser-compatibility:
     name: Browser compatibility
-    if: vars.STRICTKIT_BROWSER_CI == 'true'
+    if: vars.STRICTLYKIT_BROWSER_CI == 'true'
     needs: repository
     runs-on: ubuntu-latest
     steps:

@@ -1,7 +1,8 @@
 {
-  "name": "@strictkit/validator-json-schema",
+  "name": "@strictly-validator-kit/validator-json-schema",
   "version": "0.1.0",
-  "description": "StrictKit JSON Schema validator for Draft 2020-12.",
+  "description": "StrictlyKit JSON Schema validator for Draft 2020-12.",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tinhn90/StrictKit-CI-Starter.git",
@@ -17,7 +18,8 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "engines": {
     "node": ">=20"
@@ -31,8 +33,11 @@
     "clean": "node -e \"for (const p of ['dist', '.turbo']) require('node:fs').rmSync(p, { recursive: true, force: true })\""
   },
   "dependencies": {
-    "@strictkit/core": "workspace:*",
-    "@strictkit/validator-json": "workspace:*",
-    "@strictkit/validator-uri": "workspace:*"
+    "@strictly-validator-kit/core": "workspace:*",
+    "@strictly-validator-kit/validator-json": "workspace:*",
+    "@strictly-validator-kit/validator-uri": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

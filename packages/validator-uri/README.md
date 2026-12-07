@@ -1,7 +1,7 @@
-# @strictkit/validator-uri
+# @strictly-validator-kit/validator-uri
 
 Strict URI validator for [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986)
-(STD 66, January 2005), built on `@strictkit/core`. No runtime
+(STD 66, January 2005), built on `@strictly-validator-kit/core`. No runtime
 dependencies besides Core. ESM only.
 
 ```ts
@@ -9,7 +9,7 @@ import {
   resolveReference,
   uriReferenceValidator,
   uriValidator,
-} from "@strictkit/validator-uri";
+} from "@strictly-validator-kit/validator-uri";
 
 (await uriValidator.validate("https://example.com/a?b#c")).valid; // true
 (await uriValidator.validate("//example.com")).valid; // false: no scheme

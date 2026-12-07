@@ -1,10 +1,10 @@
-# @strictkit/validator-yaml
+# @strictly-validator-kit/validator-yaml
 
 Strict validator for [YAML 1.2.2](https://yaml.org/spec/1.2.2/) with the
-core schema, built on `@strictkit/core`. ESM only.
+core schema, built on `@strictly-validator-kit/core`. ESM only.
 
 ```ts
-import { yamlValidator } from "@strictkit/validator-yaml";
+import { yamlValidator } from "@strictly-validator-kit/validator-yaml";
 
 const result = await yamlValidator.validate("a: 1\n--- 2\n");
 // result.valid, result.errors, result.warnings, result.data (one value per document)

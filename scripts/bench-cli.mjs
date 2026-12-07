@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Benchmark for `strictkit validate` as used in CI (cold start, many files,
+// Benchmark for `strictlykit validate` as used in CI (cold start, many files,
 // large files). Not part of CI gating. Usage:
 //   node scripts/bench-cli.mjs [--runs N] [--bin path] [--only name,...] [--json]
 import { spawnSync } from "node:child_process";
@@ -16,10 +16,10 @@ const opt = (name, fallback) => {
 };
 const runs = Number(opt("--runs", "15"));
 const bin = path.resolve(
-  opt("--bin", path.join(root, "packages/cli/bin/strictkit.js")),
+  opt("--bin", path.join(root, "packages/cli/bin/strictlykit.js")),
 );
 const only = opt("--only", "")?.split(",").filter(Boolean) ?? [];
-const fixtures = path.join(os.tmpdir(), "strictkit-bench-v1");
+const fixtures = path.join(os.tmpdir(), "strictlykit-bench-v1");
 
 function small(i) {
   return `{"id":${i},"name":"item-${i}","tags":["a","b"],"ok":true,"n":null}\n`;

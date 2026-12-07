@@ -1,5 +1,5 @@
 {
-  "suite": "strictkit-uri",
+  "suite": "strictlykit-uri",
   "source": "project-owned",
   "standard": "rfc3986",
   "validator": "uri, uri-reference",

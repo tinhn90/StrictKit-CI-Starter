@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { yamlValidator } from "@strictkit/validator-yaml";
+import { yamlValidator } from "@strictly-validator-kit/validator-yaml";
 
 const suiteDir = fileURLToPath(
   new URL("../../../conformance/yaml/", import.meta.url),

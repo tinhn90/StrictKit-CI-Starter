@@ -4,7 +4,7 @@ import {
   type StandardReference,
   type ValidationIssue,
   type Validator,
-} from "@strictkit/core";
+} from "@strictly-validator-kit/core";
 import {
   STANDARD_ID,
   URI_ISSUE_CODES,

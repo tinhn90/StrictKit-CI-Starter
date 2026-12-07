@@ -1,0 +1,108 @@
+name: Publish to npm
+
+# Push a tag such as v0.1.0 to publish every package under packages/.
+# Run it by hand (Actions > Publish to npm > Run workflow) for a dry run.
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: "Pack and check only; publish nothing"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  id-token: write # npm Trusted Publishing (OIDC) and provenance
+
+concurrency:
+  group: strictlykit-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish packages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      # Trusted Publishing needs npm 11.5.1 or later.
+      - name: Update npm
+        run: npm install -g npm@^11.5.1 && npm --version
+
+      - name: Check tag matches package versions
+        id: version
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          node --input-type=module <<'EOF'
+          import fs from "node:fs";
+          const dirs = fs.readdirSync("packages").filter((d) =>
+            fs.existsSync(`packages/${d}/package.json`),
+          );
+          const pkgs = dirs.map((d) =>
+            JSON.parse(fs.readFileSync(`packages/${d}/package.json`, "utf8")),
+          );
+          const versions = [...new Set(pkgs.map((p) => p.version))];
+          if (versions.length !== 1) {
+            console.error(`::error::Packages have different versions: ${versions.join(", ")}`);
+            process.exit(1);
+          }
+          const [version] = versions;
+          if (process.env.REF_TYPE === "tag" && process.env.REF_NAME !== `v${version}`) {
+            console.error(`::error::Tag ${process.env.REF_NAME} does not match package version ${version}`);
+            process.exit(1);
+          }
+          const tag = version.includes("-") ? "next" : "latest";
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `version=${version}\ndist-tag=${tag}\n`);
+          console.log(`Publishing ${pkgs.length} packages at ${version} with dist-tag ${tag}`);
+          EOF
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Lint
+        run: pnpm lint
+      - name: Build
+        run: pnpm build
+      - name: Unit tests
+        run: pnpm test
+      - name: Conformance tests
+        run: pnpm test:conformance
+
+      - name: Publish
+        env:
+          # Empty unless the NPM_TOKEN secret is set. Without it npm
+          # authenticates with Trusted Publishing (OIDC).
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
+          DIST_TAG: ${{ steps.version.outputs.dist-tag }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}
+        run: |
+          args=(--access public --tag "$DIST_TAG")
+          if [ "$DRY_RUN" = "true" ]; then
+            args+=(--dry-run)
+          fi
+          pack_dir="$RUNNER_TEMP/pack"
+          mkdir -p "$pack_dir"
+          for dir in packages/*/; do
+            [ -f "${dir}package.json" ] || continue
+            name=$(node -p "require('./${dir}package.json').name")
+            # Skip versions already on npm so a failed run can be re-run.
+            if npm view "$name@$VERSION" version >/dev/null 2>&1; then
+              echo "Skipping $name@$VERSION: already published"
+              continue
+            fi
+            # pnpm pack replaces workspace:* with real versions; npm publish
+            # does the upload so Trusted Publishing works.
+            tarball=$(cd "$dir" && pnpm pack --pack-destination "$pack_dir" | tail -n 1)
+            npm publish "$tarball" "${args[@]}"
+          done

@@ -1,5 +1,5 @@
 {
-  "suite": "strictkit-json-schema",
+  "suite": "strictlykit-json-schema",
   "source": "project-owned",
   "standard": "json-schema-2020-12",
   "validator": "json-schema, json-schema-instance",

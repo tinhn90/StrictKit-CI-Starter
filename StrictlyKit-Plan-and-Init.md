@@ -1,7 +1,7 @@
-# StrictKit --- Project Plan & Initialization
+# StrictlyKit --- Project Plan & Initialization
 
 **Document version:** 1.3\
-**Status:** Milestone 1 is on `main`; `@strictkit/cli` is planned test-first (section 13)\
+**Status:** Milestone 1 is on `main`; `@strictly-validator-kit/cli` is planned test-first (section 13)\
 **Architecture:** TypeScript monorepo · pnpm · Turborepo\
 **Targets:** Node.js, Browser, Deno, Bun\
 **Validation philosophy:** Strict by default · standards-first ·
@@ -11,7 +11,7 @@ conformance-tested
 
 ## 1. Project goal
 
-StrictKit is a modular validation framework for checking technical data,
+StrictlyKit is a modular validation framework for checking technical data,
 APIs, web formats, security artifacts, and infrastructure configuration
 against explicitly identified specifications.
 
@@ -115,7 +115,7 @@ test evidence.
 ## 4. Suggested repository layout
 
 ``` text
-strictkit/
+strictlykit/
 ├── packages/
 │   ├── core/
 │   ├── validator-json/
@@ -338,8 +338,8 @@ skeleton. Run them in a terminal with Node.js and Corepack available.
 ### 9.1 Create workspace
 
 ``` bash
-mkdir strictkit
-cd strictkit
+mkdir strictlykit
+cd strictlykit
 
 corepack enable
 corepack prepare pnpm@10.0.0 --activate
@@ -357,7 +357,7 @@ Replace the generated root `package.json` with:
 
 ``` json
 {
-  "name": "strictkit-monorepo",
+  "name": "strictlykit-monorepo",
   "private": true,
   "version": "0.1.0",
   "packageManager": "pnpm@10.0.0",
@@ -488,7 +488,7 @@ without changesets and release notes (section 11).
 
 ### 9.10 CI
 
-Copy `.github/workflows/ci.yml` and `scripts/` from the StrictKit CI
+Copy `.github/workflows/ci.yml` and `scripts/` from the StrictlyKit CI
 starter into the repository.
 
 The repository job runs on Node 20 and Node 22. It validates the
@@ -498,12 +498,12 @@ unit tests, and conformance tests. Milestone 1 validation requires
 under `packages/` without a `package.json` are skipped with a
 warning.
 
-Runtime jobs import the built public exports of `@strictkit/core` and
-`@strictkit/validator-json` on Node, Bun, and Deno. Those jobs must
+Runtime jobs import the built public exports of `@strictly-validator-kit/core` and
+`@strictly-validator-kit/validator-json` on Node, Bun, and Deno. Those jobs must
 fail until the exports exist. Do not add a passing placeholder.
 
 The browser job is disabled until the repository variable
-`STRICTKIT_BROWSER_CI` is set to `true`. Enable it only after
+`STRICTLYKIT_BROWSER_CI` is set to `true`. Enable it only after
 `build:browser` and `test:browser` Turbo tasks exist and a real
 browser runner (for example Vitest Browser or Playwright) is in
 place.
@@ -520,11 +520,11 @@ Pin GitHub Actions to reviewed commit SHAs.
 6.  Add a mock validator and Core unit tests.
 7.  Implement JSON RFC 8259 adapter.
 8.  Add JSON fixtures and conformance tests.
-9.  Add package exports for `@strictkit/core` and
-    `@strictkit/validator-json`.
+9.  Add package exports for `@strictly-validator-kit/core` and
+    `@strictly-validator-kit/validator-json`.
 10. Add runtime CI jobs that import those exports on Node, Bun, and
     Deno.
-11. Add `@strictkit/cli` (`strictkit validate`) for the JSON validator,
+11. Add `@strictly-validator-kit/cli` (`strictlykit validate`) for the JSON validator,
     test-first (section 13).
 12. Add the aggregate `validator` package.
 13. Add a real browser runner, then enable the browser CI job.
@@ -547,8 +547,8 @@ A package may be published only when:
 
 ## 12. First milestone
 
-**Milestone:** `@strictkit/core@0.1.0` +
-`@strictkit/validator-json@0.1.0`
+**Milestone:** `@strictly-validator-kit/core@0.1.0` +
+`@strictly-validator-kit/validator-json@0.1.0`
 
 Expected outcome:
 
@@ -564,20 +564,20 @@ count. A small set of well-tested validators is more valuable than a
 large catalog with unverified compliance.
 
 
-## 13. CLI (`@strictkit/cli`) --- test-first plan
+## 13. CLI (`@strictly-validator-kit/cli`) --- test-first plan
 
-**Scope:** a workspace package `@strictkit/cli` that exposes the binary
-`strictkit`. The only validator wired in this milestone is
-`@strictkit/validator-json` (RFC 8259), reused as is. No new runtime
+**Scope:** a workspace package `@strictly-validator-kit/cli` that exposes the binary
+`strictlykit`. The only validator wired in this milestone is
+`@strictly-validator-kit/validator-json` (RFC 8259), reused as is. No new runtime
 dependencies. Globbing uses `node:fs` (a small walker; `fs.glob` is not
 available on the Node 20 CI matrix). Packages are not published yet;
-`pnpm exec strictkit` works in this repo once the package is a root
+`pnpm exec strictlykit` works in this repo once the package is a root
 workspace dependency.
 
 ### 13.1 Command
 
 ``` text
-strictkit validate [--max-depth N] [--max-input-size SIZE]
+strictlykit validate [--max-depth N] [--max-input-size SIZE]
                    [--strict|--no-strict] [--format text|github]
                    <globs...>
 ```
@@ -610,14 +610,14 @@ package set, the fixture tree, or the runner. Reuse
 
 | Phase | Work | Exit criteria |
 | --- | --- | --- |
-| A. Plan | This section in `StrictKit-Plan-and-Init.md` | Plan committed on `feature/cli-test-first` |
-| B. Red | Package skeleton + the test list in 13.3; `runCli` is an unimplemented stub | `pnpm --filter @strictkit/cli test` fails, and each failure is a wrong exit code or missing output, not a missing test file |
+| A. Plan | This section in `StrictlyKit-Plan-and-Init.md` | Plan committed on `feature/cli-test-first` |
+| B. Red | Package skeleton + the test list in 13.3; `runCli` is an unimplemented stub | `pnpm --filter @strictly-validator-kit/cli test` fails, and each failure is a wrong exit code or missing output, not a missing test file |
 | C. Green | Implement the CLI; hook it into the workspace (`build` / `test` / `lint` / `typecheck`) | `pnpm install`, `pnpm build`, `pnpm test`, `pnpm lint`, `pnpm typecheck`, and `pnpm test:conformance` all pass |
-| D. CI (optional if it fits cleanly) | One step in the existing `repository` job after the build | The step runs `pnpm exec strictkit validate --format github` on a small sample of already-valid fixtures |
+| D. CI (optional if it fits cleanly) | One step in the existing `repository` job after the build | The step runs `pnpm exec strictlykit validate --format github` on a small sample of already-valid fixtures |
 
 ### 13.3 Tests to write before implementation
 
-All tests drive `runCli` (and at least one test spawns the `strictkit`
+All tests drive `runCli` (and at least one test spawns the `strictlykit`
 bin) against the existing fixtures. They assert exit codes and, where
 noted, stdout/stderr.
 
@@ -668,7 +668,7 @@ same `result.valid` rule: warnings do not change the exit code.
 
 | Id / file | Input | Expected | Why |
 | --- | --- | --- | --- |
-| `object` --- `fixtures/valid/object.json` | `{"name": "StrictKit", "tags": ["json", "rfc8259"], "nested": {"ok": true, "none": null}}` | `valid: true`, no errors or warnings | Ordinary RFC 8259 §4 object. Reused as a FAIL when size-limited. |
+| `object` --- `fixtures/valid/object.json` | `{"name": "StrictlyKit", "tags": ["json", "rfc8259"], "nested": {"ok": true, "none": null}}` | `valid: true`, no errors or warnings | Ordinary RFC 8259 §4 object. Reused as a FAIL when size-limited. |
 | `whitespace` --- `fixtures/valid/whitespace.json` | Array `[1, 2]` with space, tab, CR, and LF around tokens | `valid: true` | RFC 8259 §2: only those four whitespace characters are insignificant. |
 | `big-integer` --- `fixtures/edge/big-integer.json` | `[9007199254740993]` | `valid: true`, warning `json.unsafe-integer` --- "Integer is outside [-(2**53)+1, (2**53)-1] and may lose precision" | Grammatical §6 integer outside the JS safe-integer range. A warning does not fail the input or the CLI. |
 | `depth-10-at-limit` --- `fixtures/adversarial/depth-10.json` with `--max-depth 10` | ` harmon` (10 nested arrays) | `valid: true` | Nesting equal to `maxDepth` is allowed. The core default is 512. |
@@ -696,8 +696,8 @@ package is built or installed:
     node-version: 22
     cache: pnpm
 - run: pnpm install --frozen-lockfile
-- run: pnpm build   # skip when @strictkit/cli is installed from the registry
-- run: pnpm exec strictkit validate --format github "conformance/json/fixtures/valid/*.json"
+- run: pnpm build   # skip when @strictly-validator-kit/cli is installed from the registry
+- run: pnpm exec strictlykit validate --format github "conformance/json/fixtures/valid/*.json"
 ```
 
 `--format github` turns each issue into an Actions annotation. Exit 1
@@ -706,7 +706,7 @@ errors.
 
 ### 13.6 Acceptance criteria
 
-- `@strictkit/cli` is a workspace package with a `strictkit` bin, ESM,
+- `@strictly-validator-kit/cli` is a workspace package with a `strictlykit` bin, ESM,
   `engines.node` `>=20`, and scripts `build`, `test`, `typecheck`, `lint`,
   `clean`, matching the existing packages.
 - The command in 13.1 honors the exit codes, flags, glob rules, and
@@ -722,7 +722,7 @@ errors.
 
 ### 13.7 Files expected (keep the diff small)
 
-- `StrictKit-Plan-and-Init.md` (this section)
+- `StrictlyKit-Plan-and-Init.md` (this section)
 - `packages/cli/` (package.json, tsconfigs, `src/`, `test/`)
 - Root `package.json` (workspace devDependency + lockfile)
 - Root `README.md` (short CLI pointer)
@@ -740,7 +740,7 @@ own branch and pull request, test-first.
 **Standard:** RFC 3986, Uniform Resource Identifier (URI): Generic
 Syntax (STD 66, January 2005). Registry entry `rfc3986`.
 
-**Package:** `@strictkit/validator-uri`, no runtime dependencies besides
+**Package:** `@strictly-validator-kit/validator-uri`, no runtime dependencies besides
 Core. A project-owned parser, because the WHATWG `URL` parser in
 JavaScript runtimes implements a different standard: it repairs input
 (trims spaces, percent-encodes, lowercases, accepts `\`), so it cannot
@@ -835,7 +835,7 @@ test-first. URI is section 14 on its own branch.
 
 **Standard:** TOML v1.0.0 (January 2021). Registry entry `toml-1.0.0`.
 
-**Package:** `@strictkit/validator-toml`. Parser adapter (section 2):
+**Package:** `@strictly-validator-kit/validator-toml`. Parser adapter (section 2):
 [`smol-toml`](https://github.com/squirrelchat/smol-toml) (BSD-3-Clause,
 no dependencies, ESM) does the parsing, including table redefinition
 rules, integer range, and local dates and times. `smol-toml` implements
@@ -920,7 +920,7 @@ well-formedness checker (see section 17).
 **Standard:** YAML Ain't Markup Language version 1.2.2 (October 2021),
 core schema (§10.3). Registry entry `yaml-1.2.2`.
 
-**Package:** `@strictkit/validator-yaml`. Parser adapter (section 2):
+**Package:** `@strictly-validator-kit/validator-yaml`. Parser adapter (section 2):
 [`yaml`](https://eemeli.org/yaml/) 2.9.1 (ISC, no dependencies, ESM),
 configured with the 1.2 core schema, unique keys, and no YAML 1.1 tag
 resolution.
@@ -1001,7 +1001,7 @@ aliases; alias errors carry a location; distinct keys that collide in
 **Standard:** Extensible Markup Language (XML) 1.0 (Fifth Edition), W3C
 Recommendation 26 November 2008. Registry entry `xml-1.0-5e`.
 
-**Package:** `@strictkit/validator-xml`. Parser strategy (section 2): a
+**Package:** `@strictly-validator-kit/validator-xml`. Parser strategy (section 2): a
 project-owned, non-validating well-formedness checker. The candidate
 adapter, saxes, mismatched 383 of the 1259 selected W3C suite tests
 because it does not parse the internal DTD subset (entity declarations,
@@ -1115,17 +1115,17 @@ selection now also takes the 383 `XML1.0-errata4e` (EDITION 5) tests:
 
 **Branch note:** stacked on the URI branch (section 14) because `$id`
 and `$ref` resolution uses `resolveReference` (RFC 3986 §5.2) from
-`@strictkit/validator-uri`. Section 17 (XML) ships on its own branch.
+`@strictly-validator-kit/validator-uri`. Section 17 (XML) ships on its own branch.
 
 **Standard:** JSON Schema Draft 2020-12, Core
 (draft-bhutton-json-schema-01) and Validation
 (draft-bhutton-json-schema-validation-01). Registry entry
 `json-schema-2020-12`.
 
-**Package:** `@strictkit/validator-json-schema`, depending only on
-Core, `@strictkit/validator-json` (strict RFC 8259 parsing of schemas
+**Package:** `@strictly-validator-kit/validator-json-schema`, depending only on
+Core, `@strictly-validator-kit/validator-json` (strict RFC 8259 parsing of schemas
 and instances, so duplicate keys are caught before evaluation), and
-`@strictkit/validator-uri`. A project-owned evaluator (section 2
+`@strictly-validator-kit/validator-uri`. A project-owned evaluator (section 2
 exception): the candidate third-party validators were measured against
 the official suite first. `@cfworker/json-schema` 4.1.7 has no
 `$dynamicRef` support and failed 57 of 1218 required 2020-12 tests;

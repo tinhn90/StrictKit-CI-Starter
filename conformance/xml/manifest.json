@@ -1,5 +1,5 @@
 {
-  "suite": "strictkit-xml",
+  "suite": "strictlykit-xml",
   "source": "project-owned",
   "standard": "xml-1.0-5e",
   "validator": "xml",

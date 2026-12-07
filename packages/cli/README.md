@@ -1,11 +1,11 @@
-# @strictkit/cli
+# @strictly-validator-kit/cli
 
-Command-line interface for StrictKit. This package exposes the `strictkit`
+Command-line interface for StrictlyKit. This package exposes the `strictlykit`
 binary and, in this milestone, validates files as RFC 8259 JSON using
-`@strictkit/validator-json`. ESM only.
+`@strictly-validator-kit/validator-json`. ESM only.
 
 ```sh
-pnpm exec strictkit validate [--max-depth N] [--max-input-size SIZE] \
+pnpm exec strictlykit validate [--max-depth N] [--max-input-size SIZE] \
   [--strict|--no-strict] [--format text|github] "<globs...>"
 ```
 
@@ -18,5 +18,5 @@ change the exit code. `--format github` prints Actions annotations
 (`::error` / `::warning`); `line` and `col` are omitted when the issue
 has no location.
 
-See `StrictKit-Plan-and-Init.md` section 13 for the test-first contract
+See [`StrictlyKit-Plan-and-Init.md`](https://github.com/tinhn90/StrictKit-CI-Starter/blob/main/StrictlyKit-Plan-and-Init.md) section 13 for the test-first contract
 and PASS/FAIL examples.
