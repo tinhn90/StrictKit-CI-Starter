@@ -1,5 +1,5 @@
 {
-  "name": "@strictkit/validator-xml",
+  "name": "@strictlykit/validator-xml",
   "version": "0.1.0",
   "description": "StrictKit XML 1.0 (Fifth Edition) well-formedness validator.",
   "license": "MIT",
@@ -32,7 +32,7 @@
     "clean": "node -e \"for (const p of ['dist', '.turbo']) require('node:fs').rmSync(p, { recursive: true, force: true })\""
   },
   "dependencies": {
-    "@strictkit/core": "workspace:*"
+    "@strictlykit/core": "workspace:*"
   },
   "publishConfig": {
     "access": "public"

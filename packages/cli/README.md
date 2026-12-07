@@ -1,8 +1,8 @@
-# @strictkit/cli
+# @strictlykit/cli
 
 Command-line interface for StrictKit. This package exposes the `strictkit`
 binary and, in this milestone, validates files as RFC 8259 JSON using
-`@strictkit/validator-json`. ESM only.
+`@strictlykit/validator-json`. ESM only.
 
 ```sh
 pnpm exec strictkit validate [--max-depth N] [--max-input-size SIZE] \

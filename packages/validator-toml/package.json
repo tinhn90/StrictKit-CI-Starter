@@ -1,5 +1,5 @@
 {
-  "name": "@strictkit/validator-toml",
+  "name": "@strictlykit/validator-toml",
   "version": "0.1.0",
   "description": "StrictKit TOML validator for TOML 1.0.0.",
   "license": "MIT",
@@ -32,7 +32,7 @@
     "clean": "node -e \"for (const p of ['dist', '.turbo']) require('node:fs').rmSync(p, { recursive: true, force: true })\""
   },
   "dependencies": {
-    "@strictkit/core": "workspace:*",
+    "@strictlykit/core": "workspace:*",
     "smol-toml": "1.9.1"
   },
   "publishConfig": {

@@ -4,7 +4,7 @@ import {
   type StandardReference,
   type ValidationIssue,
   type Validator,
-} from "@strictkit/core";
+} from "@strictlykit/core";
 import {
   JSON_ISSUE_CODES,
   STANDARD_ID,

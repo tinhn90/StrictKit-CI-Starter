@@ -1,5 +1,5 @@
 {
-  "name": "@strictkit/cli",
+  "name": "@strictlykit/cli",
   "version": "0.1.0",
   "description": "StrictKit CLI: validate files as RFC 8259 JSON.",
   "license": "MIT",
@@ -37,7 +37,7 @@
     "prepack": "pnpm run build"
   },
   "dependencies": {
-    "@strictkit/validator-json": "workspace:*"
+    "@strictlykit/validator-json": "workspace:*"
   },
   "devDependencies": {
     "esbuild": "0.28.2"

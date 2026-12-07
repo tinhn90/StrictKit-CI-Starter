@@ -8,7 +8,7 @@ import {
   resolveReference,
   uriReferenceValidator,
   uriValidator,
-} from "@strictkit/validator-uri";
+} from "@strictlykit/validator-uri";
 
 const suiteDir = fileURLToPath(
   new URL("../../../conformance/uri/", import.meta.url),

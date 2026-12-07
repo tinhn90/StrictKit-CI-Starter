@@ -2,21 +2,21 @@
 
 Milestone 1 of the StrictKit monorepo (see `StrictKit-Plan-and-Init.md`):
 
-- [`@strictkit/core`](packages/core): validator contract, registries,
+- [`@strictlykit/core`](packages/core): validator contract, registries,
   diagnostics, and resource limits.
-- [`@strictkit/validator-json`](packages/validator-json): strict RFC 8259
+- [`@strictlykit/validator-json`](packages/validator-json): strict RFC 8259
   validator.
-- [`@strictkit/cli`](packages/cli): `strictkit validate` CLI for those
+- [`@strictlykit/cli`](packages/cli): `strictkit validate` CLI for those
   JSON files (exit 0/1/2, `--format text|github`).
-- [`@strictkit/validator-uri`](packages/validator-uri): RFC 3986 URI and
+- [`@strictlykit/validator-uri`](packages/validator-uri): RFC 3986 URI and
   URI-reference validator with §5.2 reference resolution.
-- [`@strictkit/validator-toml`](packages/validator-toml): TOML 1.0.0
+- [`@strictlykit/validator-toml`](packages/validator-toml): TOML 1.0.0
   validator (smol-toml adapter).
-- [`@strictkit/validator-yaml`](packages/validator-yaml): YAML 1.2.2
+- [`@strictlykit/validator-yaml`](packages/validator-yaml): YAML 1.2.2
   validator, core schema (yaml adapter).
-- [`@strictkit/validator-json-schema`](packages/validator-json-schema):
+- [`@strictlykit/validator-json-schema`](packages/validator-json-schema):
   JSON Schema Draft 2020-12 schema and instance validator.
-- [`@strictkit/validator-xml`](packages/validator-xml): XML 1.0 Fifth
+- [`@strictlykit/validator-xml`](packages/validator-xml): XML 1.0 Fifth
   Edition well-formedness validator (no external entities).
 - `standards/registry`: versioned standard references.
 - `conformance/json`, `conformance/uri`, `conformance/toml`, `conformance/yaml`, `conformance/json-schema`, `conformance/xml`: project-owned fixtures,
@@ -93,8 +93,8 @@ accepts a string or UTF-8 bytes and returns
 `{ valid, errors, warnings, data }`; it does not throw on invalid input.
 
 ```ts
-import { jsonValidator } from "@strictkit/validator-json";
-import { yamlValidator } from "@strictkit/validator-yaml";
+import { jsonValidator } from "@strictlykit/validator-json";
+import { yamlValidator } from "@strictlykit/validator-yaml";
 
 const result = await jsonValidator.validate('{"a": 1, "a": 2}');
 result.valid; // false
@@ -106,14 +106,14 @@ await jsonValidator.validate('{"a": 1, "a": 2}', { strict: false });
 (await yamlValidator.validate("a: 1\n")).data; // [{ a: 1 }]
 ```
 
-| Package                            | Main export                                      | Validates                |
-| ---------------------------------- | ------------------------------------------------ | ------------------------ |
-| `@strictkit/validator-json`        | `jsonValidator`                                  | RFC 8259 JSON            |
-| `@strictkit/validator-toml`        | `tomlValidator`                                  | TOML 1.0.0               |
-| `@strictkit/validator-yaml`        | `yamlValidator`                                  | YAML 1.2.2 (core schema) |
-| `@strictkit/validator-xml`         | `xmlValidator`                                   | XML 1.0 well-formedness  |
-| `@strictkit/validator-uri`         | `uriValidator`, `uriReferenceValidator`          | RFC 3986 URIs            |
-| `@strictkit/validator-json-schema` | `jsonSchemaValidator`, `createInstanceValidator` | JSON Schema 2020-12      |
+| Package                              | Main export                                      | Validates                |
+| ------------------------------------ | ------------------------------------------------ | ------------------------ |
+| `@strictlykit/validator-json`        | `jsonValidator`                                  | RFC 8259 JSON            |
+| `@strictlykit/validator-toml`        | `tomlValidator`                                  | TOML 1.0.0               |
+| `@strictlykit/validator-yaml`        | `yamlValidator`                                  | YAML 1.2.2 (core schema) |
+| `@strictlykit/validator-xml`         | `xmlValidator`                                   | XML 1.0 well-formedness  |
+| `@strictlykit/validator-uri`         | `uriValidator`, `uriReferenceValidator`          | RFC 3986 URIs            |
+| `@strictlykit/validator-json-schema` | `jsonSchemaValidator`, `createInstanceValidator` | JSON Schema 2020-12      |
 
 Options shared by all validators (`strict`, `maxInputSize`, `maxDepth`,
 `timeoutMs`, `maxIssues`, ...) and their defaults are listed in
@@ -150,7 +150,7 @@ Each package must implement the scripts it participates in.
 ## Runtime compatibility
 
 `scripts/runtime-smoke.mjs` imports the built public exports of
-`@strictkit/core`, `@strictkit/validator-json`, `@strictkit/validator-uri`, `@strictkit/validator-toml`, `@strictkit/validator-yaml`, `@strictkit/validator-json-schema`, and `@strictkit/validator-xml` and asserts that each
+`@strictlykit/core`, `@strictlykit/validator-json`, `@strictlykit/validator-uri`, `@strictlykit/validator-toml`, `@strictlykit/validator-yaml`, `@strictlykit/validator-json-schema`, and `@strictlykit/validator-xml` and asserts that each
 module loads and exposes runtime exports. The Node, Bun, and Deno jobs
 invoke that script with the corresponding runtime (`node`, `bun`, or
 `deno run --node-modules-dir=manual`, which uses the pnpm-installed

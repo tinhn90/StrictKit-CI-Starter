@@ -1,4 +1,4 @@
-import { tooManyIssues, type ValidationIssue } from "@strictkit/core";
+import { tooManyIssues, type ValidationIssue } from "@strictlykit/core";
 
 export type JsonValue =
   null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue };

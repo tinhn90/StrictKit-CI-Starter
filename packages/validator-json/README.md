@@ -1,11 +1,11 @@
-# @strictkit/validator-json
+# @strictlykit/validator-json
 
 Strict JSON validator for [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259)
-(STD 90, December 2017), built on `@strictkit/core`. No runtime
+(STD 90, December 2017), built on `@strictlykit/core`. No runtime
 dependencies besides Core. ESM only.
 
 ```ts
-import { jsonValidator } from "@strictkit/validator-json";
+import { jsonValidator } from "@strictlykit/validator-json";
 
 const result = await jsonValidator.validate('{"a": 1}');
 // result.valid, result.errors, result.warnings, result.data

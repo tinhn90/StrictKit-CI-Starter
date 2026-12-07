@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { jsonValidator } from "@strictkit/validator-json";
+import { jsonValidator } from "@strictlykit/validator-json";
 import { formatIssues, type OutputFormat } from "./format.js";
 import { expandPattern } from "./glob.js";
 

@@ -1,4 +1,4 @@
-import { tooManyIssues, type ValidationIssue } from "@strictkit/core";
+import { tooManyIssues, type ValidationIssue } from "@strictlykit/core";
 
 export const STANDARD_ID = "rfc3986";
 

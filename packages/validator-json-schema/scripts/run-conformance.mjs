@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import {
   createInstanceValidator,
   jsonSchemaValidator,
-} from "@strictkit/validator-json-schema";
+} from "@strictlykit/validator-json-schema";
 
 const suiteDir = fileURLToPath(
   new URL("../../../conformance/json-schema/", import.meta.url),

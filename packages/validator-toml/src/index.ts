@@ -4,7 +4,7 @@ import {
   type StandardReference,
   type ValidationIssue,
   type Validator,
-} from "@strictkit/core";
+} from "@strictlykit/core";
 import { parse, TomlError } from "smol-toml";
 import { findToml11Syntax } from "./toml10.js";
 

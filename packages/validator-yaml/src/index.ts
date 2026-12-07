@@ -5,7 +5,7 @@ import {
   type StandardReference,
   type ValidationIssue,
   type Validator,
-} from "@strictkit/core";
+} from "@strictlykit/core";
 import {
   isAlias,
   isMap,
