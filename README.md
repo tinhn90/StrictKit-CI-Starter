@@ -28,6 +28,108 @@ pnpm build && pnpm test && pnpm test:conformance
 pnpm exec strictkit validate --format github "conformance/json/fixtures/valid/*.json"
 ```
 
+## How to use
+
+The packages are not published to npm yet; use them from this
+workspace. You need Node.js 20 or later and pnpm (the version pinned in
+`packageManager`; `corepack enable` installs it).
+
+### 1. Set up
+
+```sh
+git clone https://github.com/tinhn90/StrictKit-CI-Starter.git
+cd StrictKit-CI-Starter
+corepack enable
+pnpm install --frozen-lockfile
+pnpm build
+```
+
+Run `pnpm build` before using the CLI, running the conformance tests,
+or importing a package: each package is consumed from its `dist`
+output.
+
+### 2. Validate JSON files with the CLI
+
+```sh
+pnpm exec strictkit validate "config/**/*.json"
+```
+
+Quote the globs so the CLI expands them, not the shell. Each file prints
+`PASS` or `FAIL` with its issues:
+
+```text
+FAIL  data/dup.json
+  json.duplicate-key: Duplicate object member name (line 1, column 8)
+```
+
+| Option                     | Effect                                                                            |
+| -------------------------- | --------------------------------------------------------------------------------- |
+| `--strict` / `--no-strict` | Strict is the default. `--no-strict` turns interoperability errors into warnings. |
+| `--max-depth N`            | Maximum nesting depth (default 512).                                              |
+| `--max-input-size SIZE`    | Maximum file size in bytes (default 10 MiB).                                      |
+| `--format text\|github`    | `github` prints GitHub Actions `::error` / `::warning` annotations.               |
+
+Exit codes: `0` every file is valid, `1` at least one file is invalid,
+`2` usage or IO error. Warnings never change the exit code.
+
+The CLI only validates JSON in this milestone. For TOML, YAML, XML,
+URIs, and JSON Schema, use the libraries below.
+
+### 3. Run it in GitHub Actions
+
+Add a step after install and build so invalid files show up as
+annotations on the pull request:
+
+```yaml
+- run: pnpm exec strictkit validate --format github "**/*.json"
+```
+
+The step fails when any file is invalid (exit 1).
+
+### 4. Use the validators as libraries
+
+Every validator has the same `validate(input, options?)` method. It
+accepts a string or UTF-8 bytes and returns
+`{ valid, errors, warnings, data }`; it does not throw on invalid input.
+
+```ts
+import { jsonValidator } from "@strictkit/validator-json";
+import { yamlValidator } from "@strictkit/validator-yaml";
+
+const result = await jsonValidator.validate('{"a": 1, "a": 2}');
+result.valid; // false
+result.errors[0]?.code; // "json.duplicate-key"
+
+// Non-strict: the duplicate becomes a warning and the input is valid.
+await jsonValidator.validate('{"a": 1, "a": 2}', { strict: false });
+
+(await yamlValidator.validate("a: 1\n")).data; // [{ a: 1 }]
+```
+
+| Package                            | Main export                                      | Validates                |
+| ---------------------------------- | ------------------------------------------------ | ------------------------ |
+| `@strictkit/validator-json`        | `jsonValidator`                                  | RFC 8259 JSON            |
+| `@strictkit/validator-toml`        | `tomlValidator`                                  | TOML 1.0.0               |
+| `@strictkit/validator-yaml`        | `yamlValidator`                                  | YAML 1.2.2 (core schema) |
+| `@strictkit/validator-xml`         | `xmlValidator`                                   | XML 1.0 well-formedness  |
+| `@strictkit/validator-uri`         | `uriValidator`, `uriReferenceValidator`          | RFC 3986 URIs            |
+| `@strictkit/validator-json-schema` | `jsonSchemaValidator`, `createInstanceValidator` | JSON Schema 2020-12      |
+
+Options shared by all validators (`strict`, `maxInputSize`, `maxDepth`,
+`timeoutMs`, `maxIssues`, ...) and their defaults are listed in
+[`packages/core`](packages/core/README.md#defaults). Each package README
+lists its issue codes and limitations.
+
+### 5. Develop
+
+```sh
+pnpm test              # unit tests
+pnpm test:conformance  # fixtures and vendored suites (needs pnpm build)
+pnpm typecheck
+pnpm lint
+pnpm format:check
+```
+
 The sections below describe the CI setup this workspace was initialized
 from.
 
