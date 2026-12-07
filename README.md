@@ -1,65 +1,80 @@
 # StrictlyKit
 
-Milestone 1 of the StrictlyKit monorepo (see `StrictlyKit-Plan-and-Init.md`):
+StrictlyKit checks that data files follow their specification exactly.
+It validates JSON, TOML, YAML, XML, URIs and JSON Schema against the
+published standard, reports every problem with a stable code and an
+exact location, and never repairs or reinterprets the input.
 
-- [`@strictly-validator-kit/core`](packages/core): validator contract, registries,
-  diagnostics, and resource limits.
-- [`@strictly-validator-kit/validator-json`](packages/validator-json): strict RFC 8259
-  validator.
-- [`@strictly-validator-kit/cli`](packages/cli): `strictlykit validate` CLI for those
-  JSON files (exit 0/1/2, `--format text|github`).
-- [`@strictly-validator-kit/validator-uri`](packages/validator-uri): RFC 3986 URI and
-  URI-reference validator with §5.2 reference resolution.
-- [`@strictly-validator-kit/validator-toml`](packages/validator-toml): TOML 1.0.0
-  validator (smol-toml adapter).
-- [`@strictly-validator-kit/validator-yaml`](packages/validator-yaml): YAML 1.2.2
-  validator, core schema (yaml adapter).
-- [`@strictly-validator-kit/validator-json-schema`](packages/validator-json-schema):
-  JSON Schema Draft 2020-12 schema and instance validator.
-- [`@strictly-validator-kit/validator-xml`](packages/validator-xml): XML 1.0 Fifth
-  Edition well-formedness validator (no external entities).
-- `standards/registry`: versioned standard references.
-- `conformance/json`, `conformance/uri`, `conformance/toml`, `conformance/yaml`, `conformance/json-schema`, `conformance/xml`: project-owned fixtures,
-  manifests, and vendored suites.
+Use it in CI to stop malformed or ambiguous configuration from being
+merged, or as a library to validate untrusted input in an application.
+
+## What it does
+
+| Format      | Standard                                | Package                                         |
+| ----------- | --------------------------------------- | ----------------------------------------------- |
+| JSON        | RFC 8259                                | `@strictly-validator-kit/validator-json`        |
+| TOML        | TOML 1.0.0                              | `@strictly-validator-kit/validator-toml`        |
+| YAML        | YAML 1.2.2 (core schema)                | `@strictly-validator-kit/validator-yaml`        |
+| XML         | XML 1.0 Fifth Edition (well-formedness) | `@strictly-validator-kit/validator-xml`         |
+| URI         | RFC 3986                                | `@strictly-validator-kit/validator-uri`         |
+| JSON Schema | Draft 2020-12                           | `@strictly-validator-kit/validator-json-schema` |
+
+`@strictly-validator-kit/cli` provides the `strictlykit` command, which
+validates JSON files today. `@strictly-validator-kit/core` holds the
+shared validator contract that every package builds on.
+
+## Why use it
+
+Most parsers are lenient on purpose: they accept what they can and
+quietly pick one meaning when the input is ambiguous. That is fine for
+reading data, but not for checking it. StrictlyKit is built for
+checking:
+
+- **Catches what other parsers accept.** For example, `JSON.parse`
+  takes `{"a": 1, "a": 2}` and silently keeps the last value. Two
+  services reading the same file can then disagree on what it says.
+  StrictlyKit reports `json.duplicate-key`. It also flags lone
+  surrogates, a byte order mark, numbers that lose precision, TOML 1.1
+  syntax in a TOML 1.0 file, and dates that do not exist.
+- **Never changes your data.** Validation does not normalize, coerce or
+  repair. The result says exactly whether the input conforms.
+- **Precise, stable results.** Each issue has a machine-readable code
+  (such as `json.duplicate-key`), a line and column, a JSON Pointer path
+  where it applies, and the section of the standard it comes from.
+- **Tested against the official suites.** Each validator runs the
+  standard's official or community test suite in CI: JSONTestSuite,
+  toml-test, yaml-test-suite, the W3C XML Conformance Test Suite and
+  JSON-Schema-Test-Suite. Known deviations are listed, not hidden.
+- **Safe on untrusted input.** Size, nesting depth, issue count and
+  time limits are on by default. XML external entities are never
+  loaded, entity expansion is capped, and risky JSON Schema patterns
+  are screened.
+- **Small and portable.** TypeScript and ESM. No network or file system
+  access in the validators. Runs on Node.js 20 or later.
+
+StrictlyKit tells you whether an input passes. Each package also
+reports which parts of its standard it implements, so a passing input
+is never taken as proof of full conformance.
+
+## How to use it
+
+> The packages are not on npm yet. Until the first release, build them
+> from this repository as described in [CONTRIBUTING.md](CONTRIBUTING.md)
+> and run the CLI with `pnpm exec strictlykit`.
+
+### Check JSON files from the command line
 
 ```sh
-pnpm install
-pnpm build && pnpm test && pnpm test:conformance
-pnpm exec strictlykit validate --format github "conformance/json/fixtures/valid/*.json"
+npm install --save-dev @strictly-validator-kit/cli
+npx strictlykit validate "config/**/*.json"
 ```
 
-## How to use
-
-The packages are not published to npm yet; use them from this
-workspace. You need Node.js 20 or later and pnpm (the version pinned in
-`packageManager`; `corepack enable` installs it).
-
-### 1. Set up
-
-```sh
-git clone https://github.com/tinhn90/StrictKit-CI-Starter.git
-cd StrictKit-CI-Starter
-corepack enable
-pnpm install --frozen-lockfile
-pnpm build
-```
-
-Run `pnpm build` before using the CLI, running the conformance tests,
-or importing a package: each package is consumed from its `dist`
-output.
-
-### 2. Validate JSON files with the CLI
-
-```sh
-pnpm exec strictlykit validate "config/**/*.json"
-```
-
-Quote the globs so the CLI expands them, not the shell. Each file prints
-`PASS` or `FAIL` with its issues:
+Quote the globs so the CLI expands them, not the shell. Each file is
+reported as `PASS` or `FAIL`:
 
 ```text
-FAIL  data/dup.json
-  json.duplicate-key: Duplicate object member name (line 1, column 8)
+FAIL  config/app.json
+  json.duplicate-key: Duplicate object member name (line 1, column 10)
 ```
 
 | Option                     | Effect                                                                            |
@@ -72,164 +87,82 @@ FAIL  data/dup.json
 Exit codes: `0` every file is valid, `1` at least one file is invalid,
 `2` usage or IO error. Warnings never change the exit code.
 
-The CLI only validates JSON in this milestone. For TOML, YAML, XML,
-URIs, and JSON Schema, use the libraries below.
+### Check files in GitHub Actions
 
-### 3. Run it in GitHub Actions
-
-Add a step after install and build so invalid files show up as
-annotations on the pull request:
+With `--format github`, problems appear as annotations on the pull
+request, and the step fails when a file is invalid:
 
 ```yaml
-- run: pnpm exec strictlykit validate --format github "**/*.json"
+- run: npx strictlykit validate --format github "**/*.json"
 ```
 
-The step fails when any file is invalid (exit 1).
+### Validate data in your code
 
-### 4. Use the validators as libraries
+Install the package for the format you need:
+
+```sh
+npm install @strictly-validator-kit/validator-json
+```
 
 Every validator has the same `validate(input, options?)` method. It
-accepts a string or UTF-8 bytes and returns
-`{ valid, errors, warnings, data }`; it does not throw on invalid input.
+accepts a string or UTF-8 bytes and returns `{ valid, errors, warnings }`,
+plus the parsed value in `data` when the input is valid. It does not
+throw on invalid input.
 
 ```ts
 import { jsonValidator } from "@strictly-validator-kit/validator-json";
-import { yamlValidator } from "@strictly-validator-kit/validator-yaml";
 
 const result = await jsonValidator.validate('{"a": 1, "a": 2}');
 result.valid; // false
 result.errors[0]?.code; // "json.duplicate-key"
+result.errors[0]?.location; // { line: 1, column: 10, offset: 9 }
 
-// Non-strict: the duplicate becomes a warning and the input is valid.
+// Non-strict mode keeps the finding as a warning; the input is valid.
 await jsonValidator.validate('{"a": 1, "a": 2}', { strict: false });
+```
+
+The other formats work the same way:
+
+```ts
+import { yamlValidator } from "@strictly-validator-kit/validator-yaml";
+import { tomlValidator } from "@strictly-validator-kit/validator-toml";
+import { xmlValidator } from "@strictly-validator-kit/validator-xml";
+import { uriValidator } from "@strictly-validator-kit/validator-uri";
+import { createInstanceValidator } from "@strictly-validator-kit/validator-json-schema";
 
 (await yamlValidator.validate("a: 1\n")).data; // [{ a: 1 }]
+(await tomlValidator.validate('title = "x"\n')).valid; // true
+(await xmlValidator.validate("<a></b>")).errors[0]?.code; // "xml.mismatched-tag"
+(await uriValidator.validate("//example.com")).valid; // false: no scheme
+
+const person = createInstanceValidator({
+  type: "object",
+  required: ["name"],
+  properties: { name: { type: "string" } },
+});
+(await person.validate('{"name": 1}')).errors[0]?.code; // "json-schema.type"
 ```
 
-| Package                                         | Main export                                      | Validates                |
-| ----------------------------------------------- | ------------------------------------------------ | ------------------------ |
-| `@strictly-validator-kit/validator-json`        | `jsonValidator`                                  | RFC 8259 JSON            |
-| `@strictly-validator-kit/validator-toml`        | `tomlValidator`                                  | TOML 1.0.0               |
-| `@strictly-validator-kit/validator-yaml`        | `yamlValidator`                                  | YAML 1.2.2 (core schema) |
-| `@strictly-validator-kit/validator-xml`         | `xmlValidator`                                   | XML 1.0 well-formedness  |
-| `@strictly-validator-kit/validator-uri`         | `uriValidator`, `uriReferenceValidator`          | RFC 3986 URIs            |
-| `@strictly-validator-kit/validator-json-schema` | `jsonSchemaValidator`, `createInstanceValidator` | JSON Schema 2020-12      |
+Options shared by every validator, with their defaults:
 
-Options shared by all validators (`strict`, `maxInputSize`, `maxDepth`,
-`timeoutMs`, `maxIssues`, ...) and their defaults are listed in
-[`packages/core`](packages/core/README.md#defaults). Each package README
-lists its issue codes and limitations.
+| Option             | Default | Meaning                                         |
+| ------------------ | ------- | ----------------------------------------------- |
+| `strict`           | `true`  | Treat interoperability problems as errors       |
+| `maxInputSize`     | 10 MiB  | Reject larger input with `core.input-too-large` |
+| `maxDepth`         | 512     | Maximum nesting depth                           |
+| `timeoutMs`        | none    | Stop with `core.timeout` after this time        |
+| `maxIssues`        | 100     | Stop collecting issues after this many          |
+| `includeWarnings`  | `true`  | Include warnings and info in the result         |
+| `includeLocations` | `true`  | Include line, column and offset                 |
 
-### 5. Develop
+Each package README lists its issue codes, the parts of the standard it
+covers, and its known limitations.
 
-```sh
-pnpm test              # unit tests
-pnpm test:conformance  # fixtures and vendored suites (needs pnpm build)
-pnpm typecheck
-pnpm lint
-pnpm format:check
-```
+## Contributing
 
-### 6. Release to npm
+See [CONTRIBUTING.md](CONTRIBUTING.md) to build, test or release the
+project.
 
-`.github/workflows/publish.yml` publishes every package under
-`packages/` to npm under the `@strictly-validator-kit` scope.
+## License
 
-The workflow authenticates with npm
-[Trusted Publishing](https://docs.npmjs.com/trusted-publishers) (OIDC),
-so no npm token is stored in GitHub. npm only lets you add a trusted
-publisher to a package that already exists, so the first release is
-done once by hand.
-
-One-time setup:
-
-1. Create the `strictly-validator-kit` organization on npmjs.com.
-2. Publish the first version of every package from your machine:
-
-   ```sh
-   pnpm install --frozen-lockfile && pnpm build
-   npm login
-   pnpm -r publish --access public --no-git-checks
-   ```
-
-3. For each package, open its Settings page on npmjs.com, add a trusted
-   publisher for GitHub Actions with repository
-   `tinhn90/StrictKit-CI-Starter` and workflow `publish.yml`, then set
-   Publishing access to require two-factor authentication and disallow
-   tokens.
-
-Alternatively, save a granular npm token as the repository secret
-`NPM_TOKEN` to let the workflow publish the first version, then delete
-the secret once the trusted publishers are set up.
-
-To release, set the same `version` in every `packages/*/package.json`,
-commit, then push a matching tag:
-
-```sh
-git tag v0.1.0
-git push origin v0.1.0
-```
-
-The workflow fails if the tag and the package versions differ. It then
-runs typecheck, lint, build, unit and conformance tests before
-publishing. Versions with a prerelease suffix (for example
-`0.2.0-beta.1`) go to the `next` dist-tag; others go to `latest`.
-When the repository is public, npm adds provenance to packages
-published this way. Versions already on npm are skipped, so a failed run can be
-re-run.
-Run the workflow by hand from the Actions tab for a dry run that
-publishes nothing.
-
-The sections below describe the CI setup this workspace was initialized
-from.
-
-## Required root files and scripts
-
-The root `package.json` must be private, set `packageManager` to a
-pinned pnpm version (for example `pnpm@10.0.0`), and define `build`,
-`test`, `test:conformance`, `typecheck`, and `lint`. CI installs pnpm
-from `packageManager` and installs dependencies with
-`--frozen-lockfile`, so `pnpm-lock.yaml` must be committed.
-
-The repository job also runs `pnpm exec prettier --check .`, so
-Prettier must be available at the repository root (the plan's root
-`package.json` includes a `format:check` script).
-
-Each package must implement the scripts it participates in.
-
-## Runtime compatibility
-
-`scripts/runtime-smoke.mjs` imports the built public exports of
-`@strictly-validator-kit/core`, `@strictly-validator-kit/validator-json`, `@strictly-validator-kit/validator-uri`, `@strictly-validator-kit/validator-toml`, `@strictly-validator-kit/validator-yaml`, `@strictly-validator-kit/validator-json-schema`, and `@strictly-validator-kit/validator-xml` and asserts that each
-module loads and exposes runtime exports. The Node, Bun, and Deno jobs
-invoke that script with the corresponding runtime (`node`, `bun`, or
-`deno run --node-modules-dir=manual`, which uses the pnpm-installed
-`node_modules`). If the packages or exports are missing, the job fails. Do
-not replace the script with a placeholder that exits successfully.
-
-## Browser compatibility
-
-The browser job does not run during bootstrap. To enable it:
-
-1. Add `build:browser` and `test:browser` Turbo tasks.
-2. Add a real browser runner such as Vitest Browser or Playwright.
-3. Set the repository variable `STRICTLYKIT_BROWSER_CI` to `true`.
-
-Do not treat browser compatibility as verified until that job is
-enabled and passing.
-
-## Repository validation
-
-`scripts/validate-repository.mjs` expects the milestone 1 layout:
-`packages/core`, `packages/validator-json`, `standards/registry`, and a
-non-empty `conformance/json`. It also checks the required root scripts
-and `pnpm-lock.yaml`. Additional directories under `packages/` without
-a `package.json` are skipped with a warning. An existing `conformance/*`
-directory must contain fixtures.
-
-## Notes
-
-- CI runs the repository job on Node 20 and Node 22, matching
-  `engines.node` `>=20`.
-- GitHub Actions in `ci.yml` are pinned to commit SHAs. When bumping,
-  update the SHA and the tag comment together.
+MIT. See [LICENSE](LICENSE).
