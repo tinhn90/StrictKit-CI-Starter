@@ -6,6 +6,7 @@ const PACKAGES = [
   "@strictly-validator-kit/validator-yaml",
   "@strictly-validator-kit/validator-json-schema",
   "@strictly-validator-kit/validator-xml",
+  "@strictly-validator-kit/validator",
 ];
 
 function getRuntimeArg() {

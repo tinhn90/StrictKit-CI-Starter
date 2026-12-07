@@ -19,6 +19,7 @@ merged, or as a library to validate untrusted input in an application.
 | URI         | RFC 3986                                | `@strictly-validator-kit/validator-uri`         |
 | JSON Schema | Draft 2020-12                           | `@strictly-validator-kit/validator-json-schema` |
 
+`@strictly-validator-kit/validator` bundles all of them in one package.
 `@strictly-validator-kit/cli` provides the `strictlykit` command, which
 validates JSON files today. `@strictly-validator-kit/core` holds the
 shared validator contract that every package builds on.
@@ -94,7 +95,25 @@ request, and the step fails when a file is invalid:
 
 ### Validate data in your code
 
-Install the package for the format you need:
+Install every validator in one package:
+
+```sh
+npm install @strictly-validator-kit/validator
+```
+
+```ts
+import {
+  createValidatorRegistry,
+  jsonValidator,
+  yamlValidator,
+} from "@strictly-validator-kit/validator";
+
+// Or pick a validator by id: json, json-schema, toml, yaml, xml, uri, uri-reference.
+const validators = createValidatorRegistry();
+await validators.require("toml").validate('title = "x"\n');
+```
+
+Or install only the format you need, for the smallest install:
 
 ```sh
 npm install @strictly-validator-kit/validator-json
