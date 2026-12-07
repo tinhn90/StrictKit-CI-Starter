@@ -12,6 +12,38 @@ const repoRoot = fileURLToPath(new URL("../../..", import.meta.url));
 const fixture = (...parts: string[]) =>
   path.join("conformance", "json", "fixtures", ...parts);
 
+/** The CLI prints matched paths with `/` on every platform. */
+const toPosix = (file: string) => file.split(path.sep).join("/");
+const escapeRegExp = (text: string) =>
+  text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** Run pnpm; on Windows it is a .cmd shim, which needs a shell. */
+function runPnpm(args: string[], cwd: string) {
+  const isWindows = process.platform === "win32";
+  return isWindows
+    ? spawnSync(`pnpm ${args.map((arg) => `"${arg}"`).join(" ")}`, {
+        cwd,
+        encoding: "utf8",
+        shell: true,
+      })
+    : spawnSync("pnpm", args, { cwd, encoding: "utf8" });
+}
+
+/** Windows needs Developer Mode or admin rights to create symlinks. */
+async function canCreateSymlinks(): Promise<boolean> {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "strictlykit-symlink-"));
+  try {
+    await fs.writeFile(path.join(dir, "target"), "");
+    await fs.symlink(path.join(dir, "target"), path.join(dir, "link"));
+    return true;
+  } catch {
+    return false;
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+}
+const symlinksSupported = await canCreateSymlinks();
+
 async function invoke(args: string[], cwd = repoRoot) {
   let stdout = "";
   let stderr = "";
@@ -121,7 +153,7 @@ describe("strictlykit validate --format github", () => {
     const output = result.stdout + result.stderr;
     expect(output).toMatch(
       new RegExp(
-        `^::error file=${file.replaceAll(".", "\\.")},line=1,col=2::json\\.invalid-number Leading zeros are not allowed\\s*$`,
+        `^::error file=${escapeRegExp(toPosix(file))},line=1,col=2::json\\.invalid-number Leading zeros are not allowed\\s*$`,
         "m",
       ),
     );
@@ -134,7 +166,7 @@ describe("strictlykit validate --format github", () => {
     const output = result.stdout + result.stderr;
     expect(output).toMatch(
       new RegExp(
-        `^::warning file=${file.replaceAll(".", "\\.")},line=1,col=2::json\\.unsafe-integer Integer is outside`,
+        `^::warning file=${escapeRegExp(toPosix(file))},line=1,col=2::json\\.unsafe-integer Integer is outside`,
         "m",
       ),
     );
@@ -154,7 +186,7 @@ describe("strictlykit validate --format github", () => {
     const output = result.stdout + result.stderr;
     expect(output).toMatch(
       new RegExp(
-        `^::error file=${file.replaceAll(".", "\\.")}::core\\.input-too-large Input exceeds maxInputSize \\(16 bytes\\)\\s*$`,
+        `^::error file=${escapeRegExp(toPosix(file))}::core\\.input-too-large Input exceeds maxInputSize \\(16 bytes\\)\\s*$`,
         "m",
       ),
     );
@@ -374,35 +406,43 @@ describe("symlinks and dotfiles", () => {
     tmp = await fs.mkdtemp(path.join(os.tmpdir(), "strictlykit-glob-"));
     await fs.writeFile(path.join(tmp, "ok.json"), "{}");
     await fs.writeFile(path.join(tmp, ".hidden.json"), "{}");
-    await fs.symlink(path.join(tmp, "ok.json"), path.join(tmp, "link.json"));
     await fs.mkdir(path.join(tmp, "sub"));
     await fs.writeFile(path.join(tmp, "sub", "nested.json"), "{}");
-    await fs.symlink(tmp, path.join(tmp, "sub", "loop"));
+    if (symlinksSupported) {
+      await fs.symlink(path.join(tmp, "ok.json"), path.join(tmp, "link.json"));
+      await fs.symlink(tmp, path.join(tmp, "sub", "loop"), "dir");
+    }
   });
 
   afterEach(async () => {
     await fs.rm(tmp, { recursive: true, force: true });
   });
 
-  it("includes a symlink to a regular file in glob results", async () => {
-    const expanded = await expandPattern(tmp, "*.json");
-    expect(expanded.error).toBeUndefined();
-    expect(expanded.files).toContain("link.json");
-    expect(expanded.files).toContain("ok.json");
-    const result = await invoke(["validate", "*.json"], tmp);
-    expect(result.code).toBe(0);
-  });
+  it.skipIf(!symlinksSupported)(
+    "includes a symlink to a regular file in glob results",
+    async () => {
+      const expanded = await expandPattern(tmp, "*.json");
+      expect(expanded.error).toBeUndefined();
+      expect(expanded.files).toContain("link.json");
+      expect(expanded.files).toContain("ok.json");
+      const result = await invoke(["validate", "*.json"], tmp);
+      expect(result.code).toBe(0);
+    },
+  );
 
-  it("does not follow directory symlinks into a loop", async () => {
-    const started = Date.now();
-    const expanded = await expandPattern(tmp, "**/*.json");
-    expect(Date.now() - started).toBeLessThan(2000);
-    expect(expanded.error).toBeUndefined();
-    expect(expanded.files).toContain("sub/nested.json");
-    expect(
-      expanded.files.every((file) => !file.split("/").includes("loop")),
-    ).toBe(true);
-  });
+  it.skipIf(!symlinksSupported)(
+    "does not follow directory symlinks into a loop",
+    async () => {
+      const started = Date.now();
+      const expanded = await expandPattern(tmp, "**/*.json");
+      expect(Date.now() - started).toBeLessThan(2000);
+      expect(expanded.error).toBeUndefined();
+      expect(expanded.files).toContain("sub/nested.json");
+      expect(
+        expanded.files.every((file) => !file.split("/").includes("loop")),
+      ).toBe(true);
+    },
+  );
 
   it("does not match a dotfile with *.json", async () => {
     const expanded = await expandPattern(tmp, "*.json");
@@ -594,10 +634,7 @@ describe("packed tarball includes the bin bundle", () => {
     await fs.rm(bundle, { force: true });
     const dest = await fs.mkdtemp(path.join(os.tmpdir(), "strictlykit-pack-"));
     try {
-      const packed = spawnSync("pnpm", ["pack", "--pack-destination", dest], {
-        cwd: pkg,
-        encoding: "utf8",
-      });
+      const packed = runPnpm(["pack", "--pack-destination", dest], pkg);
       expect(packed.status, packed.stderr).toBe(0);
       const tarball = (await fs.readdir(dest)).find((name) =>
         name.endsWith(".tgz"),
@@ -613,7 +650,7 @@ describe("packed tarball includes the bin bundle", () => {
     } finally {
       await fs.rm(dest, { recursive: true, force: true });
       if (!(await fs.stat(bundle).catch(() => undefined))) {
-        spawnSync("pnpm", ["run", "build"], { cwd: pkg, encoding: "utf8" });
+        runPnpm(["run", "build"], pkg);
       }
     }
   }, 60_000);
