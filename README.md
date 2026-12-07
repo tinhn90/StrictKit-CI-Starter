@@ -130,6 +130,35 @@ pnpm lint
 pnpm format:check
 ```
 
+### 6. Release to npm
+
+`.github/workflows/publish.yml` publishes every package under
+`packages/` to npm under the `@strictlykit` scope.
+
+One-time setup:
+
+1. Create the `strictlykit` organization on npmjs.com.
+2. Create a granular access token with read and write access to that
+   organization.
+3. Save it as the repository secret `NPM_TOKEN` (Settings > Secrets and
+   variables > Actions).
+
+To release, set the same `version` in every `packages/*/package.json`,
+commit, then push a matching tag:
+
+```sh
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+The workflow fails if the tag and the package versions differ. It then
+runs typecheck, lint, build, unit and conformance tests before
+publishing. Versions with a prerelease suffix (for example
+`0.2.0-beta.1`) go to the `next` dist-tag; others go to `latest`.
+Versions already on npm are skipped, so a failed run can be re-run.
+Run the workflow by hand from the Actions tab for a dry run that
+publishes nothing.
+
 The sections below describe the CI setup this workspace was initialized
 from.
 
