@@ -71,7 +71,7 @@ One-time setup:
 
 3. For each package, open its Settings page on npmjs.com, add a trusted
    publisher for GitHub Actions with repository
-   `tinhn90/StrictKit-CI-Starter` and workflow `publish.yml`, then set
+   `tinhn90/strictly-validator-kit` and workflow `publish.yml`, then set
    Publishing access to require two-factor authentication and disallow
    tokens.
 

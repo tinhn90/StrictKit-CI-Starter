@@ -18,5 +18,5 @@ change the exit code. `--format github` prints Actions annotations
 (`::error` / `::warning`); `line` and `col` are omitted when the issue
 has no location.
 
-See [`StrictlyKit-Plan-and-Init.md`](https://github.com/tinhn90/StrictKit-CI-Starter/blob/main/StrictlyKit-Plan-and-Init.md) section 13 for the test-first contract
+See [`StrictlyKit-Plan-and-Init.md`](https://github.com/tinhn90/strictly-validator-kit/blob/main/StrictlyKit-Plan-and-Init.md) section 13 for the test-first contract
 and PASS/FAIL examples.
