@@ -14,7 +14,7 @@ on:
 
 permissions:
   contents: read
-  id-token: write # npm provenance (public repository only)
+  id-token: write # npm Trusted Publishing (OIDC) and provenance
 
 concurrency:
   group: strictlykit-publish
@@ -29,9 +29,12 @@ jobs:
       - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
           registry-url: https://registry.npmjs.org
+      # Trusted Publishing needs npm 11.5.1 or later.
+      - name: Update npm
+        run: npm install -g npm@^11.5.1 && npm --version
 
       - name: Check tag matches package versions
         id: version
@@ -77,22 +80,29 @@ jobs:
 
       - name: Publish
         env:
+          # Empty unless the NPM_TOKEN secret is set. Without it npm
+          # authenticates with Trusted Publishing (OIDC).
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
           DIST_TAG: ${{ steps.version.outputs.dist-tag }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}
-          REPO_PRIVATE: ${{ github.event.repository.private }}
         run: |
-          args=(--access public --tag "$DIST_TAG" --no-git-checks)
-          # npm cannot attest packages built from a private repository.
-          if [ "$REPO_PRIVATE" = "false" ]; then
-            args+=(--provenance)
-          fi
+          args=(--access public --tag "$DIST_TAG")
           if [ "$DRY_RUN" = "true" ]; then
             args+=(--dry-run)
-          elif [ -z "$NODE_AUTH_TOKEN" ]; then
-            echo "::error::Repository secret NPM_TOKEN is not set"
-            exit 1
           fi
-          # pnpm skips any package whose version is already on npm,
-          # so re-running after a partial failure is safe.
-          pnpm -r publish "${args[@]}"
+          pack_dir="$RUNNER_TEMP/pack"
+          mkdir -p "$pack_dir"
+          for dir in packages/*/; do
+            [ -f "${dir}package.json" ] || continue
+            name=$(node -p "require('./${dir}package.json').name")
+            # Skip versions already on npm so a failed run can be re-run.
+            if npm view "$name@$VERSION" version >/dev/null 2>&1; then
+              echo "Skipping $name@$VERSION: already published"
+              continue
+            fi
+            # pnpm pack replaces workspace:* with real versions; npm publish
+            # does the upload so Trusted Publishing works.
+            tarball=$(cd "$dir" && pnpm pack --pack-destination "$pack_dir" | tail -n 1)
+            npm publish "$tarball" "${args[@]}"
+          done

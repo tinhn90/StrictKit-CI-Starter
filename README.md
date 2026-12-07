@@ -135,13 +135,32 @@ pnpm format:check
 `.github/workflows/publish.yml` publishes every package under
 `packages/` to npm under the `@strictlykit` scope.
 
+The workflow authenticates with npm
+[Trusted Publishing](https://docs.npmjs.com/trusted-publishers) (OIDC),
+so no npm token is stored in GitHub. npm only lets you add a trusted
+publisher to a package that already exists, so the first release is
+done once by hand.
+
 One-time setup:
 
 1. Create the `strictlykit` organization on npmjs.com.
-2. Create a granular access token with read and write access to that
-   organization.
-3. Save it as the repository secret `NPM_TOKEN` (Settings > Secrets and
-   variables > Actions).
+2. Publish the first version of every package from your machine:
+
+   ```sh
+   pnpm install --frozen-lockfile && pnpm build
+   npm login
+   pnpm -r publish --access public --no-git-checks
+   ```
+
+3. For each package, open its Settings page on npmjs.com, add a trusted
+   publisher for GitHub Actions with repository
+   `tinhn90/StrictKit-CI-Starter` and workflow `publish.yml`, then set
+   Publishing access to require two-factor authentication and disallow
+   tokens.
+
+Alternatively, save a granular npm token as the repository secret
+`NPM_TOKEN` to let the workflow publish the first version, then delete
+the secret once the trusted publishers are set up.
 
 To release, set the same `version` in every `packages/*/package.json`,
 commit, then push a matching tag:
@@ -155,8 +174,8 @@ The workflow fails if the tag and the package versions differ. It then
 runs typecheck, lint, build, unit and conformance tests before
 publishing. Versions with a prerelease suffix (for example
 `0.2.0-beta.1`) go to the `next` dist-tag; others go to `latest`.
-When the repository is public, packages are published with npm
-provenance. Versions already on npm are skipped, so a failed run can be
+When the repository is public, npm adds provenance to packages
+published this way. Versions already on npm are skipped, so a failed run can be
 re-run.
 Run the workflow by hand from the Actions tab for a dry run that
 publishes nothing.
