@@ -2,6 +2,7 @@
   "name": "@strictkit/cli",
   "version": "0.1.0",
   "description": "StrictKit CLI: validate files as RFC 8259 JSON.",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tinhn90/StrictKit-CI-Starter.git",
@@ -40,5 +41,8 @@
   },
   "devDependencies": {
     "esbuild": "0.28.2"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

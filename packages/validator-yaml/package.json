@@ -2,6 +2,7 @@
   "name": "@strictkit/validator-yaml",
   "version": "0.1.0",
   "description": "StrictKit YAML validator for YAML 1.2.2.",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tinhn90/StrictKit-CI-Starter.git",
@@ -33,5 +34,8 @@
   "dependencies": {
     "@strictkit/core": "workspace:*",
     "yaml": "2.9.1"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
