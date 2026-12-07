@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { gunzipSync } from "node:zlib";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runCli } from "../src/cli.js";
 import { formatIssues } from "../src/format.js";
@@ -27,6 +28,26 @@ function runPnpm(args: string[], cwd: string) {
         shell: true,
       })
     : spawnSync("pnpm", args, { cwd, encoding: "utf8" });
+}
+
+/**
+ * List the entry names in a .tgz without the system `tar`: on Windows,
+ * Git Bash's GNU tar reads `C:\\...` as a remote host name.
+ */
+async function listTarGz(file: string): Promise<string[]> {
+  const data = gunzipSync(await fs.readFile(file));
+  const names: string[] = [];
+  const field = (start: number, length: number) =>
+    data.toString("utf8", start, start + length).replace(/\0.*$/s, "");
+  for (let offset = 0; offset + 512 <= data.length;) {
+    const name = field(offset, 100);
+    if (name === "") break;
+    const prefix = field(offset + 345, 155);
+    const size = Number.parseInt(field(offset + 124, 12).trim() || "0", 8);
+    names.push(prefix ? `${prefix}/${name}` : name);
+    offset += 512 + Math.ceil(size / 512) * 512;
+  }
+  return names;
 }
 
 /** Windows needs Developer Mode or admin rights to create symlinks. */
@@ -459,7 +480,9 @@ describe("symlinks and dotfiles", () => {
   });
 });
 
-describe("CI performance behavior", () => {
+// These tests spawn Node on 500 files; process start-up on Windows can
+// take longer than Vitest's default 5 s timeout.
+describe("CI performance behavior", { timeout: 30_000 }, () => {
   let tmp = "";
 
   beforeEach(async () => {
@@ -640,11 +663,7 @@ describe("packed tarball includes the bin bundle", () => {
         name.endsWith(".tgz"),
       );
       expect(tarball).toBeDefined();
-      const listing = spawnSync("tar", ["-tzf", path.join(dest, tarball!)], {
-        encoding: "utf8",
-      });
-      expect(listing.status).toBe(0);
-      const files = listing.stdout.split("\n");
+      const files = await listTarGz(path.join(dest, tarball!));
       expect(files).toContain("package/bin/strictlykit.js");
       expect(files).toContain("package/dist/strictlykit.bundle.js");
     } finally {
