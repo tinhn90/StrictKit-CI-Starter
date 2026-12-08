@@ -1,5 +1,5 @@
 {
-  "name": "@strictly-validator-kit/validator",
+  "name": "strictly-validator-kit",
   "version": "0.1.0",
   "description": "StrictlyKit: every StrictlyKit validator (JSON, JSON Schema, TOML, YAML, XML, URI) in one package.",
   "license": "MIT",

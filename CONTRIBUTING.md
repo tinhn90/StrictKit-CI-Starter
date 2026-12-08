@@ -8,7 +8,8 @@ milestone plan is in
 ## Repository layout
 
 - `packages/*`: the published `@strictly-validator-kit/*` packages.
-  `packages/validator` re-exports all the others as one package.
+  `packages/validator` is published as `strictly-validator-kit` and
+  re-exports all the others as one package.
 - `standards/registry`: versioned standard references.
 - `conformance/*`: project-owned fixtures, manifests, and vendored
   official or community test suites for each format.
@@ -51,7 +52,8 @@ pnpm format:check
 ## Release to npm
 
 `.github/workflows/publish.yml` publishes every package under
-`packages/` to npm under the `@strictly-validator-kit` scope.
+`packages/` to npm: `strictly-validator-kit` (the all-in-one package)
+and the `@strictly-validator-kit/*` packages.
 
 The workflow authenticates with npm
 [Trusted Publishing](https://docs.npmjs.com/trusted-publishers) (OIDC),
@@ -77,7 +79,7 @@ One-time setup:
    tokens.
 
 The same applies to any package added later (such as
-`@strictly-validator-kit/validator`): publish its first version by hand
+`strictly-validator-kit`): publish its first version by hand
 from its directory with `pnpm publish --access public --no-git-checks`,
 then add its trusted publisher before the next tagged release.
 

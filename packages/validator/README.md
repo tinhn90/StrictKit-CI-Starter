@@ -1,11 +1,11 @@
-# @strictly-validator-kit/validator
+# strictly-validator-kit
 
 Every StrictlyKit validator in one package: JSON (RFC 8259), JSON Schema
 (Draft 2020-12), TOML 1.0.0, YAML 1.2.2, XML 1.0 and URIs (RFC 3986),
 plus the `@strictly-validator-kit/core` API. ESM only.
 
 ```sh
-npm install @strictly-validator-kit/validator
+npm install strictly-validator-kit
 ```
 
 ```ts
@@ -13,7 +13,7 @@ import {
   createValidatorRegistry,
   jsonValidator,
   yamlValidator,
-} from "@strictly-validator-kit/validator";
+} from "strictly-validator-kit";
 
 (await jsonValidator.validate('{"a": 1, "a": 2}')).errors[0]?.code; // "json.duplicate-key"
 (await yamlValidator.validate("a: 1\n")).data; // [{ a: 1 }]
@@ -31,7 +31,7 @@ const result = await validators.require("toml").validate('title = "x"\n');
 - `builtInValidators`: every built-in validator, in a stable order.
 - `createValidatorRegistry()`: a new `Registry<Validator>` holding every
   built-in validator, keyed by id. Each call returns a separate registry.
-- Subpaths for one format at a time: `@strictly-validator-kit/validator/json`,
+- Subpaths for one format at a time: `strictly-validator-kit/json`,
   `/json-schema`, `/toml`, `/yaml`, `/xml`, `/uri` and `/core`.
 
 ## Single package or separate packages
